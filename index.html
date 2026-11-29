@@ -221,46 +221,57 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .card-x.inline.armed{width:auto}
 @media (hover:none){.card-x.inline{opacity:1;transform:none;pointer-events:auto}}
 /* capital chest */
-.chest{background:var(--panel);color:var(--panel-fg);border-radius:var(--r-card);padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
-.chest .eyebrow{color:var(--panel-muted)}.chest .eyebrow::before{background:var(--mint)}
-.chest-lid{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.chest-total{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(40px,6vw,72px);letter-spacing:-.05em;line-height:.95;margin-top:14px;overflow-wrap:anywhere}
-.chest-sub{color:var(--panel-muted);margin-top:10px}
-.chest-sub b{color:var(--mint);font-weight:500}
-.chest-lock{width:52px;height:52px;border-radius:50%;border:1px solid var(--panel-line);display:grid;place-items:center;color:var(--mint);flex:none}
-.chest-lock svg{width:22px;height:22px}
-.chest-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--panel-line);gap:3px}
-.chest-bar i{display:block;min-width:6px;background:var(--cc);transition:flex-grow .3s}
-.chest-cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.cell{--cc:var(--mint);background:rgba(255,255,255,.035);border:1px solid var(--panel-line);border-radius:22px;padding:14px 14px 14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;color:var(--panel-fg)}
-.cell.dragging{background:var(--panel);box-shadow:0 30px 50px -20px rgba(0,0,0,.75)}
-.cell-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.cno{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--panel-muted);display:inline-flex;align-items:center;gap:7px}
-.cno::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc)}
-.cell .icon-btn.quiet{color:var(--panel-muted);width:32px;height:32px}
-.cell .icon-btn.quiet:hover{color:var(--panel-fg);border-color:var(--panel-line)}
-.cell-name{border:0;background:transparent;color:inherit;padding:0;text-align:left;font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:-.025em;line-height:1.1;display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere;min-width:0;cursor:pointer}
-.cell-name .cemo{font-size:19px;line-height:1.1;flex:none}
-.cell-name:hover span+span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.cell-amt{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:clamp(18px,1.7vw,24px);font-weight:500;letter-spacing:-.02em;overflow-wrap:anywhere}
-.cell-share{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--panel-muted)}
-.ctrack{flex:1;height:6px;border-radius:999px;background:var(--panel-line);overflow:hidden}
-.ctrack i{display:block;height:100%;background:var(--cc);border-radius:999px;transition:width .3s}
-.cell-acts{display:flex;gap:6px;margin-top:auto}
-.cell-acts button{flex:1;border-radius:999px;padding:8px 6px;font-weight:500;font-size:13px;border:1px solid var(--panel-line);background:transparent;color:var(--panel-fg);white-space:nowrap}
-.cell-acts button:hover{border-color:var(--panel-fg)}
-.cell-acts .in{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
-.cell-acts .in:hover{border-color:var(--mint)}
-.cell-acts button:disabled{opacity:.35;cursor:default}
-.chest-hint{font-size:12.5px;color:var(--panel-muted);margin:0}
+.chest{--brass:#C9A869;--brass-hi:#E9D3A0;--brass-lo:#8A6C3A;--wood:#1D1B18;--wood-2:#141311;--seam:#2E2A24;display:flex;flex-direction:column;filter:drop-shadow(0 30px 40px rgba(0,0,0,.28));min-width:0}
+.chest-lid{position:relative;background:radial-gradient(120% 140% at 50% 0%,#2A2723 0%,var(--wood) 55%,var(--wood-2) 100%);color:#F3EFE6;border:1px solid var(--seam);border-bottom:0;border-radius:140px 140px 10px 10px/72px 72px 10px 10px;padding:40px 14% 46px;text-align:center;overflow:hidden}
+.chest-body{position:relative;background:linear-gradient(180deg,#191816 0%,var(--wood-2) 100%);border:1px solid var(--seam);border-top:0;border-radius:10px 10px 30px 30px;padding:48px 22px 22px;color:#F3EFE6}
+.strap{position:absolute;top:0;bottom:0;width:20px;background:linear-gradient(90deg,var(--brass-lo),var(--brass) 40%,var(--brass-hi) 55%,var(--brass-lo));opacity:.9;pointer-events:none}
+.strap::before,.strap::after{content:"";position:absolute;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#3A2E1B;box-shadow:inset 0 1px 1px rgba(255,255,255,.25)}
+.strap::before{top:16px}.strap::after{bottom:16px}
+.strap.l{left:6%}.strap.r{right:6%}
+.chest-body .strap{z-index:0}
+.chest-band{position:relative;height:14px;background:linear-gradient(180deg,var(--brass-hi),var(--brass) 45%,var(--brass-lo));border-left:1px solid var(--brass-lo);border-right:1px solid var(--brass-lo);z-index:2}
+.chest-lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-38%);width:62px;height:74px;border-radius:14px 14px 26px 26px;background:linear-gradient(160deg,var(--brass-hi),var(--brass) 45%,var(--brass-lo));box-shadow:0 10px 20px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.5);display:grid;place-items:center}
+.chest-lock i{display:block;width:14px;height:26px;position:relative}
+.chest-lock i::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#20180D}
+.chest-lock i::after{content:"";position:absolute;left:4px;top:10px;width:6px;height:16px;border-radius:0 0 3px 3px;background:#20180D}
+.lid-eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.chest-total{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(40px,6.4vw,78px);letter-spacing:-.05em;line-height:.95;margin-top:14px;overflow-wrap:anywhere}
+.chest-sub{color:#9C978C;margin-top:10px;font-size:13.5px}
+.chest-sub b{color:var(--brass-hi);font-weight:500}
+.lid-acts{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap;position:relative;z-index:1}
+.btn-brass{border:0;border-radius:999px;padding:11px 22px;font-weight:600;background:linear-gradient(180deg,var(--brass-hi),var(--brass));color:#20180D;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 18px -10px rgba(201,168,105,.8)}
+.btn-brass:hover{filter:brightness(1.06)}
+.btn-line{border:1px solid #3A362F;border-radius:999px;padding:10px 20px;font-weight:500;background:transparent;color:#E9E4D8}
+.btn-line:hover{border-color:var(--brass)}
+.slots{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.slot{--cc:var(--brass);position:relative;min-height:200px;border-radius:18px;background:#0B0A09;box-shadow:inset 0 3px 14px rgba(0,0,0,.75),inset 0 0 0 1px #2A2621;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px;text-align:left;color:#F3EFE6;border:0;cursor:pointer;overflow:visible;transition:box-shadow .2s}
+.slot:hover{box-shadow:inset 0 3px 14px rgba(0,0,0,.75),inset 0 0 0 1px #4A4236}
+.slot .gold{position:absolute;left:0;right:0;bottom:0;height:var(--fill);border-radius:0 0 18px 18px;background:repeating-linear-gradient(0deg,rgba(201,168,105,.10) 0 6px,rgba(201,168,105,.20) 6px 7px),linear-gradient(180deg,rgba(201,168,105,.32),rgba(201,168,105,.10));border-top:1.5px solid rgba(233,211,160,.7);transition:height .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.slot .gold.full{border-radius:18px}
+.slot>*:not(.gold):not(.card-x){position:relative}
+.slot-no{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;color:#8F897D;display:flex;align-items:center;gap:7px}
+.slot-no::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.slot-name{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em;line-height:1.12;overflow-wrap:anywhere;margin-top:4px}
+.slot-amt{margin-top:auto;font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(20px,1.9vw,26px);letter-spacing:-.03em;overflow-wrap:anywhere}
+.slot-pct{font-family:var(--f-mono);font-size:11.5px;color:#B3AC9E}
+.slot.add{align-items:center;justify-content:center;gap:10px;background:#0E0D0C;box-shadow:none;border:1.5px dashed #3A362F;color:#B3AC9E;font-weight:500}
+.slot.add:hover{border-color:var(--brass);color:var(--brass-hi)}
+.slot.add .plus{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#211F1B;color:var(--brass-hi)}
+.slot.add .plus svg{width:16px;height:16px}
+.slot.dragging{box-shadow:0 30px 50px -20px rgba(0,0,0,.8),inset 0 0 0 1px var(--brass)}
+.chest .card-x{box-shadow:0 0 0 3px var(--wood-2),0 8px 16px -8px rgba(0,0,0,.6);background:#3A362F;color:#F3EFE6}
+.chest .card-x:hover,.chest .card-x.armed{background:var(--danger);color:#fff}
+.chest-hint{font-size:12.5px;color:#8F897D;margin:16px 0 0;text-align:center;position:relative;z-index:1}
+.cap-dot{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none;margin:0 9px}
+.sheet-bal{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--surface-2)}
+.sheet-bal b{font-family:var(--f-display);font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .dist-row{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 130px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .dist-row:first-child{border-top:0}
 .dist-row input{font-family:var(--f-mono);text-align:right}
 .dist-dot{width:10px;height:10px;border-radius:50%;background:var(--cc);justify-self:center}
 .dist-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
 .dist-sum .warn{color:var(--danger)}
-@media (max-width:1100px){.chest-cells{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.chest{padding:18px}.chest-cells{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chest-cells>.cell:last-child:nth-child(odd){grid-column:span 2}.dist-row{grid-template-columns:22px minmax(0,1fr) 110px}.dist-row .muted{display:none}}
+@media (max-width:560px){.chest-lid{padding:30px 16% 40px}.chest-body{padding:44px 12px 14px}.strap{width:14px}.strap.l{left:4%}.strap.r{right:4%}.slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{min-height:170px}.dist-row{grid-template-columns:22px minmax(0,1fr) 110px}.dist-row .muted{display:none}}
 
 .book-pre{width:112px;flex:none;pointer-events:none}
 .book-pre{width:120px}.book-pre .bt{font-size:16px}.book-pre .bt.sm{font-size:14px}.book-pre .bt.xs{font-size:12px}
@@ -493,7 +504,7 @@ const DEFAULT_CATS = [
   {id:'c-salary',name:'Зарплата',emoji:'💼',type:'income'},
   {id:'c-side',name:'Підробіток',emoji:'💡',type:'income'}
 ];
-const DEFAULT_CAPITAL = {cells:['🛡️','📈','🏠','🪙','🚀'].map((e,i)=>({id:'k'+(i+1),name:'Комірка '+(i+1),emoji:e,share:20})), log:[]};
+const DEFAULT_CAPITAL = {cells:[1,2,3,4,5].map(i=>({id:'k'+i,name:'Комірка '+i,share:20})), log:[]};
 const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[],capital:DEFAULT_CAPITAL};
 const LS = 'iaw:';
 function lsGet(k){ try{ const s=localStorage.getItem(LS+k); return s?JSON.parse(s):undefined; }catch(e){ return undefined; } }
@@ -1198,7 +1209,7 @@ function Finance({s}){
   return html`<${React.Fragment}>
     <${Head} eyebrow=${tab==='capital' ? 'Капітал' : MONTHS[ym.m]+' '+ym.y} title="Фінанси" sub=${tab==='capital' ? 'мій капітал' : 'доходи і витрати'}
       right=${tab==='capital'
-        ? html`<${Btn} arrow onClick=${()=>setDist(true)}>Розподілити</${Btn}>`
+        ? html`<${Btn} arrow onClick=${()=>setDist(true)}>Покласти в сундук</${Btn}>`
         : html`<${Btn} kind="ghost" onClick=${()=>setForm(blankTx('income'))}>+ Дохід</${Btn}><${Btn} arrow onClick=${()=>setForm(blankTx('expense'))}>Витрата</${Btn}>`}/>
     <div class="row" style=${{justifyContent:'space-between'}}>
       <div class="seg" role="group" aria-label="Розділ фінансів">
@@ -1245,88 +1256,94 @@ function Finance({s}){
 }
 
 /* ---------- Capital: a chest of 5 cells, an untouchable reserve for investing ---------- */
-const CAP_COLORS = {k1:'#A9D7C1',k2:'#E3D5B8',k3:'#7FA7C9',k4:'#C2613F',k5:'#9AA77A'};
-const capColor = (c,i) => CAP_COLORS[c.id] || Object.values(CAP_COLORS)[i%5];
+const CAP_COLORS = ['#C9A869','#A9D7C1','#D9C7A3','#C2613F','#7FA7C9','#B08FC2','#9AA77A','#E0A458'];
+const capColor = (c,i) => { const m=/^k(\d)$/.exec(c.id); return CAP_COLORS[(m ? Number(m[1])-1 : i) % CAP_COLORS.length]; };
 const parseAmt = v => { const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.')); return isFinite(n) ? Math.round(n*100)/100 : 0; };
 function capBalances(cap){ const b={}; cap.cells.forEach(c=>{ b[c.id]=0; }); cap.log.forEach(e=>{ if(e.cell in b) b[e.cell]=Math.round((b[e.cell]+e.amount)*100)/100; }); return b; }
+const MAX_CELLS = 8;
 function Capital({cap, dist, setDist}){
-  const [op,setOp] = useState(null);
-  const [cellForm,setCellForm] = useState(null);
+  const [sheet,setSheet] = useState(null);
   const [all,setAll] = useState(false);
   const cells = cap.cells, bal = capBalances(cap);
   const total = cells.reduce((a,c)=>a+bal[c.id],0);
+  const top = Math.max(0, ...cells.map(c=>bal[c.id]));
   const idx = Object.fromEntries(cells.map((c,i)=>[c.id,i]));
   const cellById = Object.fromEntries(cells.map(c=>[c.id,c]));
   const so = useSortable(cells.map(c=>c.id), ids=>setSection('capital', c=>({...c, cells:byIds(c.cells, ids)})));
-  const mk = todayKey().slice(0,7);
+  const mk = todayKey().slice(0,7), mName = MONTHS[new Date().getMonth()].toLowerCase();
   const month = cap.log.filter(e=>e.date.startsWith(mk)).reduce((a,e)=>a+e.amount,0);
-  const addOps = list => setSection('capital', c=>({...c, log:[...c.log, ...list]}));
   const delOp = e => undoable('Запис з капіталу видалено','capital', c=>({...c, log:c.log.filter(x=>x.id!==e.id)}));
-  const saveCell = cell => { setSection('capital', c=>({...c, cells:c.cells.map(x=>x.id===cell.id?cell:x)})); setCellForm(null); };
+  const delCell = cell => { setSheet(null); undoable('Комірку «'+cell.name+'» видалено','capital', c=>({...c, cells:c.cells.filter(x=>x.id!==cell.id), log:c.log.filter(x=>x.cell!==cell.id)})); };
+  const addCell = () => { const cell={id:newId(), name:'Нова комірка', share:0}; setSection('capital', c=>({...c, cells:[...c.cells, cell]})); setSheet({id:cell.id, fresh:true}); };
+  const saveSheet = (cell, op) => { setSection('capital', c=>({...c, cells:c.cells.map(x=>x.id===cell.id?cell:x), log: op ? [...c.log, op] : c.log})); setSheet(null); };
   const hist = cap.log.slice().sort((a,b)=>b.date.localeCompare(a.date) || (b.at||0)-(a.at||0));
   const shownHist = all ? hist : hist.slice(0,10);
   return html`<${React.Fragment}>
     <section class="chest" aria-label="Сундук капіталу">
       <div class="chest-lid">
-        <div style=${{minWidth:0}}>
-          <div class="eyebrow">Недоторканний запас для інвестицій</div>
-          <div class="chest-total">${money(total)}</div>
-          <div class="small chest-sub">${month>0 ? html`<b>+${money(month)}</b> відкладено за ${MONTHS[new Date().getMonth()].toLowerCase()}` : month<0 ? html`за ${MONTHS[new Date().getMonth()].toLowerCase()} знято ${money(-month)}` : 'Цього місяця ще нічого не відкладено'}</div>
+        <span class="strap l"></span><span class="strap r"></span>
+        <div class="lid-eyebrow">Недоторканний запас для інвестицій</div>
+        <div class="chest-total">${money(total)}</div>
+        <div class="chest-sub">${month>0 ? html`<b>+${money(month)}</b> відкладено за ${mName}` : month<0 ? 'За '+mName+' знято '+money(-month) : 'За '+mName+' ще нічого не відкладено'}</div>
+        <div class="lid-acts"><button class="btn-brass" onClick=${()=>setDist(true)}>Покласти в сундук</button></div>
+      </div>
+      <div class="chest-band"><div class="chest-lock" aria-hidden="true"><i></i></div></div>
+      <div class="chest-body">
+        <span class="strap l"></span><span class="strap r"></span>
+        <div class=${'slots'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
+          ${so.shown.map((id,i)=>{ const c=cellById[id]; const v=bal[id]; const p=total>0?Math.round(v/total*100):0; const fill=top>0&&v>0?Math.max(8,Math.round(v/top*55)):0;
+            return html`<div key=${id} class=${'slot'+so.cls(id)} ...${so.bind(id)} role="button" tabIndex="0" style=${{'--cc':capColor(c,idx[id]),'--fill':fill+'%'}}
+              onClick=${e=>{ if(e.target.closest && e.target.closest('.card-x')) return; setSheet({id}); }} onKeyDown=${e=>{ if(e.key==='Enter') setSheet({id}); }} aria-label=${c.name+', '+money(v)}>
+              <span class="gold"></span>
+              <${CardX} label=${'Видалити комірку «'+c.name+'»'} onDelete=${()=>delCell(c)}/>
+              <span class="slot-no">${pad(i+1)}</span>
+              <span class="slot-name">${c.name}</span>
+              <span class="slot-amt">${money(v)}</span>
+              <span class="slot-pct">${p}% капіталу</span>
+            </div>`; })}
+          ${cells.length<MAX_CELLS && html`<button class="slot add" onClick=${addCell}><span class="plus">${I.plus()}</span>Додати комірку</button>`}
         </div>
-        <div class="chest-lock" title="Недоторканний запас">${I.lock()}</div>
+        <p class="chest-hint">${canHover() ? 'Натисніть комірку, щоб покласти чи зняти гроші або перейменувати її. Комірки можна перетягувати.' : 'Торкніться комірки, щоб покласти чи зняти гроші або перейменувати її. Затисніть, щоб перетягнути.'}</p>
       </div>
-      <div class="chest-bar" aria-hidden="true">${total>0 && cells.filter(c=>bal[c.id]>0).map(c=>html`<i key=${c.id} style=${{flexGrow:bal[c.id],'--cc':capColor(c,idx[c.id])}}></i>`)}</div>
-      <div class=${'chest-cells'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
-        ${so.shown.map((id,i)=>{ const c=cellById[id]; const v=bal[id]; const p=total>0?Math.round(v/total*100):0;
-          return html`<article key=${id} class=${'cell'+so.cls(id)} ...${so.bind(id)} style=${{'--cc':capColor(c,idx[id])}}>
-            <div class="cell-top"><span class="cno">№ ${pad(i+1)}</span><button class="icon-btn quiet" aria-label=${'Перейменувати: '+c.name} title="Перейменувати" onClick=${()=>setCellForm({...c})}>${I.edit()}</button></div>
-            <button class="cell-name" onClick=${()=>setCellForm({...c})}><span class="cemo">${c.emoji}</span><span>${c.name}</span></button>
-            <div class="cell-amt">${money(v)}</div>
-            <div class="cell-share"><span class="num">${p}%</span><div class="ctrack"><i style=${{width:p+'%'}}></i></div></div>
-            <div class="cell-acts"><button class="in" onClick=${()=>setOp({cell:id,type:'in'})}>+ Внести</button><button onClick=${()=>setOp({cell:id,type:'out'})} disabled=${v<=0}>Зняти</button></div>
-          </article>`; })}
-      </div>
-      <p class="chest-hint">${canHover() ? 'Натисніть на назву комірки, щоб підписати її під себе. Комірки можна перетягувати.' : 'Торкніться назви комірки, щоб підписати її під себе. Затисніть комірку, щоб перетягнути.'}</p>
     </section>
     <section class="card">
       <div class="card-head"><h2>Рух капіталу</h2><span class="muted small">${hist.length} ${plural(hist.length,'запис','записи','записів')}</span></div>
-      ${hist.length===0 && html`<div class="empty">Сундук поки порожній. Натисніть «Розподілити», щоб покласти суму й розкласти її по комірках, або «+ Внести» в конкретній комірці. Підпишіть комірки під себе: подушка безпеки, акції, нерухомість, крипта, власна справа.</div>`}
+      ${hist.length===0 && html`<div class="empty">Сундук поки порожній. Натисніть «Покласти в сундук», щоб розкласти суму по комірках, або натисніть на конкретну комірку.</div>`}
       <div class="list">${shownHist.map(e=>{ const c=cellById[e.cell]; return html`<div key=${e.id} class="item">
-        <span class="emo">${c?c.emoji:'❔'}</span>
+        <span class="cap-dot" style=${{'--cc':c?capColor(c,idx[c.id]):'var(--muted)'}}></span>
         <span class="txt"><b style=${{fontWeight:500}}>${c?c.name:'Комірку прибрано'}</b><span class="muted"> · ${humanShort(e.date)}${e.note?' · '+e.note:''}</span></span>
         <span class=${'amt'+(e.amount>0?' in':'')}>${e.amount>0?'+':'−'}${money(Math.abs(e.amount))}</span>
         <${CardX} inline label="Видалити запис" onDelete=${()=>delOp(e)}/>
       </div>`; })}</div>
       ${hist.length>10 && html`<div class="row" style=${{marginTop:'12px'}}><${Btn} kind="ghost" onClick=${()=>setAll(x=>!x)}>${all?'Згорнути':'Показати всі '+hist.length}</${Btn}></div>`}
     </section>
-    ${op && html`<${CapOpForm} cell=${cellById[op.cell]} type=${op.type} balance=${bal[op.cell]} onClose=${()=>setOp(null)} onSave=${e=>{ addOps([e]); setOp(null); }}/>`}
-    ${cellForm && html`<${CellForm} c=${cellForm} onSave=${saveCell} onClose=${()=>setCellForm(null)}/>`}
-    ${dist && html`<${DistForm} cells=${cells} onClose=${()=>setDist(false)} onSave=${list=>{ addOps(list); setDist(false); }}/>`}
+    ${sheet && cellById[sheet.id] && html`<${CellSheet} key=${sheet.id} c=${cellById[sheet.id]} fresh=${!!sheet.fresh} balance=${bal[sheet.id]} onSave=${saveSheet} onDelete=${()=>delCell(cellById[sheet.id])} onClose=${()=>setSheet(null)}/>`}
+    ${dist && html`<${DistForm} cells=${cells} onClose=${()=>setDist(false)} onSave=${list=>{ setSection('capital', c=>({...c, log:[...c.log, ...list]})); setDist(false); }}/>`}
   </${React.Fragment}>`;
 }
-function CellForm({c,onSave,onClose}){
-  const [v,setV] = useState({...c, share:String(c.share==null?20:c.share)}); const up=(k,x)=>setV(o=>({...o,[k]:x}));
-  return html`<${Modal} title="Комірка сундука" onClose=${onClose}
-    foot=${html`<span></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>onSave({...v,name:v.name.trim(),emoji:v.emoji||'•',share:Math.max(0,Math.min(100,parseAmt(v.share)))})}>Зберегти</${Btn}></div>`}>
-    <label class="field">Назва<input id="cell-name" type="text" value=${v.name} placeholder="Наприклад: Подушка безпеки" onInput=${e=>up('name',e.target.value)} autoFocus/></label>
-    <${EmojiField} id="cell-emoji" value=${v.emoji} onChange=${x=>up('emoji',x)}/>
-    <label class="field">Частка при розподілі, %<input id="cell-share" type="text" inputMode="decimal" value=${v.share} onInput=${e=>up('share',e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
-    <p class="muted small" style=${{margin:0}}>Коли ви натискаєте «Розподілити», сума ділиться між комірками за цими частками. Їх завжди можна змінити вручну.</p>
-  </${Modal}>`;
-}
-function CapOpForm({cell,type,balance,onSave,onClose}){
-  const [t,setT] = useState(type); const [amount,setAmount] = useState(''); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
+function CellSheet({c,fresh,balance,onSave,onDelete,onClose}){
+  const [name,setName] = useState(c.name); const [share,setShare] = useState(String(c.share==null?20:c.share));
+  const [t,setT] = useState('in'); const [amount,setAmount] = useState(''); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
+  const [armed,setArmed] = useState(false);
   const amt = parseAmt(amount); const over = t==='out' && amt>balance;
-  const ok = amt>0 && date && !over;
-  return html`<${Modal} title=${cell.emoji+' '+cell.name} onClose=${onClose}
-    foot=${html`<span class="muted small">У комірці: <b class="num">${money(balance)}</b></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>onSave({id:newId(),cell:cell.id,amount:t==='out'?-amt:amt,date,note:note.trim(),at:Date.now()})}>${t==='out'?'Зняти':'Внести'}</${Btn}></div>`}>
-    <div class="seg" role="group" aria-label="Дія"><button aria-pressed=${t==='in'} onClick=${()=>setT('in')}>Внести</button><button aria-pressed=${t==='out'} onClick=${()=>setT('out')}>Зняти</button></div>
+  const ok = name.trim() && !over && date;
+  const label = amt>0 ? (t==='out' ? 'Зняти '+money(amt) : 'Покласти '+money(amt)) : 'Зберегти';
+  const save = () => onSave({...c, name:name.trim(), share:Math.max(0,Math.min(100,parseAmt(share)))}, amt>0 ? {id:newId(), cell:c.id, amount:t==='out'?-amt:amt, date, note:note.trim(), at:Date.now()} : null);
+  return html`<${Modal} title="Комірка сундука" onClose=${onClose}
+    foot=${html`<button type="button" class=${'btn danger'+(armed?' armed':'')} onClick=${()=>{ if(armed) onDelete(); else setArmed(true); }}>${armed ? (balance>0 ? 'Так, видалити разом з '+money(balance) : 'Так, видалити') : 'Видалити комірку'}</button><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${save}>${label}</${Btn}></div>`}>
+    <label class="field">Назва<input id="cell-name" type="text" value=${name} placeholder="Наприклад: Подушка безпеки" onInput=${e=>setName(e.target.value)} onFocus=${e=>{ if(fresh) e.target.select(); }} autoFocus=${fresh}/></label>
+    <div class="sheet-bal"><span class="muted small">У комірці зараз</span><b>${money(balance)}</b></div>
+    <div class="seg" role="group" aria-label="Дія"><button aria-pressed=${t==='in'} onClick=${()=>setT('in')}>Покласти</button><button aria-pressed=${t==='out'} onClick=${()=>setT('out')}>Зняти</button></div>
     <div class="two">
-      <label class="field">Сума, ₴<input id="cap-amount" type="text" inputMode="decimal" placeholder="0" value=${amount} onInput=${e=>setAmount(e.target.value)} autoFocus style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
+      <label class="field">Сума, ₴<input id="cap-amount" type="text" inputMode="decimal" placeholder="0" value=${amount} onInput=${e=>setAmount(e.target.value)} autoFocus=${!fresh} style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
       <label class="field">Дата<input id="cap-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
     </div>
-    <label class="field">Коментар<input id="cap-note" type="text" value=${note} placeholder=${t==='out'?'Куди інвестую':'Необовʼязково'} onInput=${e=>setNote(e.target.value)}/></label>
-    ${t==='out' && html`<p class="small" style=${{margin:0,color:over?'var(--danger)':'var(--muted)'}}>${over ? 'У комірці лише '+money(balance)+'.' : 'Це недоторканний запас. Знімайте тільки під інвестицію.'}</p>`}
+    <div class="two">
+      <label class="field">Коментар<input id="cap-note" type="text" value=${note} placeholder=${t==='out'?'Куди інвестую':'Необовʼязково'} onInput=${e=>setNote(e.target.value)}/></label>
+      <label class="field">Частка при розподілі, %<input id="cell-share" type="text" inputMode="decimal" value=${share} onInput=${e=>setShare(e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
+    </div>
+    ${t==='out' && amt>0 && html`<p class="small" style=${{margin:0,color:over?'var(--danger)':'var(--muted)'}}>${over ? 'У комірці лише '+money(balance)+'.' : 'Це недоторканний запас. Знімайте тільки під інвестицію.'}</p>`}
+    ${armed && balance>0 && html`<p class="small" style=${{margin:0,color:'var(--danger)'}}>Разом з коміркою зникнуть і її записи. Після видалення буде 6 секунд, щоб натиснути «Повернути».</p>`}
   </${Modal}>`;
 }
 function splitByShares(total, cells){
@@ -1348,7 +1365,7 @@ function DistForm({cells,onSave,onClose}){
   const ok = put>0 && nums.every(x=>x>=0) && date && (t<=0 || left>=0);
   const setCell = (i,v) => setManual(vals.map((x,j)=>j===i?v:x));
   const shareSum = cells.reduce((a,c)=>a+(Number(c.share)||0),0);
-  return html`<${Modal} title="Розподілити в капітал" onClose=${onClose}
+  return html`<${Modal} title="Покласти в сундук" onClose=${onClose}
     foot=${html`${manual ? html`<${Btn} kind="ghost" onClick=${()=>setManual(null)}>За частками</${Btn}>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>{ const at=Date.now(), batch=newId(); onSave(cells.map((c,i)=>({id:newId(),cell:c.id,amount:nums[i],date,note:note.trim(),at,batch})).filter(e=>e.amount>0)); }}>Покласти в сундук</${Btn}></div>`}>
     <div class="two">
       <label class="field">Сума, ₴<input id="dist-total" type="text" inputMode="decimal" placeholder="0" value=${total} onInput=${e=>{ setTotal(e.target.value); setManual(null); }} autoFocus style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
@@ -1356,7 +1373,7 @@ function DistForm({cells,onSave,onClose}){
     </div>
     <div class="list">${cells.map((c,i)=>html`<label key=${c.id} class="dist-row" style=${{'--cc':capColor(c,i)}}>
       <span class="dist-dot"></span>
-      <span style=${{minWidth:0,overflowWrap:'anywhere'}}>${c.emoji} ${c.name}</span>
+      <span style=${{minWidth:0,overflowWrap:'anywhere'}}>${c.name}</span>
       <span class="muted small num" style=${{textAlign:'right'}}>${shareSum>0 ? Math.round((Number(c.share)||0)/shareSum*100) : Math.round(100/cells.length)}%</span>
       <input id=${'dist-'+c.id} type="text" inputMode="decimal" placeholder="0" value=${vals[i]} onInput=${e=>setCell(i,e.target.value)} aria-label=${'Сума в «'+c.name+'»'}/>
     </label>`)}</div>
@@ -1740,7 +1757,16 @@ function App(){
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 initSync();
 initCloud();
-if('serviceWorker' in navigator){ window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }); }
+if('serviceWorker' in navigator && location.protocol!=='file:' && !(window.claude && typeof window.claude.use==='function')){
+  const hadCtl = !!navigator.serviceWorker.controller; let reloading = false;
+  // a new version takes over: reload once so the fresh code shows right away
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(!hadCtl || reloading) return; reloading = true; location.reload(); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).then(reg => {
+    const check = () => reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') check(); });
+    setInterval(check, 5*60*1000);
+  }).catch(()=>{}); });
+}
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 </script>
 </body>

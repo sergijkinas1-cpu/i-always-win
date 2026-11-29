@@ -1,5 +1,5 @@
 // I Always Win: offline cache. Bump VERSION on every release.
-const VERSION = 'iaw-v3';
+const VERSION = 'iaw-v4';
 const CORE = [
   '/', '/index.html', '/manifest.webmanifest',
   '/vendor/react.production.min.js', '/vendor/react-dom.production.min.js', '/vendor/htm.umd.js',
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.startsWith('/api/')) return; // sync calls always go to the network
   // Pages: network first so updates arrive, cache as fallback when offline.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('/index.html', copy)); return r; })
+    e.respondWith(fetch(req, {cache:'no-store'}).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('/index.html', copy)); return r; })
       .catch(() => caches.match('/index.html')));
     return;
   }
