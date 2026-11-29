@@ -201,6 +201,67 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .book.add .plus svg{width:16px;height:16px}
 .book.add b{font-family:var(--f-display);font-size:16px;font-weight:600}
 .shelf-hint{font-size:13px;color:var(--muted);margin:2px 4px 0}
+/* drag to reorder + delete cross */
+.sortable{position:relative}
+.sort-item{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media (hover:hover){.sortable>.sort-item{cursor:grab}}
+.sort-item.dragging{z-index:6;transition:none!important;cursor:grabbing;box-shadow:0 30px 50px -24px rgba(0,0,0,.45)}
+body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.card-x{position:absolute;top:-6px;right:-6px;z-index:4;height:28px;min-width:28px;padding:0;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 0 0 3px var(--bg),0 8px 16px -8px rgba(0,0,0,.5);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .15s,transform .15s,background-color .15s}
+.card-x svg{width:13px;height:13px}
+.card-x:hover,.card-x:focus-visible,.card-x.armed{background:var(--danger);color:#fff}
+.card-x.armed{padding:0 12px}
+@media (hover:hover){.sort-item:hover>.card-x,.sort-item:has(:focus-visible)>.card-x,.item:hover>.card-x.inline,.item:has(:focus-visible)>.card-x.inline{opacity:1;transform:none;pointer-events:auto}}
+.sort-item.reveal>.card-x,.card-x.armed,.card-x:focus-visible{opacity:1;transform:none;pointer-events:auto}
+.sortable.sorting .card-x{display:none}
+.shot .card-x{top:10px;right:10px;box-shadow:0 8px 16px -8px rgba(0,0,0,.5)}
+.shot.dragging img{transform:none}
+.card-x.inline{position:static;flex:none;background:transparent;color:var(--muted);box-shadow:none;width:32px;height:32px}
+.card-x.inline:hover,.card-x.inline.armed{background:var(--danger);color:#fff}
+.card-x.inline.armed{width:auto}
+@media (hover:none){.card-x.inline{opacity:1;transform:none;pointer-events:auto}}
+/* capital chest */
+.chest{background:var(--panel);color:var(--panel-fg);border-radius:var(--r-card);padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.chest .eyebrow{color:var(--panel-muted)}.chest .eyebrow::before{background:var(--mint)}
+.chest-lid{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.chest-total{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(40px,6vw,72px);letter-spacing:-.05em;line-height:.95;margin-top:14px;overflow-wrap:anywhere}
+.chest-sub{color:var(--panel-muted);margin-top:10px}
+.chest-sub b{color:var(--mint);font-weight:500}
+.chest-lock{width:52px;height:52px;border-radius:50%;border:1px solid var(--panel-line);display:grid;place-items:center;color:var(--mint);flex:none}
+.chest-lock svg{width:22px;height:22px}
+.chest-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--panel-line);gap:3px}
+.chest-bar i{display:block;min-width:6px;background:var(--cc);transition:flex-grow .3s}
+.chest-cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cell{--cc:var(--mint);background:rgba(255,255,255,.035);border:1px solid var(--panel-line);border-radius:22px;padding:14px 14px 14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;color:var(--panel-fg)}
+.cell.dragging{background:var(--panel);box-shadow:0 30px 50px -20px rgba(0,0,0,.75)}
+.cell-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cno{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--panel-muted);display:inline-flex;align-items:center;gap:7px}
+.cno::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.cell .icon-btn.quiet{color:var(--panel-muted);width:32px;height:32px}
+.cell .icon-btn.quiet:hover{color:var(--panel-fg);border-color:var(--panel-line)}
+.cell-name{border:0;background:transparent;color:inherit;padding:0;text-align:left;font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:-.025em;line-height:1.1;display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere;min-width:0;cursor:pointer}
+.cell-name .cemo{font-size:19px;line-height:1.1;flex:none}
+.cell-name:hover span+span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.cell-amt{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:clamp(18px,1.7vw,24px);font-weight:500;letter-spacing:-.02em;overflow-wrap:anywhere}
+.cell-share{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--panel-muted)}
+.ctrack{flex:1;height:6px;border-radius:999px;background:var(--panel-line);overflow:hidden}
+.ctrack i{display:block;height:100%;background:var(--cc);border-radius:999px;transition:width .3s}
+.cell-acts{display:flex;gap:6px;margin-top:auto}
+.cell-acts button{flex:1;border-radius:999px;padding:8px 6px;font-weight:500;font-size:13px;border:1px solid var(--panel-line);background:transparent;color:var(--panel-fg);white-space:nowrap}
+.cell-acts button:hover{border-color:var(--panel-fg)}
+.cell-acts .in{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
+.cell-acts .in:hover{border-color:var(--mint)}
+.cell-acts button:disabled{opacity:.35;cursor:default}
+.chest-hint{font-size:12.5px;color:var(--panel-muted);margin:0}
+.dist-row{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 130px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.dist-row:first-child{border-top:0}
+.dist-row input{font-family:var(--f-mono);text-align:right}
+.dist-dot{width:10px;height:10px;border-radius:50%;background:var(--cc);justify-self:center}
+.dist-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.dist-sum .warn{color:var(--danger)}
+@media (max-width:1100px){.chest-cells{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.chest{padding:18px}.chest-cells{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chest-cells>.cell:last-child:nth-child(odd){grid-column:span 2}.dist-row{grid-template-columns:22px minmax(0,1fr) 110px}.dist-row .muted{display:none}}
+
 .book-pre{width:112px;flex:none;pointer-events:none}
 .book-pre{width:120px}.book-pre .bt{font-size:16px}.book-pre .bt.sm{font-size:14px}.book-pre .bt.xs{font-size:12px}
 .color-picks{display:flex;flex-wrap:wrap;gap:8px}
@@ -293,6 +354,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .shot img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .shot:hover img{transform:scale(1.03)}
 .shot figcaption{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(15,17,16,.62);color:#F1F3F1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px 14px;text-align:left;font-weight:500;overflow-wrap:anywhere}
+.shot-open{display:block;width:100%;border:0;padding:0;margin:0;background:transparent;cursor:zoom-in;color:inherit;border-radius:inherit}
 .shot.busy{aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted);cursor:default}
 .lightbox img{width:100%;max-height:62vh;object-fit:contain;border-radius:18px;background:var(--surface-2)}
 .vis-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -420,7 +482,7 @@ const money = n => nf.format(Math.round(n*100)/100)+' ₴';
 const newId = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 
 /* ---------- store: localStorage cache + private per-person cloud copy ---------- */
-const SECTIONS = ['habits','checks','plans','notes','noteGroups','finance','goals','dreams'];
+const SECTIONS = ['habits','checks','plans','notes','noteGroups','finance','goals','dreams','capital'];
 const DEFAULT_CATS = [
   {id:'c-food',name:'Їжа',emoji:'🍔',type:'expense'},
   {id:'c-shop',name:'Продукти',emoji:'🛒',type:'expense'},
@@ -431,7 +493,8 @@ const DEFAULT_CATS = [
   {id:'c-salary',name:'Зарплата',emoji:'💼',type:'income'},
   {id:'c-side',name:'Підробіток',emoji:'💡',type:'income'}
 ];
-const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[]};
+const DEFAULT_CAPITAL = {cells:['🛡️','📈','🏠','🪙','🚀'].map((e,i)=>({id:'k'+(i+1),name:'Комірка '+(i+1),emoji:e,share:20})), log:[]};
+const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[],capital:DEFAULT_CAPITAL};
 const LS = 'iaw:';
 function lsGet(k){ try{ const s=localStorage.getItem(LS+k); return s?JSON.parse(s):undefined; }catch(e){ return undefined; } }
 function lsSet(k,v){ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} }
@@ -671,7 +734,8 @@ const I = {
   star: () => sv(html`<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>`),
   folder: () => sv(html`<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>`),
   gear: () => sv(html`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>`),
-  pin: () => sv(html`<path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/>`)
+  pin: () => sv(html`<path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/>`),
+  lock: () => sv(html`<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>`)
 };
 
 /* ---------- shared UI ---------- */
@@ -713,6 +777,74 @@ function EmojiField({value, onChange, id}){
     <div class="row"><span class="muted small">Емодзі</span><input id=${id} type="text" value=${value} maxLength="4" onInput=${e=>onChange(e.target.value)} style=${{width:'70px',textAlign:'center',fontSize:'20px',padding:'6px'}} aria-label="Емодзі"/><span class="muted small">або оберіть:</span></div>
     <div class="emoji-picks">${EMOJIS.map(e=>html`<button type="button" key=${e} aria-pressed=${value===e} onClick=${()=>onChange(e)}>${e}</button>`)}</div>
   </div>`;
+}
+
+
+/* ---------- drag to reorder (mouse: drag; touch: hold, then drag) ---------- */
+const canHover = () => !(window.matchMedia && window.matchMedia('(hover:none)').matches);
+const posSort = fallback => (a,b) => { const pa=typeof a.pos==='number', pb=typeof b.pos==='number'; if(pa&&pb) return a.pos-b.pos; if(pa!==pb) return pa?-1:1; return fallback(a,b); };
+const withPos = (list, ids) => list.map(x=>{ const i=ids.indexOf(x.id); return i>-1 && x.pos!==i ? {...x,pos:i} : x; });
+const byIds = (list, ids) => [...ids.map(id=>list.find(x=>x.id===id)).filter(Boolean), ...list.filter(x=>!ids.includes(x.id))];
+function useSortable(ids, onReorder){
+  const [order,setOrder] = useState(null);
+  const [dragId,setDragId] = useState(null);
+  const [reveal,setReveal] = useState(null);
+  const S = useRef({}); const wrap = useRef(null);
+  const live = useRef({}); live.current = {ids, onReorder};
+  const shown = order ? [...order.filter(id=>ids.includes(id)), ...ids.filter(id=>!order.includes(id))] : ids;
+  const items = () => wrap.current ? Array.from(wrap.current.querySelectorAll('[data-sort]')) : [];
+  const place = () => { const s=S.current; if(!s.active || !wrap.current) return; const el=items().find(e=>e.dataset.sort===s.id); if(!el) return;
+    const w=wrap.current.getBoundingClientRect(); el.style.transform='translate('+(s.px-w.left-s.gx-el.offsetLeft)+'px,'+(s.py-w.top-s.gy-el.offsetTop)+'px) rotate(-1.2deg) scale(1.03)'; };
+  useLayoutEffect(()=>{
+    place();
+    const f=S.current.flip; if(!f) return; S.current.flip=null;
+    items().forEach(el=>{ const id=el.dataset.sort; if(id===S.current.id || !f[id]) return;
+      el.style.transition='none'; el.style.transform=''; const r=el.getBoundingClientRect();
+      const dx=f[id].left-r.left, dy=f[id].top-r.top; if(Math.abs(dx)<1 && Math.abs(dy)<1){ el.style.transition=''; return; }
+      el.style.transform='translate('+dx+'px,'+dy+'px)'; el.getBoundingClientRect();
+      el.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)'; el.style.transform=''; });
+  });
+  const reset = () => { const s=S.current; clearTimeout(s.t); items().forEach(e=>{ e.style.transform=''; e.style.transition=''; }); document.body.classList.remove('is-sorting'); S.current={justDragged:!!(s.active&&s.moved)}; setDragId(null); setOrder(null); };
+  const start = () => { const s=S.current; if(s.active||!s.id||!s.el) return; const r=s.el.getBoundingClientRect(); s.gx=s.x0-r.left; s.gy=s.y0-r.top; s.px=s.x0; s.py=s.y0; s.active=true; s.order=[...live.current.ids];
+    try{ window.getSelection().removeAllRanges(); }catch(e){} document.body.classList.add('is-sorting'); setOrder(s.order); setDragId(s.id); setReveal(null); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} };
+  useEffect(()=>{
+    const tm = e => { if(S.current.active) e.preventDefault(); };
+    const mv = e => { const s=S.current; if(!s.id || e.pointerId!==s.pid) return;
+      if(!s.active){ if(Math.hypot(e.clientX-s.x0,e.clientY-s.y0)<8) return; if(e.pointerType==='mouse') start(); else { clearTimeout(s.t); S.current={}; return; } }
+      s.moved=true; s.px=e.clientX; s.py=e.clientY;
+      const t=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest&&n.closest('[data-sort]')).find(n=>n && n.dataset.sort!==s.id && wrap.current && wrap.current.contains(n));
+      const tid=t?t.dataset.sort:null;
+      if(!tid) s.last=null;
+      else if(tid!==s.last){ const from=s.order.indexOf(s.id), to=s.order.indexOf(tid);
+        if(to>-1 && from!==to){ const f={}; items().forEach(el=>{ f[el.dataset.sort]=el.getBoundingClientRect(); }); s.flip=f;
+          const o=s.order.filter(x=>x!==s.id); o.splice(to,0,s.id); s.order=o; s.last=tid; setOrder(o); return; } }
+      place(); };
+    const up = e => { const s=S.current; if(!s.id || e.pointerId!==s.pid) return; if(s.active && s.moved && s.order.join()!==live.current.ids.join()) live.current.onReorder(s.order); reset(); setTimeout(()=>{ S.current.justDragged=false; },0); };
+    const cancel = e => { const s=S.current; if(s.id && e.pointerId===s.pid) reset(); };
+    const key = e => { if(e.key==='Escape' && S.current.active) reset(); };
+    document.addEventListener('touchmove',tm,{passive:false}); window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',cancel); window.addEventListener('keydown',key);
+    return ()=>{ document.removeEventListener('touchmove',tm); window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',cancel); window.removeEventListener('keydown',key); document.body.classList.remove('is-sorting'); };
+  },[]);
+  const down = (e,id) => { if(e.button>0) return; if(e.target.closest && e.target.closest('input,textarea,select,[data-nodrag]')) return;
+    const s={id,pid:e.pointerId,x0:e.clientX,y0:e.clientY,el:e.currentTarget,active:false,moved:false}; S.current=s; if(e.pointerType!=='mouse') s.t=setTimeout(start,320); };
+  const move = (id,dir) => { const o=[...live.current.ids]; const i=o.indexOf(id), j=i+dir; if(i<0||j<0||j>=o.length) return; [o[i],o[j]]=[o[j],o[i]]; live.current.onReorder(o); };
+  const bind = id => ({'data-sort':id,
+    onPointerDown: e=>down(e,id),
+    onContextMenu: e=>{ if(S.current.id) e.preventDefault(); },
+    onDragStart: e=>e.preventDefault(),
+    onClick: e=>{ if(!canHover() && !(e.target.closest && e.target.closest('button,a,input,select,textarea,label'))) setReveal(r=>r===id?null:id); },
+    onKeyDown: e=>{ if(e.altKey && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){ e.preventDefault(); move(id, e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1); } }});
+  const cls = id => ' sort-item'+(dragId===id?' dragging':'')+(reveal===id?' reveal':'');
+  const onClickCapture = e => { if(S.current.justDragged){ e.preventDefault(); e.stopPropagation(); S.current.justDragged=false; } };
+  return {wrap, shown, bind, cls, onClickCapture, wrapCls:' sortable'+(dragId?' sorting':'')};
+}
+const sortHint = what => canHover() ? 'Перетягніть '+what+', щоб змінити порядок. Наведіть, щоб зʼявився хрестик видалення.' : 'Затисніть '+what+' й перетягніть, щоб змінити порядок. Торкніться, щоб зʼявився хрестик видалення.';
+// Delete cross: shows on hover; on touch the first tap asks "Видалити?", the second deletes (and «Повернути» stays available).
+function CardX({label, onDelete, inline}){
+  const [armed,setArmed] = useState(false);
+  useEffect(()=>{ if(!armed) return; const t=setTimeout(()=>setArmed(false),3500); return ()=>clearTimeout(t); },[armed]);
+  const click = e => { e.preventDefault(); e.stopPropagation(); if(!canHover() && !armed){ setArmed(true); return; } setArmed(false); onDelete(); };
+  return html`<button type="button" data-nodrag class=${'card-x'+(inline?' inline':'')+(armed?' armed':'')} aria-label=${label} title=${label} onPointerDown=${e=>e.stopPropagation()} onClick=${click}>${armed ? 'Видалити?' : I.close()}</button>`;
 }
 
 /* ---------- Home: plans for the day ---------- */
@@ -831,7 +963,9 @@ function Habits({s}){
   const relapse = h => undoable('Лічильник «'+h.name+'» почато заново','habits', list=>list.map(x=>{ if(x.id!==h.id) return x; const run=Math.max(0,daysBetween(x.since||tk,tk)); return {...x, since:tk, best:Math.max(x.best||0,run), relapses:(x.relapses||0)+1}; }));
   const isBad = h => h.kind==='bad';
   const good = s.habits.filter(h=>!isBad(h)), bad = s.habits.filter(isBad);
-  const list = (kind==='bad'?bad:good).slice().sort((a,b)=>(a.since||'').localeCompare(b.since||''));
+  const list = (kind==='bad'?bad:good).slice().sort(posSort((a,b)=>(a.since||'').localeCompare(b.since||'')));
+  const so = useSortable(list.map(h=>h.id), ids=>setSection('habits', l=>withPos(l, ids)));
+  const habitById = Object.fromEntries(list.map(h=>[h.id,h]));
   const blank = () => ({id:newId(),name:'',emoji:'',since:tk,daily:kind!=='bad',note:'',kind});
   return html`<${React.Fragment}>
     <${Head} eyebrow=${good.length+' '+plural(good.length,'хороша','хороші','хороших')+' · '+bad.length+' '+plural(bad.length,'погана','погані','поганих')} title="Звички" sub=${kind==='bad'?'від яких я відмовився':'відколи я тримаюсь'}
@@ -843,13 +977,14 @@ function Habits({s}){
     ${list.length===0 && (kind==='good'
       ? html`<section class="card"><h2>Поки що жодної хорошої звички</h2><p class="muted">Додайте звичку і дату, з якої ви почали. Тут буде видно, скільки часу ви її тримаєте, а щоденні звички автоматично зʼявляться в плані кожного дня на головній.</p><${Btn} arrow onClick=${()=>setForm(blank())}>Додати першу звичку</${Btn}></section>`
       : html`<section class="card"><h2>Від чого ви відмовляєтесь?</h2><p class="muted">Додайте погану звичку і дату, коли ви її кинули: цигарки, солодке, соцмережі вночі. Лічильник покаже, скільки днів ви без неї. Якщо зірвались, натисніть «Зірвався», і рахунок почнеться заново, а рекорд збережеться.</p><${Btn} arrow onClick=${()=>setForm(blank())}>Додати погану звичку</${Btn}></section>`)}
-    <div class="grid-cards">
-      ${list.map(h=>{
+    <div class=${'grid-cards'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
+      ${so.shown.map(id=>{ const h=habitById[id];
         const n = h.since ? daysBetween(h.since, tk) : 0;
         const started = n>=0;
         if(isBad(h)){
           const best = Math.max(h.best||0, started?n:0);
-          return html`<article key=${h.id} class="card habit bad">
+          return html`<article key=${h.id} class=${'card habit bad'+so.cls(h.id)} ...${so.bind(h.id)}>
+            <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
             <div class="top"><div style=${{minWidth:0}}><div class="eyebrow-s">Без</div><h3>${h.name}</h3><div class="small sub">${h.since ? 'з '+human(h.since) : 'без дати'}</div></div>
               <button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div>
             <div class="count num">${started ? n : 0}<small>${dayWord(started?n:0)} без</small></div>
@@ -860,7 +995,8 @@ function Habits({s}){
             </div>
           </article>`;
         }
-        return html`<article key=${h.id} class="card habit">
+        return html`<article key=${h.id} class=${'card habit'+so.cls(h.id)} ...${so.bind(h.id)}>
+          <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
           <div class="top"><div style=${{minWidth:0}}><h3>${h.name}</h3><div class="muted small">${h.since ? 'з '+human(h.since) : 'без дати'}</div></div>
             <div class="row" style=${{flexWrap:'nowrap'}}>${started && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
           <div class="count num">${started ? n : -n}<small>${started ? dayWord(n) : dayWord(-n)+' до старту'}</small></div>
@@ -868,6 +1004,7 @@ function Habits({s}){
           ${started && h.since && html`<div class="span-line">Триває: <b>${span(h.since, tk)}</b></div>`}
         </article>`; })}
     </div>
+    ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
     ${form && html`<${HabitForm} h=${form} isNew=${!s.habits.some(x=>x.id===form.id)} onSave=${save} onDelete=${()=>remove(form.id)} onClose=${()=>setForm(null)}/>`}
   </${React.Fragment}>`;
 }
@@ -1040,6 +1177,7 @@ function Finance({s}){
   const now = new Date();
   const [ym,setYm] = useState({y:now.getFullYear(), m:now.getMonth()});
   const [period,setPeriod] = useState(3);
+  const [dist,setDist] = useState(false);
   const {cats, tx} = s.finance;
   const catById = useMemo(()=>Object.fromEntries(cats.map(c=>[c.id,c])),[cats]);
   const monthPrefix = ym.y+'-'+pad(ym.m+1);
@@ -1058,11 +1196,13 @@ function Finance({s}){
   const blankTx = type => ({id:newId(), type, amount:'', catId:(cats.find(c=>c.type===type)||{}).id||'', date: monthPrefix===todayKey().slice(0,7) ? todayKey() : monthPrefix+'-01', note:''});
 
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${MONTHS[ym.m]+' '+ym.y} title="Фінанси" sub="доходи і витрати"
-      right=${html`<${Btn} kind="ghost" onClick=${()=>setForm(blankTx('income'))}>+ Дохід</${Btn}><${Btn} arrow onClick=${()=>setForm(blankTx('expense'))}>Витрата</${Btn}>`}/>
+    <${Head} eyebrow=${tab==='capital' ? 'Капітал' : MONTHS[ym.m]+' '+ym.y} title="Фінанси" sub=${tab==='capital' ? 'мій капітал' : 'доходи і витрати'}
+      right=${tab==='capital'
+        ? html`<${Btn} arrow onClick=${()=>setDist(true)}>Розподілити</${Btn}>`
+        : html`<${Btn} kind="ghost" onClick=${()=>setForm(blankTx('income'))}>+ Дохід</${Btn}><${Btn} arrow onClick=${()=>setForm(blankTx('expense'))}>Витрата</${Btn}>`}/>
     <div class="row" style=${{justifyContent:'space-between'}}>
       <div class="seg" role="group" aria-label="Розділ фінансів">
-        ${[['ops','Операції'],['report','Звіт'],['cats','Категорії']].map(([k,l])=>html`<button key=${k} aria-pressed=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}
+        ${[['ops','Операції'],['report','Звіт'],['cats','Категорії'],['capital','Капітал']].map(([k,l])=>html`<button key=${k} aria-pressed=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}
       </div>
       ${tab==='ops' && html`<div class="monthpill"><button class="icon-btn quiet" aria-label="Попередній місяць" onClick=${()=>moveMonth(-1)}>${I.left()}</button><b>${MONTHS[ym.m]} ${ym.y}</b><button class="icon-btn quiet" aria-label="Наступний місяць" onClick=${()=>moveMonth(1)}>${I.right()}</button></div>`}
       ${tab==='report' && html`<div class="seg" role="group" aria-label="Період звіту">${[[3,'3 місяці'],[6,'Півроку'],[12,'Рік']].map(([k,l])=>html`<button key=${k} aria-pressed=${period===k} onClick=${()=>setPeriod(k)}>${l}</button>`)}</div>`}
@@ -1089,6 +1229,7 @@ function Finance({s}){
     </${React.Fragment}>`}
 
     ${tab==='report' && html`<${Report} tx=${tx} catById=${catById} months=${period}/>`}
+    ${tab==='capital' && html`<${Capital} cap=${s.capital} dist=${dist} setDist=${setDist}/>`}
 
     ${tab==='cats' && html`<div class="rep-grid">
       ${[['expense','Категорії витрат'],['income','Категорії доходів']].map(([type,title])=>{ const list=cats.filter(c=>c.type===type);
@@ -1101,6 +1242,128 @@ function Finance({s}){
     ${form && html`<${TxForm} t=${form} cats=${cats} isNew=${!tx.some(x=>x.id===form.id)} onSave=${saveTx} onDelete=${()=>delTx(form.id)} onClose=${()=>setForm(null)} onNewCat=${()=>{ setForm(null); setTab('cats'); }}/>`}
     ${catForm && html`<${CatForm} c=${catForm} isNew=${!cats.some(x=>x.id===catForm.id)} onSave=${saveCat} onDelete=${()=>delCat(catForm.id)} onClose=${()=>setCatForm(null)}/>`}
   </${React.Fragment}>`;
+}
+
+/* ---------- Capital: a chest of 5 cells, an untouchable reserve for investing ---------- */
+const CAP_COLORS = {k1:'#A9D7C1',k2:'#E3D5B8',k3:'#7FA7C9',k4:'#C2613F',k5:'#9AA77A'};
+const capColor = (c,i) => CAP_COLORS[c.id] || Object.values(CAP_COLORS)[i%5];
+const parseAmt = v => { const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.')); return isFinite(n) ? Math.round(n*100)/100 : 0; };
+function capBalances(cap){ const b={}; cap.cells.forEach(c=>{ b[c.id]=0; }); cap.log.forEach(e=>{ if(e.cell in b) b[e.cell]=Math.round((b[e.cell]+e.amount)*100)/100; }); return b; }
+function Capital({cap, dist, setDist}){
+  const [op,setOp] = useState(null);
+  const [cellForm,setCellForm] = useState(null);
+  const [all,setAll] = useState(false);
+  const cells = cap.cells, bal = capBalances(cap);
+  const total = cells.reduce((a,c)=>a+bal[c.id],0);
+  const idx = Object.fromEntries(cells.map((c,i)=>[c.id,i]));
+  const cellById = Object.fromEntries(cells.map(c=>[c.id,c]));
+  const so = useSortable(cells.map(c=>c.id), ids=>setSection('capital', c=>({...c, cells:byIds(c.cells, ids)})));
+  const mk = todayKey().slice(0,7);
+  const month = cap.log.filter(e=>e.date.startsWith(mk)).reduce((a,e)=>a+e.amount,0);
+  const addOps = list => setSection('capital', c=>({...c, log:[...c.log, ...list]}));
+  const delOp = e => undoable('Запис з капіталу видалено','capital', c=>({...c, log:c.log.filter(x=>x.id!==e.id)}));
+  const saveCell = cell => { setSection('capital', c=>({...c, cells:c.cells.map(x=>x.id===cell.id?cell:x)})); setCellForm(null); };
+  const hist = cap.log.slice().sort((a,b)=>b.date.localeCompare(a.date) || (b.at||0)-(a.at||0));
+  const shownHist = all ? hist : hist.slice(0,10);
+  return html`<${React.Fragment}>
+    <section class="chest" aria-label="Сундук капіталу">
+      <div class="chest-lid">
+        <div style=${{minWidth:0}}>
+          <div class="eyebrow">Недоторканний запас для інвестицій</div>
+          <div class="chest-total">${money(total)}</div>
+          <div class="small chest-sub">${month>0 ? html`<b>+${money(month)}</b> відкладено за ${MONTHS[new Date().getMonth()].toLowerCase()}` : month<0 ? html`за ${MONTHS[new Date().getMonth()].toLowerCase()} знято ${money(-month)}` : 'Цього місяця ще нічого не відкладено'}</div>
+        </div>
+        <div class="chest-lock" title="Недоторканний запас">${I.lock()}</div>
+      </div>
+      <div class="chest-bar" aria-hidden="true">${total>0 && cells.filter(c=>bal[c.id]>0).map(c=>html`<i key=${c.id} style=${{flexGrow:bal[c.id],'--cc':capColor(c,idx[c.id])}}></i>`)}</div>
+      <div class=${'chest-cells'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
+        ${so.shown.map((id,i)=>{ const c=cellById[id]; const v=bal[id]; const p=total>0?Math.round(v/total*100):0;
+          return html`<article key=${id} class=${'cell'+so.cls(id)} ...${so.bind(id)} style=${{'--cc':capColor(c,idx[id])}}>
+            <div class="cell-top"><span class="cno">№ ${pad(i+1)}</span><button class="icon-btn quiet" aria-label=${'Перейменувати: '+c.name} title="Перейменувати" onClick=${()=>setCellForm({...c})}>${I.edit()}</button></div>
+            <button class="cell-name" onClick=${()=>setCellForm({...c})}><span class="cemo">${c.emoji}</span><span>${c.name}</span></button>
+            <div class="cell-amt">${money(v)}</div>
+            <div class="cell-share"><span class="num">${p}%</span><div class="ctrack"><i style=${{width:p+'%'}}></i></div></div>
+            <div class="cell-acts"><button class="in" onClick=${()=>setOp({cell:id,type:'in'})}>+ Внести</button><button onClick=${()=>setOp({cell:id,type:'out'})} disabled=${v<=0}>Зняти</button></div>
+          </article>`; })}
+      </div>
+      <p class="chest-hint">${canHover() ? 'Натисніть на назву комірки, щоб підписати її під себе. Комірки можна перетягувати.' : 'Торкніться назви комірки, щоб підписати її під себе. Затисніть комірку, щоб перетягнути.'}</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Рух капіталу</h2><span class="muted small">${hist.length} ${plural(hist.length,'запис','записи','записів')}</span></div>
+      ${hist.length===0 && html`<div class="empty">Сундук поки порожній. Натисніть «Розподілити», щоб покласти суму й розкласти її по комірках, або «+ Внести» в конкретній комірці. Підпишіть комірки під себе: подушка безпеки, акції, нерухомість, крипта, власна справа.</div>`}
+      <div class="list">${shownHist.map(e=>{ const c=cellById[e.cell]; return html`<div key=${e.id} class="item">
+        <span class="emo">${c?c.emoji:'❔'}</span>
+        <span class="txt"><b style=${{fontWeight:500}}>${c?c.name:'Комірку прибрано'}</b><span class="muted"> · ${humanShort(e.date)}${e.note?' · '+e.note:''}</span></span>
+        <span class=${'amt'+(e.amount>0?' in':'')}>${e.amount>0?'+':'−'}${money(Math.abs(e.amount))}</span>
+        <${CardX} inline label="Видалити запис" onDelete=${()=>delOp(e)}/>
+      </div>`; })}</div>
+      ${hist.length>10 && html`<div class="row" style=${{marginTop:'12px'}}><${Btn} kind="ghost" onClick=${()=>setAll(x=>!x)}>${all?'Згорнути':'Показати всі '+hist.length}</${Btn}></div>`}
+    </section>
+    ${op && html`<${CapOpForm} cell=${cellById[op.cell]} type=${op.type} balance=${bal[op.cell]} onClose=${()=>setOp(null)} onSave=${e=>{ addOps([e]); setOp(null); }}/>`}
+    ${cellForm && html`<${CellForm} c=${cellForm} onSave=${saveCell} onClose=${()=>setCellForm(null)}/>`}
+    ${dist && html`<${DistForm} cells=${cells} onClose=${()=>setDist(false)} onSave=${list=>{ addOps(list); setDist(false); }}/>`}
+  </${React.Fragment}>`;
+}
+function CellForm({c,onSave,onClose}){
+  const [v,setV] = useState({...c, share:String(c.share==null?20:c.share)}); const up=(k,x)=>setV(o=>({...o,[k]:x}));
+  return html`<${Modal} title="Комірка сундука" onClose=${onClose}
+    foot=${html`<span></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>onSave({...v,name:v.name.trim(),emoji:v.emoji||'•',share:Math.max(0,Math.min(100,parseAmt(v.share)))})}>Зберегти</${Btn}></div>`}>
+    <label class="field">Назва<input id="cell-name" type="text" value=${v.name} placeholder="Наприклад: Подушка безпеки" onInput=${e=>up('name',e.target.value)} autoFocus/></label>
+    <${EmojiField} id="cell-emoji" value=${v.emoji} onChange=${x=>up('emoji',x)}/>
+    <label class="field">Частка при розподілі, %<input id="cell-share" type="text" inputMode="decimal" value=${v.share} onInput=${e=>up('share',e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
+    <p class="muted small" style=${{margin:0}}>Коли ви натискаєте «Розподілити», сума ділиться між комірками за цими частками. Їх завжди можна змінити вручну.</p>
+  </${Modal}>`;
+}
+function CapOpForm({cell,type,balance,onSave,onClose}){
+  const [t,setT] = useState(type); const [amount,setAmount] = useState(''); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
+  const amt = parseAmt(amount); const over = t==='out' && amt>balance;
+  const ok = amt>0 && date && !over;
+  return html`<${Modal} title=${cell.emoji+' '+cell.name} onClose=${onClose}
+    foot=${html`<span class="muted small">У комірці: <b class="num">${money(balance)}</b></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>onSave({id:newId(),cell:cell.id,amount:t==='out'?-amt:amt,date,note:note.trim(),at:Date.now()})}>${t==='out'?'Зняти':'Внести'}</${Btn}></div>`}>
+    <div class="seg" role="group" aria-label="Дія"><button aria-pressed=${t==='in'} onClick=${()=>setT('in')}>Внести</button><button aria-pressed=${t==='out'} onClick=${()=>setT('out')}>Зняти</button></div>
+    <div class="two">
+      <label class="field">Сума, ₴<input id="cap-amount" type="text" inputMode="decimal" placeholder="0" value=${amount} onInput=${e=>setAmount(e.target.value)} autoFocus style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
+      <label class="field">Дата<input id="cap-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
+    </div>
+    <label class="field">Коментар<input id="cap-note" type="text" value=${note} placeholder=${t==='out'?'Куди інвестую':'Необовʼязково'} onInput=${e=>setNote(e.target.value)}/></label>
+    ${t==='out' && html`<p class="small" style=${{margin:0,color:over?'var(--danger)':'var(--muted)'}}>${over ? 'У комірці лише '+money(balance)+'.' : 'Це недоторканний запас. Знімайте тільки під інвестицію.'}</p>`}
+  </${Modal}>`;
+}
+function splitByShares(total, cells){
+  const sh = cells.map(c=>Math.max(0, Number(c.share)||0)); const sum = sh.reduce((a,b)=>a+b,0);
+  const w = sum>0 ? sh.map(x=>x/sum) : cells.map(()=>1/cells.length);
+  const out = w.map(x=>Math.floor(total*x*100)/100);
+  let rest = Math.round((total - out.reduce((a,b)=>a+b,0))*100);
+  for(let i=0; rest>0 && i<out.length*4; i++){ const j=i%out.length; if(w[j]>0){ out[j]=Math.round((out[j]+.01)*100)/100; rest--; } }
+  return out;
+}
+function DistForm({cells,onSave,onClose}){
+  const [total,setTotal] = useState(''); const [manual,setManual] = useState(null); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
+  const t = parseAmt(total);
+  const auto = splitByShares(Math.max(0,t), cells);
+  const vals = manual || auto.map(x=>x?String(x):'');
+  const nums = vals.map(parseAmt);
+  const put = nums.reduce((a,b)=>a+b,0);
+  const left = Math.round((t-put)*100)/100;
+  const ok = put>0 && nums.every(x=>x>=0) && date && (t<=0 || left>=0);
+  const setCell = (i,v) => setManual(vals.map((x,j)=>j===i?v:x));
+  const shareSum = cells.reduce((a,c)=>a+(Number(c.share)||0),0);
+  return html`<${Modal} title="Розподілити в капітал" onClose=${onClose}
+    foot=${html`${manual ? html`<${Btn} kind="ghost" onClick=${()=>setManual(null)}>За частками</${Btn}>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>{ const at=Date.now(), batch=newId(); onSave(cells.map((c,i)=>({id:newId(),cell:c.id,amount:nums[i],date,note:note.trim(),at,batch})).filter(e=>e.amount>0)); }}>Покласти в сундук</${Btn}></div>`}>
+    <div class="two">
+      <label class="field">Сума, ₴<input id="dist-total" type="text" inputMode="decimal" placeholder="0" value=${total} onInput=${e=>{ setTotal(e.target.value); setManual(null); }} autoFocus style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
+      <label class="field">Дата<input id="dist-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
+    </div>
+    <div class="list">${cells.map((c,i)=>html`<label key=${c.id} class="dist-row" style=${{'--cc':capColor(c,i)}}>
+      <span class="dist-dot"></span>
+      <span style=${{minWidth:0,overflowWrap:'anywhere'}}>${c.emoji} ${c.name}</span>
+      <span class="muted small num" style=${{textAlign:'right'}}>${shareSum>0 ? Math.round((Number(c.share)||0)/shareSum*100) : Math.round(100/cells.length)}%</span>
+      <input id=${'dist-'+c.id} type="text" inputMode="decimal" placeholder="0" value=${vals[i]} onInput=${e=>setCell(i,e.target.value)} aria-label=${'Сума в «'+c.name+'»'}/>
+    </label>`)}</div>
+    <div class="dist-sum"><span class="muted">Розподілено: <b class="num" style=${{color:'var(--ink)'}}>${money(put)}</b></span>${t>0 && left!==0 && html`<span class=${left<0?'warn':'muted'}>${left>0 ? 'Ще не розподілено: '+money(left) : 'Більше за суму на '+money(-left)}</span>`}</div>
+    <label class="field">Коментар<input id="dist-note" type="text" value=${note} placeholder="Наприклад: 10% із зарплати" onInput=${e=>setNote(e.target.value)}/></label>
+    <p class="muted small" style=${{margin:0}}>Сума ділиться за частками комірок. Будь-яку суму можна виправити вручну.</p>
+  </${Modal}>`;
 }
 function TxForm({t,cats,isNew,onSave,onDelete,onClose,onNewCat}){
   const [v,setV] = useState({...t, amount: t.amount===''?'':String(t.amount)}); const up=(k,x)=>setV(o=>({...o,[k]:x}));
@@ -1180,7 +1443,9 @@ function goalPct(g){ if(g.done) return 100; if(g.steps && g.steps.length) return
 function Goals({s}){
   const [filter,setFilter] = useState('active'); const [form,setForm] = useState(null);
   const tk = todayKey();
-  const list = s.goals.filter(g => filter==='active' ? !g.done : g.done).sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999'));
+  const list = s.goals.filter(g => filter==='active' ? !g.done : g.done).sort(posSort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')));
+  const so = useSortable(list.map(g=>g.id), ids=>setSection('goals', l=>withPos(l, ids)));
+  const goalById = Object.fromEntries(list.map(g=>[g.id,g]));
   const save = g => { setSection('goals', l => l.some(x=>x.id===g.id) ? l.map(x=>x.id===g.id?g:x) : [...l,g]); setForm(null); };
   const remove = id => { undoable('Ціль видалено','goals', l=>l.filter(x=>x.id!==id)); setForm(null); };
   const patch = (id,fn) => setSection('goals', l=>l.map(x=>x.id===id?fn(x):x));
@@ -1190,9 +1455,10 @@ function Goals({s}){
       right=${html`<${Btn} arrow onClick=${()=>setForm({id:newId(),title:'',desc:'',deadline:'',steps:[],progress:0,done:false})}>Нова ціль</${Btn}>`}/>
     <div class="seg" role="group" aria-label="Фільтр цілей" style=${{alignSelf:'flex-start'}}><button aria-pressed=${filter==='active'} onClick=${()=>setFilter('active')}>Активні</button><button aria-pressed=${filter==='done'} onClick=${()=>setFilter('done')}>Досягнуті</button></div>
     ${list.length===0 && html`<section class="card"><h2>${filter==='active'?'Активних цілей немає':'Досягнутих цілей поки немає'}</h2><p class="muted">${filter==='active'?'Сформулюйте ціль, поставте дедлайн і розбийте її на кроки. Прогрес рахується сам, коли ви відмічаєте кроки.':'Коли ви позначите ціль як досягнуту, вона переїде сюди.'}</p></section>`}
-    <div class="grid-cards">
-      ${list.map(g=>{ const p=goalPct(g); const left=g.deadline?daysBetween(tk,g.deadline):null;
-        return html`<article key=${g.id} class=${'card goal'+(g.done?' achieved':'')}>
+    <div class=${'grid-cards'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
+      ${so.shown.map(id=>{ const g=goalById[id]; const p=goalPct(g); const left=g.deadline?daysBetween(tk,g.deadline):null;
+        return html`<article key=${g.id} class=${'card goal'+(g.done?' achieved':'')+so.cls(g.id)} ...${so.bind(g.id)}>
+          <${CardX} label=${'Видалити ціль «'+g.title+'»'} onDelete=${()=>remove(g.id)}/>
           <div class="row" style=${{justifyContent:'space-between',alignItems:'flex-start',flexWrap:'nowrap'}}><h3 style=${{overflowWrap:'anywhere'}}>${g.title}</h3><button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm(clone(g))}>${I.edit()}</button></div>
           ${g.desc && html`<p class="desc muted small">${g.desc}</p>`}
           <div class="pct num">${p}%</div>
@@ -1205,6 +1471,7 @@ function Goals({s}){
             : html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:true,doneAt:tk}))}>Ціль досягнута</${Btn}>`}</div>
         </article>`; })}
     </div>
+    ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
     ${form && html`<${GoalForm} g=${form} isNew=${!s.goals.some(x=>x.id===form.id)} onSave=${save} onDelete=${()=>remove(form.id)} onClose=${()=>setForm(null)}/>`}
   </${React.Fragment}>`;
 }
@@ -1264,6 +1531,8 @@ function Dreams({s}){
     }
   };
   const remove = d => { undoable('Фото видалено','dreams', l=>l.filter(x=>x.id!==d.id), ()=>{ if(d.asset && store.assets && !store.state.dreams.some(x=>x.id===d.id)) store.assets.delete(d.asset).catch(()=>{}); }); setOpen(null); };
+  const so = useSortable(s.dreams.map(d=>d.id), ids=>setSection('dreams', l=>byIds(l, ids)));
+  const dreamById = Object.fromEntries(s.dreams.map(d=>[d.id,d]));
   const saveCap = (id,caption) => { setSection('dreams', l=>l.map(x=>x.id===id?{...x,caption}:x)); setOpen(null); };
   return html`<${React.Fragment}>
     <${Head} eyebrow=${s.dreams.length+' '+plural(s.dreams.length,'фото','фото','фото')} title="Галерея мрії" sub="те, до чого я йду"
@@ -1275,13 +1544,17 @@ function Dreams({s}){
     </div>
     ${err && html`<p style=${{color:'var(--danger)',margin:0}}>${err}</p>`}
     ${s.dreams.length===0 && !busy && html`<p class="muted" style=${{margin:'8px 8px 0'}}>Тут поки порожньо. Додайте перше фото мрії.</p>`}
-    <div class="gallery">
+    <div class=${'gallery'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
       ${Array.from({length:busy}).map((_,i)=>html`<div key=${'b'+i} class="shot busy">Завантажую…</div>`)}
-      ${s.dreams.map(d=>html`<button key=${d.id} class="shot" onClick=${()=>setOpen(d)} aria-label=${d.caption||'Фото мрії'}>
-        <img src=${dreamSrc(d)} alt=${d.caption||'Фото мрії'} loading="lazy"/>
-        ${d.caption && html`<figcaption>${d.caption}</figcaption>`}
-      </button>`)}
+      ${so.shown.map(id=>{ const d=dreamById[id]; return html`<div key=${d.id} class=${'shot'+so.cls(d.id)} ...${so.bind(d.id)}>
+        <button type="button" class="shot-open" onClick=${()=>setOpen(d)} aria-label=${d.caption||'Фото мрії'}>
+          <img src=${dreamSrc(d)} alt=${d.caption||'Фото мрії'} loading="lazy" draggable="false"/>
+          ${d.caption && html`<figcaption>${d.caption}</figcaption>`}
+        </button>
+        <${CardX} label="Видалити фото" onDelete=${()=>remove(d)}/>
+      </div>`; })}
     </div>
+    ${s.dreams.length>1 && html`<p class="shelf-hint">${canHover() ? 'Перетягніть фото, щоб змінити порядок. Наведіть, щоб зʼявився хрестик видалення.' : 'Затисніть фото й перетягніть, щоб змінити порядок.'}</p>`}
     ${open && html`<${DreamView} d=${open} onSave=${c=>saveCap(open.id,c)} onDelete=${()=>remove(open)} onClose=${()=>setOpen(null)}/>`}
   </${React.Fragment}>`;
 }
