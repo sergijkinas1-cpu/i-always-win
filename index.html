@@ -46,7 +46,7 @@ button{cursor:pointer}
 .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 
 .app{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;min-height:100%;
-  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  padding-block:calc(16px + env(safe-area-inset-top,0px)) 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .side{background:var(--panel);color:var(--panel-fg);border-radius:var(--r-card);padding:24px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:16px;height:calc(100vh - 32px);min-height:520px}
 .brand{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase;padding-inline:8px}
 .brand span{color:var(--panel-muted)}
@@ -1012,7 +1012,6 @@ function Habits({s}){
             <div class="row" style=${{flexWrap:'nowrap'}}>${started && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
           <div class="count num">${started ? n : -n}<small>${started ? dayWord(n) : dayWord(-n)+' до старту'}</small></div>
           ${h.note && html`<p class="muted small" style=${{margin:0,whiteSpace:'pre-wrap'}}>${h.note}</p>`}
-          ${started && h.since && html`<div class="span-line">Триває: <b>${span(h.since, tk)}</b></div>`}
         </article>`; })}
     </div>
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
