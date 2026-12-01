@@ -922,7 +922,7 @@ function Home({s}){
     <div class="home-grid">
       <${Fold} id="habits" title="Щоденні звички" folded=${!!folded.habits} onToggle=${()=>toggle('habits')} extra=${html`<span class="tag mint">${dayHabits.filter(h=>checks[h.id]).length} з ${dayHabits.length} · щодня</span>`}>
         <div class="list">
-          ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «Звички».</div>`}
+          ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «Стиль життя».</div>`}
           ${dayHabits.map(h=>html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')}>
             <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
             <span class="txt">${h.name}</span>
@@ -979,7 +979,7 @@ function Habits({s}){
   const habitById = Object.fromEntries(list.map(h=>[h.id,h]));
   const blank = () => ({id:newId(),name:'',emoji:'',since:tk,daily:kind!=='bad',note:'',kind});
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${good.length+' '+plural(good.length,'хороша','хороші','хороших')+' · '+bad.length+' '+plural(bad.length,'погана','погані','поганих')} title="Звички" sub=${kind==='bad'?'від яких я відмовився':'відколи я тримаюсь'}
+    <${Head} eyebrow=${good.length+' '+plural(good.length,'хороша','хороші','хороших')+' · '+bad.length+' '+plural(bad.length,'погана','погані','поганих')} title="Стиль життя" sub=${kind==='bad'?'від яких я відмовився':'відколи я тримаюсь'}
       right=${html`<${Btn} arrow onClick=${()=>setForm(blank())}>${kind==='bad'?'Кинути звичку':'Нова звичка'}</${Btn}>`}/>
     <div class="seg kindseg" role="group" aria-label="Тип звичок" style=${{alignSelf:'flex-start'}}>
       <button aria-pressed=${kind==='good'} onClick=${()=>setKind('good')}>Хороші <span class="cnt num">${good.length}</span></button>
@@ -1010,7 +1010,6 @@ function Habits({s}){
           <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
           <div class="top"><div style=${{minWidth:0}}><h3>${h.name}</h3><div class="muted small">${h.since ? 'з '+human(h.since) : 'без дати'}</div></div>
             <div class="row" style=${{flexWrap:'nowrap'}}>${started && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
-          <div class="count num">${started ? n : -n}<small>${started ? dayWord(n) : dayWord(-n)+' до старту'}</small></div>
           ${h.note && html`<p class="muted small" style=${{margin:0,whiteSpace:'pre-wrap'}}>${h.note}</p>`}
         </article>`; })}
     </div>
@@ -1723,7 +1722,7 @@ function Settings({s}){
 /* ---------- App shell ---------- */
 const PAGES = [
   {id:'home', label:'Головна', icon:I.home, C:Home},
-  {id:'habits', label:'Звички', icon:I.habit, C:Habits},
+  {id:'habits', label:'Стиль життя', short:'Стиль', icon:I.habit, C:Habits},
   {id:'notes', label:'Записник', icon:I.note, C:Notes},
   {id:'finance', label:'Фінанси', icon:I.money, C:Finance},
   {id:'goals', label:'Цілі', icon:I.goal, C:Goals},

@@ -1,5 +1,5 @@
 // I Always Win: offline cache. Bump VERSION on every release.
-const VERSION = 'iaw-v5';
+const VERSION = 'iaw-v6';
 const CORE = [
   '/', '/index.html', '/manifest.webmanifest',
   '/vendor/react.production.min.js', '/vendor/react-dom.production.min.js', '/vendor/htm.umd.js',
