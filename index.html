@@ -1295,8 +1295,6 @@ const MAX_CELLS = 8;
 function Capital({cap, dist, setDist}){
   const [sheet,setSheet] = useState(null);
   const [all,setAll] = useState(false);
-  const [look,setLookRaw] = useState(()=>['mono','gold','obs'].includes(lsGet('ui:chest')) ? lsGet('ui:chest') : 'obs');
-  const setLook = v => { setLookRaw(v); lsSet('ui:chest', v); };
   const cells = cap.cells, bal = capBalances(cap);
   const total = cells.reduce((a,c)=>a+bal[c.id],0);
   const top = Math.max(0, ...cells.map(c=>bal[c.id]));
@@ -1312,7 +1310,7 @@ function Capital({cap, dist, setDist}){
   const hist = cap.log.slice().sort((a,b)=>b.date.localeCompare(a.date) || (b.at||0)-(a.at||0));
   const shownHist = all ? hist : hist.slice(0,10);
   return html`<${React.Fragment}>
-    <section class=${'chest v-'+look} aria-label="Сундук капіталу">
+    <section class="chest v-obs" aria-label="Сундук капіталу">
       <div class="chest-lid">
         <span class="strap l"></span><span class="strap r"></span>
         <div class="lid-eyebrow">Недоторканний запас для інвестицій</div>
@@ -1339,7 +1337,6 @@ function Capital({cap, dist, setDist}){
         <p class="chest-hint">${canHover() ? 'Натисніть комірку, щоб покласти чи зняти гроші або перейменувати її. Комірки можна перетягувати.' : 'Торкніться комірки, щоб покласти чи зняти гроші або перейменувати її. Затисніть, щоб перетягнути.'}</p>
       </div>
     </section>
-    <div class="chest-looks"><div class="seg" role="group" aria-label="Вигляд сундука">${[['mono','Графіт','linear-gradient(135deg,#EEF2F0,#3F4542 60%,#A6D6C0)'],['gold','Золото','linear-gradient(135deg,#FBE7B8,#B38E4C 55%,#5E4520)'],['obs','Обсидіан','linear-gradient(135deg,#191B1D 40%,#CDEEDF 75%,#F0DAA8)']].map(([k,l,g])=>html`<button key=${k} aria-pressed=${look===k} onClick=${()=>setLook(k)}><span class="sw" style=${{background:g}}></span>${l}</button>`)}</div></div>
     <section class="card">
       <div class="card-head"><h2>Рух капіталу</h2><span class="muted small">${hist.length} ${plural(hist.length,'запис','записи','записів')}</span></div>
       ${hist.length===0 && html`<div class="empty">Сундук поки порожній. Натисніть «Покласти в сундук», щоб розкласти суму по комірках, або натисніть на конкретну комірку.</div>`}
