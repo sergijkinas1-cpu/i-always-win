@@ -205,6 +205,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .sortable{position:relative}
 .sort-item{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media (hover:hover){.sortable>.sort-item{cursor:grab}}
+.item.sort-item.dragging{background:var(--surface);border-radius:14px;border-top-color:transparent;padding-left:8px;padding-right:8px}
 .sort-item.dragging{z-index:6;transition:none!important;cursor:grabbing;box-shadow:0 30px 50px -24px rgba(0,0,0,.45)}
 body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .card-x{position:absolute;top:-6px;right:-6px;z-index:4;height:28px;min-width:28px;padding:0;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 0 0 3px var(--bg),0 8px 16px -8px rgba(0,0,0,.5);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .15s,transform .15s,background-color .15s}
@@ -919,16 +920,22 @@ function Home({s}){
   const moveMonth = n => { const d=new Date(ym.y, ym.m+n, 1); setYm({y:d.getFullYear(),m:d.getMonth()}); const keep=Math.min(parseKey(sel).getDate(), new Date(d.getFullYear(),d.getMonth()+1,0).getDate()); setSel(keyOf(new Date(d.getFullYear(),d.getMonth(),keep))); };
   const goToday = () => { const d=new Date(); setYm({y:d.getFullYear(),m:d.getMonth()}); setSel(tk); };
 
-  const dayHabits = habitsForDay(s.habits, sel);
+  const habitOrder = posSort((a,b)=>(a.since||'').localeCompare(b.since||''));
+  const dayHabits = habitsForDay(s.habits, sel).sort(habitOrder);
   const checks = s.checks[sel] || {};
-  const tasks = (s.plans[sel] || []).slice().sort((a,b)=> (a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:0);
+  const tasks = (s.plans[sel] || []).slice().sort(posSort((a,b)=> (a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:0));
   const total = dayHabits.length + tasks.length;
   const done = dayHabits.filter(h=>checks[h.id]).length + tasks.filter(t=>t.done).length;
   const pct = total ? Math.round(done/total*100) : 0;
 
   const toggleHabit = id => setSection('checks', c => { const day = {...(c[sel]||{})}; if(day[id]) delete day[id]; else day[id]=true; const n={...c}; if(Object.keys(day).length) n[sel]=day; else delete n[sel]; return n; });
   const setTasks = fn => setSection('plans', p => { const n={...p}; const list = fn(p[sel]||[]); if(list.length) n[sel]=list; else delete n[sel]; return n; });
-  const addTask = e => { e.preventDefault(); const t=txt.trim(); if(!t) return; setTasks(l=>[...l,{id:newId(),text:t,time:tm,done:false}]); setTxt(''); setTm(''); };
+  const reorderHabits = ids => setSection('habits', l => { const all=l.filter(h=>h.kind!=='bad').sort(habitOrder).map(h=>h.id); let k=0; const full=all.map(id=>ids.includes(id)?ids[k++]:id); return withPos(l, full); });
+  const reorderTasks = ids => setTasks(l => withPos(l, ids));
+  const soH = useSortable(dayHabits.map(h=>h.id), reorderHabits);
+  const soT = useSortable(tasks.map(t=>t.id), reorderTasks);
+  const habitBy = Object.fromEntries(dayHabits.map(h=>[h.id,h])), taskBy = Object.fromEntries(tasks.map(t=>[t.id,t]));
+  const addTask = e => { e.preventDefault(); const t=txt.trim(); if(!t) return; setTasks(l=>{ const ps=l.filter(x=>typeof x.pos==='number').map(x=>x.pos); const x={id:newId(),text:t,time:tm,done:false}; if(ps.length) x.pos=Math.max(...ps)+1; return [...l,x]; }); setTxt(''); setTm(''); };
   const addHabit = e => { e.preventDefault(); const t=hTxt.trim(); if(!t) return; setSection('habits', h=>[...h,{id:newId(),name:t,emoji:'🔥',since:sel<tk?sel:tk,daily:true,note:''}]); setHTxt(''); };
 
   const d = parseKey(sel);
@@ -954,28 +961,27 @@ function Home({s}){
     </section>
     <div class="home-grid">
       <${Fold} id="habits" title="Щоденні звички" folded=${!!folded.habits} onToggle=${()=>toggle('habits')} extra=${html`<span class="tag mint">${dayHabits.filter(h=>checks[h.id]).length} з ${dayHabits.length} · щодня</span>`}>
-        <div class="list">
+        <div class=${'list'+soH.wrapCls} ref=${soH.wrap} onClickCapture=${soH.onClickCapture}>
           ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «Стиль життя».</div>`}
-          ${dayHabits.map(h=>html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')}>
+          ${soH.shown.map(id=>{ const h=habitBy[id]; return h && html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')+soH.cls(h.id)} ...${soH.bind(h.id)}>
             <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
             <span class="txt">${h.name}</span>
-            ${h.since && html`<span class="muted small num">${daysBetween(h.since, sel)} ${dayWord(daysBetween(h.since, sel))}</span>`}
-          </div>`)}
+          </div>`; })}
         </div>
         <form class="addrow" onSubmit=${addHabit}><input id="new-habit-home" type="text" placeholder="Нова щоденна звичка" value=${hTxt} onInput=${e=>setHTxt(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати</${Btn}></form>
       </${Fold}>
       <${Fold} id="tasks" title="Мої справи" folded=${!!folded.tasks} onToggle=${()=>toggle('tasks')} extra=${html`<span class="muted small">${tasks.filter(t=>t.done).length} з ${tasks.length} · ${humanShort(sel)}</span>`}>
-        <div class="list">
+        <div class=${'list'+soT.wrapCls} ref=${soT.wrap} onClickCapture=${soT.onClickCapture}>
           ${tasks.length===0 && html`<div class="empty">На цей день справ ще немає. Запишіть, що треба зробити, і за бажанням вкажіть час.</div>`}
-          ${tasks.map(t=> editing===t.id
+          ${soT.shown.map(id=>{ const t=taskBy[id]; return !t ? null : editing===t.id
             ? html`<${TaskEdit} key=${t.id} t=${t} onSave=${v=>{ setTasks(l=>l.map(x=>x.id===t.id?{...x,...v}:x)); setEditing(null); }} onCancel=${()=>setEditing(null)}/>`
-            : html`<div key=${t.id} class=${'item'+(t.done?' done':'')}>
+            : html`<div key=${t.id} class=${'item'+(t.done?' done':'')+soT.cls(t.id)} ...${soT.bind(t.id)}>
               <button class=${'check'+(t.done?' on':'')} aria-label=${'Виконано: '+t.text} aria-pressed=${t.done} onClick=${()=>setTasks(l=>l.map(x=>x.id===t.id?{...x,done:!x.done}:x))}>${I.check()}</button>
               ${t.time && html`<span class="time">${t.time}</span>`}
               <span class="txt">${t.text}</span>
               <button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setEditing(t.id)}>${I.edit()}</button>
               <button class="icon-btn quiet" aria-label="Видалити" onClick=${()=>undoable('Справу видалено','plans', p=>{ const n={...p}; const l=(p[sel]||[]).filter(x=>x.id!==t.id); if(l.length) n[sel]=l; else delete n[sel]; return n; })}>${I.trash()}</button>
-            </div>`)}
+            </div>`; })}
         </div>
         <form class="addrow" onSubmit=${addTask}>
           <input id="new-task" type="text" placeholder="Що потрібно зробити?" value=${txt} onInput=${e=>setTxt(e.target.value)}/>
