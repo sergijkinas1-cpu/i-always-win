@@ -425,6 +425,8 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
   .nav .lg{display:none}.nav .sm{display:inline;white-space:nowrap}
   .nav button{flex:0 0 25%;min-width:0;scroll-snap-align:start;flex-direction:column;gap:3px;padding:8px 2px;font-size:11px;border-radius:999px;align-items:center;text-align:center}
   .nav::after{content:'';flex:0 0 4px}
+  .nav.sorting{scroll-snap-type:none}
+  .nav .sort-item.dragging{background:var(--panel-line);box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
   .nav button[aria-current="page"]{background:var(--panel-line);color:var(--mint);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
   .kpis{grid-template-columns:minmax(0,1fr)}
   .two{grid-template-columns:minmax(0,1fr)}
@@ -530,7 +532,7 @@ const money = n => nf.format(Math.round(n*100)/100)+' ₴';
 const newId = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 
 /* ---------- store: localStorage cache + private per-person cloud copy ---------- */
-const SECTIONS = ['habits','checks','plans','notes','noteGroups','finance','goals','dreams','capital'];
+const SECTIONS = ['habits','checks','plans','notes','noteGroups','finance','goals','dreams','capital','ui'];
 const DEFAULT_CATS = [
   {id:'c-food',name:'Їжа',emoji:'🍔',type:'expense'},
   {id:'c-shop',name:'Продукти',emoji:'🛒',type:'expense'},
@@ -542,7 +544,7 @@ const DEFAULT_CATS = [
   {id:'c-side',name:'Підробіток',emoji:'💡',type:'income'}
 ];
 const DEFAULT_CAPITAL = {cells:[1,2,3,4,5].map(i=>({id:'k'+i,name:'Комірка '+i,share:20})), log:[]};
-const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[],capital:DEFAULT_CAPITAL};
+const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[],capital:DEFAULT_CAPITAL,ui:{}};
 const LS = 'iaw:';
 function lsGet(k){ try{ const s=localStorage.getItem(LS+k); return s?JSON.parse(s):undefined; }catch(e){ return undefined; } }
 function lsSet(k,v){ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} }
@@ -842,7 +844,7 @@ function useSortable(ids, onReorder){
   const shown = order ? [...order.filter(id=>ids.includes(id)), ...ids.filter(id=>!order.includes(id))] : ids;
   const items = () => wrap.current ? Array.from(wrap.current.querySelectorAll('[data-sort]')) : [];
   const place = () => { const s=S.current; if(!s.active || !wrap.current) return; const el=items().find(e=>e.dataset.sort===s.id); if(!el) return;
-    const w=wrap.current.getBoundingClientRect(); el.style.transform='translate('+(s.px-w.left-s.gx-el.offsetLeft)+'px,'+(s.py-w.top-s.gy-el.offsetTop)+'px) rotate(-1.2deg) scale(1.03)'; };
+    const W=wrap.current, w=W.getBoundingClientRect(); el.style.transform='translate('+(s.px-w.left-s.gx-el.offsetLeft+W.scrollLeft)+'px,'+(s.py-w.top-s.gy-el.offsetTop+W.scrollTop)+'px) rotate(-1.2deg) scale(1.03)'; };
   useLayoutEffect(()=>{
     place();
     const f=S.current.flip; if(!f) return; S.current.flip=null;
@@ -854,7 +856,8 @@ function useSortable(ids, onReorder){
   });
   const reset = () => { const s=S.current; clearTimeout(s.t); items().forEach(e=>{ e.style.transform=''; e.style.transition=''; }); document.body.classList.remove('is-sorting'); S.current={justDragged:!!(s.active&&s.moved)}; setDragId(null); setOrder(null); };
   const start = () => { const s=S.current; if(s.active||!s.id||!s.el) return; const r=s.el.getBoundingClientRect(); s.gx=s.x0-r.left; s.gy=s.y0-r.top; s.px=s.x0; s.py=s.y0; s.active=true; s.order=[...live.current.ids];
-    try{ window.getSelection().removeAllRanges(); }catch(e){} document.body.classList.add('is-sorting'); setOrder(s.order); setDragId(s.id); setReveal(null); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} };
+    try{ window.getSelection().removeAllRanges(); }catch(e){} document.body.classList.add('is-sorting'); setOrder(s.order);
+    const W=wrap.current; if(W && W.scrollWidth>W.clientWidth+1){ const tick=()=>{ if(S.current!==s || !s.active) return; const r=W.getBoundingClientRect(), e=44; const d=s.px<r.left+e ? -Math.ceil((r.left+e-s.px)/5) : s.px>r.right-e ? Math.ceil((s.px-r.right+e)/5) : 0; if(d){ W.scrollLeft+=d; place(); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); } setDragId(s.id); setReveal(null); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} };
   useEffect(()=>{
     const tm = e => { if(S.current.active) e.preventDefault(); };
     const mv = e => { const s=S.current; if(!s.id || e.pointerId!==s.pid) return;
@@ -1777,7 +1780,10 @@ function App(){
   const read = () => { const h=(location.hash||'').slice(1); return PAGES.some(p=>p.id===h) ? h : 'home'; };
   const [page,setPage] = useState(read);
   useEffect(()=>{ const f=()=>setPage(read()); window.addEventListener('hashchange',f); return ()=>window.removeEventListener('hashchange',f); },[]);
-  const navRef = useRef(null);
+  const ui = s.ui || {};
+  const navIds = (()=>{ const all=PAGES.map(p=>p.id); const o=Array.isArray(ui.nav)?ui.nav.filter(id=>all.includes(id)):[]; return [...o, ...all.filter(id=>!o.includes(id))]; })();
+  const soN = useSortable(navIds, ids=>setSection('ui', u=>({...(u||{}), nav:ids})));
+  const navRef = soN.wrap;
   useEffect(()=>{ const n=navRef.current; if(!n || n.scrollWidth<=n.clientWidth) return; const b=n.querySelector('[aria-current="page"]'); if(!b) return;
     const nr=n.getBoundingClientRect(), br=b.getBoundingClientRect(); let d=0;
     if(br.left<nr.left+4) d=br.left-nr.left-4; else if(br.right>nr.right-4) d=br.right-nr.right+4;
@@ -1789,7 +1795,7 @@ function App(){
   return html`<div class="app">
     <aside class="side">
       <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small></div>
-      <nav class="nav" ref=${navRef} aria-label="Розділи">${PAGES.map(p=>html`<button key=${p.id} class=${p.bottom?'bottom':undefined} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)}>${p.icon()}<span class="lg">${p.label}</span><span class="sm">${p.short||p.label}</span></button>`)}</nav>
+      <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=>html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)}>${p.icon()}<span class="lg">${p.label}</span><span class="sm">${p.short||p.label}</span></button>`)}</nav>
       <div class="side-foot">
         <div class="today-card"><div class="d num">${pad(d.getDate())}.${pad(d.getMonth()+1)}</div><div class="m">${WD_FULL[d.getDay()]}, ${d.getFullYear()}</div></div>
         <div class=${'sync '+sc}><i></i>${SYNC_LABEL[store.sync]||''}</div>
