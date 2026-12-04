@@ -166,30 +166,27 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .notes{columns:3 260px;column-gap:16px}
 .note{break-inside:avoid;margin-bottom:16px;position:relative;padding:18px 18px 14px;transition:box-shadow .15s}
 .note:focus-within{box-shadow:0 0 0 1.5px var(--ink)}
-.note-edit{position:relative}
-.note-text,.note-mirror{display:block;width:100%;border:0!important;background:transparent!important;padding:0 96px 0 0!important;min-height:0!important;resize:none;overflow:hidden;font-size:16px;line-height:1.55;letter-spacing:normal;border-radius:0!important;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4}
-.note-text{position:relative;z-index:1;color:transparent;caret-color:currentColor;-webkit-text-fill-color:transparent}
-.note-text::selection{color:transparent;-webkit-text-fill-color:transparent}
-.note-mirror{position:absolute;inset:0;pointer-events:none;color:inherit;margin:0;font:inherit;font-size:16px;line-height:1.55}
-.note-text:focus-visible{outline:none}
-.note-mirror .h{-webkit-text-stroke:.42px currentColor;paint-order:stroke fill}
-.note-mirror .mk{opacity:.28;-webkit-text-stroke:0}
+.note-text{display:block;width:100%;padding:0 96px 0 0;font-size:16px;line-height:1.55;color:inherit;white-space:pre-wrap;overflow-wrap:break-word;outline:none;cursor:text;min-height:1.55em;caret-color:var(--ink);-webkit-user-select:text;user-select:text}
+.note-text b,.note-text strong{font-weight:600}
+.note-text.empty::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none;position:absolute}
 .note-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 .note-foot .note-date{margin-top:0}
-.nt.hd{margin-right:-8px;margin-bottom:-6px}
-.note-text::placeholder{color:var(--muted)}
+.nt.bd{margin-right:-8px;margin-bottom:-6px;font-family:var(--f-body);font-weight:700;font-size:16px;line-height:1}
+.nt.bd.on{background:var(--ink);color:var(--on-ink)}
 .note-tools{position:absolute;top:10px;right:10px;display:flex;gap:2px}
 .nt{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;opacity:.55;transition:opacity .15s,background-color .15s,color .15s}
 .nt svg{width:16px;height:16px}
 .note:hover .nt,.note:focus-within .nt,.nt.on{opacity:1}
-.nt.hd{opacity:0}.note:hover .nt.hd,.note:focus-within .nt.hd{opacity:1}
+.nt.bd{opacity:0}.note:hover .nt.bd,.note:focus-within .nt.bd{opacity:1}
 .nt:hover{background:var(--surface-2);color:var(--ink)}
 .nt.on{color:var(--mint-ink)}
 .note-date{margin-top:12px;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
 .note.pinned{background:var(--mint);color:var(--mint-ink)}
 .note.pinned .note-date,.note.pinned .nt{color:var(--mint-ink)}
 .note.pinned .nt:hover{background:rgba(255,255,255,.4)}
-.note.pinned .note-text::placeholder{color:var(--mint-ink);opacity:.6}
+.note.pinned .note-text{caret-color:var(--mint-ink)}
+.note.pinned .note-text.empty::before{color:var(--mint-ink);opacity:.6}
+.note.pinned .nt.bd.on{background:var(--mint-ink);color:var(--mint)}
 /* note groups */
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:24px 20px;position:relative}
 .book{position:relative;aspect-ratio:3/4;border:0;padding:0;background:transparent;cursor:pointer;text-align:left;color:inherit;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -342,7 +339,7 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .note-empty:hover{border-color:var(--ink)}
 .note-empty .plus{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;flex:none}
 .note-empty .plus svg{width:18px;height:18px}
-@media (hover:none){.nt{opacity:1}.nt.hd{opacity:0}.note:focus-within .nt.hd{opacity:1}}
+@media (hover:none){.nt{opacity:1}.nt.bd{opacity:0}.note:focus-within .nt.bd{opacity:1}}
 
 /* finance */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -797,7 +794,6 @@ const I = {
   home: () => sv(html`<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>`),
   habit: () => sv(html`<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.7 2.5-5 .3 1.8 1.2 2.6 2 3 .2-3-.5-5.5.5-8z"/>`),
   note: () => sv(html`<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>`),
-  heading: () => sv(html`<path d="M6 5v14M16 5v14M6 12h10"/><path d="M19.5 13.5 21 12.5V19" stroke-width="1.6"/>`),
   money: () => sv(html`<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>`),
   goal: () => sv(html`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>`),
   arrow: () => sv(html`<path d="M7 17 17 7M9 7h8v8"/>`),
@@ -1106,19 +1102,32 @@ function HabitForm({h, isNew, onSave, onDelete, onClose}){
 
 /* ---------- Notes ---------- */
 const noteText = n => [n.title, n.body].filter(Boolean).join('\n');
-const HEAD_RE = /^# /;
-const stripHead = l => l.replace(HEAD_RE,'');
-// Lines that start with "# " are headings: drawn a little bolder, the marker stays faint.
-const noteMirror = t => t.split('\n').map((l,i)=>html`${i>0?'\n':''}${HEAD_RE.test(l) ? html`<span class="h"><span class="mk">#${' '}</span>${l.slice(2)}</span>` : l}`);
-// Toggle "# " on every line the selection touches.
-function toggleHeading(text, a, b){
-  const start = text.lastIndexOf('\n', a-1)+1;
-  let end = text.indexOf('\n', Math.max(b-(b>a && text[b-1]==='\n'?1:0), start)); if(end<0) end=text.length;
-  const lines = text.slice(start,end).split('\n');
-  const on = !lines.every(l=>HEAD_RE.test(l) || !l.trim());
-  let da=0, db=0;
-  const out = lines.map((l,i)=>{ if(on){ if(HEAD_RE.test(l) || (!l.trim() && lines.length>1)) return l; if(i===0) da+=2; db+=2; return '# '+l; } if(!HEAD_RE.test(l)) return l; if(i===0) da-=2; db-=2; return l.slice(2); });
-  return {text:text.slice(0,start)+out.join('\n')+text.slice(end), a:Math.max(start,a+da), b:Math.max(start,b+db)};
+// Note text is plain text; bold parts are kept as **like this** (old "# " heading lines count as bold too).
+const escHtml = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const stripMarks = t => t.replace(/\*\*([\s\S]+?)\*\*/g,'$1').replace(/^# /gm,'');
+function noteToHtml(t){
+  t = t.replace(/^# (.+)$/gm,'**$1**');
+  let h = escHtml(t).replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+  if(t.endsWith('\n')) h += '<br>';
+  return h;
+}
+function noteFromDom(root){
+  const segs=[]; const push=(t,b)=>{ if(!t) return; const l=segs[segs.length-1]; if(l && l.b===b) l.t+=t; else segs.push({t,b}); };
+  const endsNl = () => { const l=segs[segs.length-1]; return !l || l.t.endsWith('\n'); };
+  const walk = (node,b) => { for(const c of node.childNodes){
+    if(c.nodeType===3){ push(c.nodeValue.replace(/ /g,' ').replace(/​/g,''),b); continue; }
+    if(c.nodeType!==1) continue;
+    const tag=c.nodeName; if(tag==='BR'){ push('\n',false); continue; }
+    let cb=b; if(tag==='B'||tag==='STRONG') cb=true;
+    const fw=c.style && c.style.fontWeight; if(fw){ cb = fw==='bold'||fw==='bolder'||+fw>=600; }
+    const block = /^(DIV|P|LI|H\d)$/.test(tag);
+    if(block && !endsNl()) push('\n',false);
+    walk(c,cb);
+  } };
+  walk(root,false);
+  let out = segs.map(x=>{ if(!x.b || !x.t.trim()) return x.t; const m=x.t.match(/^(\s*)([\s\S]*?)(\s*)$/); return m[1]+'**'+m[2]+'**'+m[3]; }).join('');
+  if(root.lastChild && root.lastChild.nodeName==='BR' && out.endsWith('\n')) out=out.slice(0,-1);
+  return out;
 }
 const BOOK_COLORS = [
   {k:'ink',name:'Графіт',bg:'#171A19',fg:'#F2F4F2'},
@@ -1197,7 +1206,7 @@ function Notes({s}){
   const count = id => s.notes.filter(n=>n.group===id).length;
   const newGroup = () => { const used=groups.map(g=>bookColor(g).k); const c=BOOK_COLORS.find(x=>!used.includes(x.k))||BOOK_COLORS[groups.length%BOOK_COLORS.length]; setGForm({id:newId(),name:'',color:c.k}); };
   const reorder = useMemo(()=>o=>setSection('noteGroups', l=>[...o.map(id=>l.find(g=>g.id===id)).filter(Boolean), ...l.filter(g=>!o.includes(g.id))]),[]);
-  const last = id => { const n=s.notes.filter(x=>x.group===id && noteText(x).trim()).sort((a,b)=>b.updated-a.updated)[0]; return n ? stripHead(noteText(n).split('\n')[0]) : ''; };
+  const last = id => { const n=s.notes.filter(x=>x.group===id && noteText(x).trim()).sort((a,b)=>b.updated-a.updated)[0]; return n ? stripMarks(noteText(n)).split('\n')[0] : ''; };
   const cards = html`<div class="notes">
       ${list.map(n=>html`<${NoteCard} key=${n.id} n=${n} groups=${groups} autoFocus=${focusId===n.id} onSave=${t=>saveText(n.id,t)} onBlurEmpty=${()=>dropEmpty(n.id)} onPin=${()=>togglePin(n.id)} onMove=${g=>moveTo(n.id,g)} onDelete=${()=>remove(n)} onFocused=${()=>setFocusId(null)}/>`)}
     </div>`;
@@ -1240,34 +1249,38 @@ function GroupForm({g,isNew,onSave,onDelete,onClose}){
   </${Modal}>`;
 }
 function NoteCard({n, groups, autoFocus, onSave, onBlurEmpty, onPin, onMove, onDelete, onFocused}){
-  const [text,setText] = useState(()=>noteText(n));
   const ref = useRef(null); const timer = useRef(null); const editing = useRef(false);
-  useEffect(()=>{ if(!editing.current) setText(noteText(n)); },[n.title,n.body]);
-  const grow = () => { const el=ref.current; if(!el) return; el.style.height='auto'; el.style.height=el.scrollHeight+'px'; };
-  useEffect(grow,[text]);
+  const [boldOn,setBoldOn] = useState(false);
+  const setEmpty = v => { const el=ref.current; if(el) el.classList.toggle('empty', !v); };
+  useLayoutEffect(()=>{ const el=ref.current; if(!el || editing.current) return; const t=noteText(n); if(noteFromDom(el)!==t || !el.firstChild) el.innerHTML=noteToHtml(t); setEmpty(t); },[n.title,n.body]);
   useEffect(()=>{ if(autoFocus && ref.current){ ref.current.focus(); onFocused(); } },[autoFocus]);
   const commit = v => { clearTimeout(timer.current); if(v!==noteText(n)) onSave(v); };
-  const heading = () => { const el=ref.current; if(!el) return; const r=toggleHeading(el.value, el.selectionStart, el.selectionEnd);
-    editing.current=true; setText(r.text); commit(r.text);
-    requestAnimationFrame(()=>{ el.focus({preventScroll:true}); try{ el.setSelectionRange(r.a,r.b); }catch(e){} }); };
+  const changed = () => { const el=ref.current; if(!el) return; const v=noteFromDom(el); setEmpty(v); clearTimeout(timer.current); timer.current=setTimeout(()=>commit(v),700); };
+  const syncBold = () => { if(!editing.current) return; let on=false; try{ on=document.queryCommandState('bold'); }catch(e){} setBoldOn(on); };
+  useEffect(()=>{ const el=ref.current; if(!el) return;
+    const bi = e => { if(e.inputType==='insertParagraph'){ e.preventDefault(); document.execCommand('insertLineBreak'); changed(); } };
+    const paste = e => { const t=e.clipboardData && e.clipboardData.getData('text/plain'); if(t==null) return; e.preventDefault(); document.execCommand('insertText', false, t); };
+    const sel = () => { if(document.activeElement===el) syncBold(); };
+    el.addEventListener('beforeinput',bi); el.addEventListener('paste',paste); document.addEventListener('selectionchange',sel);
+    return ()=>{ el.removeEventListener('beforeinput',bi); el.removeEventListener('paste',paste); document.removeEventListener('selectionchange',sel); };
+  },[n.id]);
+  const bold = () => { const el=ref.current; if(!el) return; if(document.activeElement!==el) el.focus(); document.execCommand('styleWithCSS', false, false); document.execCommand('bold'); changed(); syncBold(); };
   const fmt = t => { const d=new Date(t); return d.getDate()+' '+MONTHS_GEN[d.getMonth()]+', '+pad(d.getHours())+':'+pad(d.getMinutes()); };
+  const keep = e => e.preventDefault();
   return html`<article class=${'card note'+(n.pinned?' pinned':'')}>
     <div class="note-tools">
       <button class=${'nt'+(n.pinned?' on':'')} aria-pressed=${!!n.pinned} aria-label=${n.pinned?'Відкріпити':'Закріпити'} title=${n.pinned?'Відкріпити':'Закріпити'} onClick=${onPin}>${I.pin()}</button>
       ${groups.length>0 && html`<label class="nt move" title="Перенести в групу">${I.folder()}<select id=${'move-'+n.id} aria-label="Перенести в групу" value=${n.group||''} onChange=${e=>onMove(e.target.value)}><option value="">Без групи</option>${groups.map(g=>html`<option key=${g.id} value=${g.id}>${g.name}</option>`)}</select></label>`}
       <button class="nt" aria-label="Видалити запис" title="Видалити" onClick=${onDelete}>${I.close()}</button>
     </div>
-    <div class="note-edit">
-    <div class="note-mirror" aria-hidden="true">${noteMirror(text)}${'\u200b'}</div>
-    <textarea ref=${ref} id=${'note-'+n.id} class="note-text" rows="1" placeholder="Новий запис…" value=${text} aria-label="Текст запису. Рядок, що починається з # і пробілу, стає заголовком"
-      onFocus=${()=>{ editing.current=true; }}
-      onKeyDown=${e=>{ if((e.metaKey||e.ctrlKey) && !e.altKey && (e.key==='b'||e.key==='B'||e.key==='и'||e.key==='И')){ e.preventDefault(); heading(); } }}
-      onInput=${e=>{ const v=e.target.value; setText(v); clearTimeout(timer.current); timer.current=setTimeout(()=>commit(v),700); }}
-      onBlur=${e=>{ editing.current=false; const v=e.target.value; if(!v.trim()) onBlurEmpty(); else commit(v); }}></textarea>
-    </div>
+    <div ref=${ref} id=${'note-'+n.id} class="note-text" contentEditable="true" role="textbox" aria-multiline="true" aria-label="Текст запису" data-placeholder="Новий запис…" spellCheck="true" suppressContentEditableWarning=${true}
+      onFocus=${()=>{ editing.current=true; syncBold(); }}
+      onKeyDown=${e=>{ if((e.metaKey||e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key==='b'||e.key==='B'||e.key==='и'||e.key==='И'||e.code==='KeyB')){ e.preventDefault(); bold(); } }}
+      onInput=${changed}
+      onBlur=${()=>{ editing.current=false; setBoldOn(false); const el=ref.current; const v=noteFromDom(el); if(!v.trim()){ clearTimeout(timer.current); onBlurEmpty(); } else commit(v); }}></div>
     <div class="note-foot">
       <div class="note-date">${fmt(n.updated)}</div>
-      <button class="nt hd" aria-label="Зробити рядок заголовком" title="Заголовок (Ctrl/⌘ + B)" onMouseDown=${e=>e.preventDefault()} onClick=${heading}>${I.heading()}</button>
+      <button class=${'nt bd'+(boldOn?' on':'')} aria-pressed=${boldOn} aria-label="Жирний текст" title="Жирний (Ctrl/⌘ + B). Виділіть текст і натисніть" onPointerDown=${keep} onMouseDown=${keep} onClick=${bold}>B</button>
     </div>
   </article>`;
 }
