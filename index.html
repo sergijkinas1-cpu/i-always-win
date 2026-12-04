@@ -166,13 +166,23 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .notes{columns:3 260px;column-gap:16px}
 .note{break-inside:avoid;margin-bottom:16px;position:relative;padding:18px 18px 14px;transition:box-shadow .15s}
 .note:focus-within{box-shadow:0 0 0 1.5px var(--ink)}
-.note-text{display:block;width:100%;border:0!important;background:transparent!important;padding:0 96px 0 0!important;min-height:0!important;resize:none;overflow:hidden;font-size:16px;line-height:1.55;color:inherit;border-radius:0!important}
-.note-text:first-line{font-weight:600}
+.note-edit{position:relative}
+.note-text,.note-mirror{display:block;width:100%;border:0!important;background:transparent!important;padding:0 96px 0 0!important;min-height:0!important;resize:none;overflow:hidden;font-size:16px;line-height:1.55;letter-spacing:normal;border-radius:0!important;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4}
+.note-text{position:relative;z-index:1;color:transparent;caret-color:currentColor;-webkit-text-fill-color:transparent}
+.note-text::selection{color:transparent;-webkit-text-fill-color:transparent}
+.note-mirror{position:absolute;inset:0;pointer-events:none;color:inherit;margin:0;font:inherit;font-size:16px;line-height:1.55}
+.note-text:focus-visible{outline:none}
+.note-mirror .h{-webkit-text-stroke:.42px currentColor;paint-order:stroke fill}
+.note-mirror .mk{opacity:.28;-webkit-text-stroke:0}
+.note-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.note-foot .note-date{margin-top:0}
+.nt.hd{margin-right:-8px;margin-bottom:-6px}
 .note-text::placeholder{color:var(--muted)}
 .note-tools{position:absolute;top:10px;right:10px;display:flex;gap:2px}
 .nt{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;opacity:.55;transition:opacity .15s,background-color .15s,color .15s}
 .nt svg{width:16px;height:16px}
 .note:hover .nt,.note:focus-within .nt,.nt.on{opacity:1}
+.nt.hd{opacity:0}.note:hover .nt.hd,.note:focus-within .nt.hd{opacity:1}
 .nt:hover{background:var(--surface-2);color:var(--ink)}
 .nt.on{color:var(--mint-ink)}
 .note-date{margin-top:12px;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
@@ -332,7 +342,7 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .note-empty:hover{border-color:var(--ink)}
 .note-empty .plus{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;flex:none}
 .note-empty .plus svg{width:18px;height:18px}
-@media (hover:none){.nt{opacity:1}}
+@media (hover:none){.nt{opacity:1}.nt.hd{opacity:0}.note:focus-within .nt.hd{opacity:1}}
 
 /* finance */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -787,6 +797,7 @@ const I = {
   home: () => sv(html`<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>`),
   habit: () => sv(html`<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.7 2.5-5 .3 1.8 1.2 2.6 2 3 .2-3-.5-5.5.5-8z"/>`),
   note: () => sv(html`<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>`),
+  heading: () => sv(html`<path d="M6 5v14M16 5v14M6 12h10"/><path d="M19.5 13.5 21 12.5V19" stroke-width="1.6"/>`),
   money: () => sv(html`<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>`),
   goal: () => sv(html`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>`),
   arrow: () => sv(html`<path d="M7 17 17 7M9 7h8v8"/>`),
@@ -1095,6 +1106,20 @@ function HabitForm({h, isNew, onSave, onDelete, onClose}){
 
 /* ---------- Notes ---------- */
 const noteText = n => [n.title, n.body].filter(Boolean).join('\n');
+const HEAD_RE = /^# /;
+const stripHead = l => l.replace(HEAD_RE,'');
+// Lines that start with "# " are headings: drawn a little bolder, the marker stays faint.
+const noteMirror = t => t.split('\n').map((l,i)=>html`${i>0?'\n':''}${HEAD_RE.test(l) ? html`<span class="h"><span class="mk">#${' '}</span>${l.slice(2)}</span>` : l}`);
+// Toggle "# " on every line the selection touches.
+function toggleHeading(text, a, b){
+  const start = text.lastIndexOf('\n', a-1)+1;
+  let end = text.indexOf('\n', Math.max(b-(b>a && text[b-1]==='\n'?1:0), start)); if(end<0) end=text.length;
+  const lines = text.slice(start,end).split('\n');
+  const on = !lines.every(l=>HEAD_RE.test(l) || !l.trim());
+  let da=0, db=0;
+  const out = lines.map((l,i)=>{ if(on){ if(HEAD_RE.test(l) || (!l.trim() && lines.length>1)) return l; if(i===0) da+=2; db+=2; return '# '+l; } if(!HEAD_RE.test(l)) return l; if(i===0) da-=2; db-=2; return l.slice(2); });
+  return {text:text.slice(0,start)+out.join('\n')+text.slice(end), a:Math.max(start,a+da), b:Math.max(start,b+db)};
+}
 const BOOK_COLORS = [
   {k:'ink',name:'Графіт',bg:'#171A19',fg:'#F2F4F2'},
   {k:'mint',name:'Мʼята',bg:'#A9D7C1',fg:'#122219'},
@@ -1172,7 +1197,7 @@ function Notes({s}){
   const count = id => s.notes.filter(n=>n.group===id).length;
   const newGroup = () => { const used=groups.map(g=>bookColor(g).k); const c=BOOK_COLORS.find(x=>!used.includes(x.k))||BOOK_COLORS[groups.length%BOOK_COLORS.length]; setGForm({id:newId(),name:'',color:c.k}); };
   const reorder = useMemo(()=>o=>setSection('noteGroups', l=>[...o.map(id=>l.find(g=>g.id===id)).filter(Boolean), ...l.filter(g=>!o.includes(g.id))]),[]);
-  const last = id => { const n=s.notes.filter(x=>x.group===id && noteText(x).trim()).sort((a,b)=>b.updated-a.updated)[0]; return n ? noteText(n).split('\n')[0] : ''; };
+  const last = id => { const n=s.notes.filter(x=>x.group===id && noteText(x).trim()).sort((a,b)=>b.updated-a.updated)[0]; return n ? stripHead(noteText(n).split('\n')[0]) : ''; };
   const cards = html`<div class="notes">
       ${list.map(n=>html`<${NoteCard} key=${n.id} n=${n} groups=${groups} autoFocus=${focusId===n.id} onSave=${t=>saveText(n.id,t)} onBlurEmpty=${()=>dropEmpty(n.id)} onPin=${()=>togglePin(n.id)} onMove=${g=>moveTo(n.id,g)} onDelete=${()=>remove(n)} onFocused=${()=>setFocusId(null)}/>`)}
     </div>`;
@@ -1222,6 +1247,9 @@ function NoteCard({n, groups, autoFocus, onSave, onBlurEmpty, onPin, onMove, onD
   useEffect(grow,[text]);
   useEffect(()=>{ if(autoFocus && ref.current){ ref.current.focus(); onFocused(); } },[autoFocus]);
   const commit = v => { clearTimeout(timer.current); if(v!==noteText(n)) onSave(v); };
+  const heading = () => { const el=ref.current; if(!el) return; const r=toggleHeading(el.value, el.selectionStart, el.selectionEnd);
+    editing.current=true; setText(r.text); commit(r.text);
+    requestAnimationFrame(()=>{ el.focus({preventScroll:true}); try{ el.setSelectionRange(r.a,r.b); }catch(e){} }); };
   const fmt = t => { const d=new Date(t); return d.getDate()+' '+MONTHS_GEN[d.getMonth()]+', '+pad(d.getHours())+':'+pad(d.getMinutes()); };
   return html`<article class=${'card note'+(n.pinned?' pinned':'')}>
     <div class="note-tools">
@@ -1229,11 +1257,18 @@ function NoteCard({n, groups, autoFocus, onSave, onBlurEmpty, onPin, onMove, onD
       ${groups.length>0 && html`<label class="nt move" title="Перенести в групу">${I.folder()}<select id=${'move-'+n.id} aria-label="Перенести в групу" value=${n.group||''} onChange=${e=>onMove(e.target.value)}><option value="">Без групи</option>${groups.map(g=>html`<option key=${g.id} value=${g.id}>${g.name}</option>`)}</select></label>`}
       <button class="nt" aria-label="Видалити запис" title="Видалити" onClick=${onDelete}>${I.close()}</button>
     </div>
-    <textarea ref=${ref} id=${'note-'+n.id} class="note-text" rows="1" placeholder="Новий запис…" value=${text} aria-label="Текст запису"
+    <div class="note-edit">
+    <div class="note-mirror" aria-hidden="true">${noteMirror(text)}${'\u200b'}</div>
+    <textarea ref=${ref} id=${'note-'+n.id} class="note-text" rows="1" placeholder="Новий запис…" value=${text} aria-label="Текст запису. Рядок, що починається з # і пробілу, стає заголовком"
       onFocus=${()=>{ editing.current=true; }}
+      onKeyDown=${e=>{ if((e.metaKey||e.ctrlKey) && !e.altKey && (e.key==='b'||e.key==='B'||e.key==='и'||e.key==='И')){ e.preventDefault(); heading(); } }}
       onInput=${e=>{ const v=e.target.value; setText(v); clearTimeout(timer.current); timer.current=setTimeout(()=>commit(v),700); }}
       onBlur=${e=>{ editing.current=false; const v=e.target.value; if(!v.trim()) onBlurEmpty(); else commit(v); }}></textarea>
-    <div class="note-date">${fmt(n.updated)}</div>
+    </div>
+    <div class="note-foot">
+      <div class="note-date">${fmt(n.updated)}</div>
+      <button class="nt hd" aria-label="Зробити рядок заголовком" title="Заголовок (Ctrl/⌘ + B)" onMouseDown=${e=>e.preventDefault()} onClick=${heading}>${I.heading()}</button>
+    </div>
   </article>`;
 }
 
