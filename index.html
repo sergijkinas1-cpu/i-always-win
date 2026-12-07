@@ -373,6 +373,50 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .goal.achieved .bar{background:rgba(255,255,255,.4)}
 .goal.achieved .bar i{background:var(--mint-ink)}
 .goal .bar{flex:none;min-width:0}
+div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+.tag svg{width:12px;height:12px;flex:none}
+.tag.cd{display:inline-block;line-height:1.5}
+.tag.cd b{font-family:var(--f-mono);font-weight:500;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag.mini{font-size:11px;padding:1px 8px;vertical-align:1px;margin-left:4px}
+.stn{color:var(--muted);font-family:var(--f-mono);font-size:12px}
+.goal .stages{margin-top:-4px}
+.stage-add{display:flex;align-items:center;gap:12px;padding:4px 0;border-top:1px solid var(--line)}
+.list .stage-add:first-child{border-top:0}
+.stage-add .plus{width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;flex:none;color:var(--muted)}
+.stage-add .plus svg{width:12px;height:12px}
+.stage-add input[type=text]{flex:1;background:transparent;border:0;border-radius:0;padding:8px 0}
+.stage-add input[type=text]:focus{border:0}
+.stage-add .icon-btn{width:30px;height:30px}
+.dl-in{display:flex;gap:8px;align-items:center}
+.dl-in input[type=date]{flex:1 1 150px;min-width:0}
+.dl-in input[type=time]{flex:1 1 120px;min-width:0}
+.dl-in input:disabled{opacity:.45}
+.stage-edit{align-items:flex-start}
+.stage-edit .stn{padding-top:13px;width:18px;flex:none}
+.stage-edit .se-body{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.stage-edit .se-tools{display:flex;gap:2px;padding-top:4px}
+.linkish{border:0;background:transparent;color:var(--muted);font-size:12.5px;padding:2px 4px;align-self:flex-start;cursor:pointer}
+.linkish:hover{color:var(--ink)}
+.gfolder{display:flex;flex-direction:column;gap:12px;text-align:left;border:0;cursor:pointer;font:inherit;background:var(--mint);color:var(--mint-ink);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){.gfolder:hover{transform:translateY(-3px)}}
+.gfolder:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.gfolder .gf-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gfolder .gf-ico{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.5);display:grid;place-items:center}
+.gfolder .gf-ico svg{width:20px;height:20px}
+.gfolder .tag{background:rgba(255,255,255,.45);color:var(--mint-ink)}
+.gfolder h3{overflow-wrap:anywhere}
+.gf-chain{font-family:var(--f-mono);font-size:12.5px;opacity:.8;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gf-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.gf-step{display:inline-flex;flex-direction:column;gap:1px;background:var(--mint);color:var(--mint-ink);border-radius:14px;padding:8px 12px;max-width:100%}
+.gf-step b{font-weight:600;overflow-wrap:anywhere}
+.gf-step small{font-size:11px;opacity:.7}
+.gf-step.next{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.gf-arrow{color:var(--muted);display:grid}
+.gf-arrow svg{width:14px;height:14px}
+.fpick{width:100%;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.list .fpick:first-child{border-top:0}
+.fpick svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.fpick:hover .txt{text-decoration:underline}
 .goal .pct{font-family:var(--f-display);font-size:44px;font-weight:600;letter-spacing:-.05em;line-height:.9}
 .goal .desc{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 
@@ -1583,55 +1627,175 @@ function Report({tx, catById, months}){
 
 /* ---------- Goals ---------- */
 function goalPct(g){ if(g.done) return 100; if(g.steps && g.steps.length) return Math.round(g.steps.filter(x=>x.done).length/g.steps.length*100); return g.progress||0; }
+// Deadline: "YYYY-MM-DD" (the whole day) or "YYYY-MM-DDTHH:MM:SS" (an exact moment, with a live countdown).
+const dlHasTime = d => typeof d==='string' && d.includes('T');
+const dlDay = d => d ? d.split('T')[0] : '';
+const dlTime = d => dlHasTime(d) ? d.split('T')[1] : '';
+const dlJoin = (day,time) => !day ? '' : time ? day+'T'+(time.length===5 ? time+':00' : time) : day;
+function dlDate(d){ if(!d) return null; const [day,t]=d.split('T'); const [y,m,dd]=day.split('-').map(Number); if(!t) return new Date(y,m-1,dd,23,59,59); const [h,mi,s]=t.split(':').map(Number); return new Date(y,m-1,dd,h||0,mi||0,s||0); }
+function dlHuman(d){ const day=dlDay(d); let s=humanShort(day); if(parseKey(day).getFullYear()!==new Date().getFullYear()) s+=' '+parseKey(day).getFullYear(); if(dlHasTime(d)){ const t=dlTime(d); s+=', '+(t.endsWith(':00')?t.slice(0,5):t); } return s; }
+function fmtLeft(ms){ const s=Math.floor(Math.abs(ms)/1000); const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), x=s%60; return (d ? d+' '+dayWord(d)+' ' : '')+pad(h)+':'+pad(m)+':'+pad(x); }
+function useTick(on){ const [,set]=useState(0); useEffect(()=>{ if(!on) return; const t=setInterval(()=>set(x=>x+1),1000); return ()=>clearInterval(t); },[on]); }
+function DeadlineTag({d, done, doneAt, tk, mini}){
+  useTick(!!d && !done && dlHasTime(d));
+  if(done) return html`<span class="tag">${doneAt ? 'Досягнуто '+humanShort(doneAt) : 'Досягнуто'}</span>`;
+  if(!d) return mini ? null : html`<span class="tag">без дедлайну</span>`;
+  const cls = 'tag'+(mini?' mini':'');
+  if(!dlHasTime(d)){ const left=daysBetween(tk,dlDay(d));
+    if(mini) return html`<span class=${cls+(left<0?' warn':'')}>до ${dlHuman(d)}</span>`;
+    return html`<span class=${cls+(left<0?' warn':'')}>${left>=0 ? 'до '+dlHuman(d)+' · ще '+left+' '+dayWord(left) : 'дедлайн минув '+(-left)+' '+dayWord(-left)+' тому'}</span>`; }
+  const ms = dlDate(d)-Date.now();
+  return html`<span class=${cls+' cd'+(ms<0?' warn':'')} title=${'Дедлайн: '+dlHuman(d)}>${ms>=0 ? html`${mini?'':'до '+dlHuman(d)+' · '}ще <b>${fmtLeft(ms)}</b>` : html`прострочено на <b>${fmtLeft(ms)}</b>`}</span>`;
+}
+function DeadlineInput({id, label, value, onChange}){
+  const day=dlDay(value), time=dlTime(value);
+  return html`<div class="dl-in">
+    <input id=${id} type="date" aria-label=${label+': дата'} value=${day} onInput=${e=>onChange(dlJoin(e.target.value,time))}/>
+    <input id=${id+'-t'} type="time" step="1" aria-label=${label+': час (до секунди)'} value=${time} disabled=${!day} onInput=${e=>onChange(dlJoin(day,e.target.value))}/>
+    ${value && html`<button type="button" class="icon-btn quiet" aria-label="Прибрати дедлайн" title="Прибрати дедлайн" onClick=${()=>onChange('')}>${I.close()}</button>`}
+  </div>`;
+}
+function StageAdd({onAdd}){
+  const [t,setT] = useState('');
+  const sub = e => { e.preventDefault(); const v=t.trim(); if(!v) return; onAdd(v); setT(''); };
+  return html`<form class="stage-add" data-nodrag onSubmit=${sub}><span class="plus">${I.plus()}</span><input type="text" placeholder="Додати етап" aria-label="Новий етап" value=${t} onInput=${e=>setT(e.target.value)}/>${t.trim() && html`<button type="submit" class="icon-btn quiet" aria-label="Додати етап">${I.check()}</button>`}</form>`;
+}
+const goalFolder = g => (g.folder||'').trim();
+// "Не пити каву 6 год", "Не пити каву 8 год" -> "6 год", "8 год": the shared start is the folder's name anyway.
+function chainLabels(titles){ if(titles.length<2) return titles; const w=titles.map(t=>t.trim().split(/\s+/)); let k=0; while(w.every(x=>x.length>k+1 && x[k].toLowerCase()===w[0][k].toLowerCase())) k++; return w.map(x=>x.slice(k).join(' ')); }
+const folderGuess = t => t.replace(/\s*\d.*$/,'').trim() || t.trim();
+const byDoneOrder = (a,b) => (a.done?0:1)-(b.done?0:1) || (a.doneAt||'9999').localeCompare(b.doneAt||'9999') || (a.deadline||'9999').localeCompare(b.deadline||'9999');
 function Goals({s}){
-  const [filter,setFilter] = useState('active'); const [form,setForm] = useState(null);
+  const [filter,setFilterRaw] = useState('active'); const [form,setForm] = useState(null);
+  const [folder,setFolder] = useState(null); const [mover,setMover] = useState(null); const [ren,setRen] = useState(null);
   const tk = todayKey();
-  const list = s.goals.filter(g => filter==='active' ? !g.done : g.done).sort(posSort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')));
+  const folders = useMemo(()=>{ const m=new Map(); s.goals.forEach(g=>{ const f=goalFolder(g); if(f){ if(!m.has(f)) m.set(f,[]); m.get(f).push(g); } }); return m; },[s.goals]);
+  const names = [...folders.keys()].sort((a,b)=>a.localeCompare(b,'uk'));
+  const open = filter==='done' && folder!==null && folders.has(folder) ? folder : null;
+  useEffect(()=>{ if(folder!==null && !folders.has(folder)) setFolder(null); },[folder, folders]);
+  const setFilter = f => { setFilterRaw(f); setFolder(null); };
+  const list = s.goals.filter(g => open!==null ? goalFolder(g)===open : filter==='active' ? !g.done : g.done && !goalFolder(g))
+    .sort(posSort(open!==null ? byDoneOrder : (a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')));
   const so = useSortable(list.map(g=>g.id), ids=>setSection('goals', l=>withPos(l, ids)));
   const goalById = Object.fromEntries(list.map(g=>[g.id,g]));
   const save = g => { setSection('goals', l => l.some(x=>x.id===g.id) ? l.map(x=>x.id===g.id?g:x) : [...l,g]); setForm(null); };
   const remove = id => { undoable('Ціль видалено','goals', l=>l.filter(x=>x.id!==id)); setForm(null); };
   const patch = (id,fn) => setSection('goals', l=>l.map(x=>x.id===id?fn(x):x));
+  const moveTo = (id,name) => { patch(id, x=>{ const y={...x}; if(name) y.folder=name; else delete y.folder; return y; }); setMover(null); };
+  const renameFolder = (from,to) => { setSection('goals', l=>l.map(x=>goalFolder(x)===from ? {...x,folder:to} : x)); setRen(null); if(open===from) setFolder(to); };
+  const ungroup = name => { setRen(null); setFolder(null); undoable('Папку «'+name+'» розгруповано','goals', l=>l.map(x=>{ if(goalFolder(x)!==name) return x; const y={...x}; delete y.folder; return y; })); };
+  const newGoal = extra => setForm({id:newId(),title:'',desc:'',deadline:'',steps:[],progress:0,done:false,...extra});
   const active = s.goals.filter(g=>!g.done).length, achieved = s.goals.length-active;
+  const toggleStep = (gid,sid) => patch(gid,x=>({...x,steps:x.steps.map(y=>y.id===sid?{...y,done:!y.done}:y)}));
+  const addStep = (gid,text) => patch(gid,x=>({...x,steps:[...(x.steps||[]),{id:newId(),text,done:false}]}));
+  const card = g => { const p=goalPct(g); const st=g.steps||[]; const nd=st.filter(x=>x.done).length;
+    return html`<article key=${g.id} class=${'card goal'+(g.done?' achieved':'')+so.cls(g.id)} ...${so.bind(g.id)}>
+      <${CardX} label=${'Видалити ціль «'+g.title+'»'} onDelete=${()=>remove(g.id)}/>
+      <div class="row" style=${{justifyContent:'space-between',alignItems:'flex-start',flexWrap:'nowrap'}}><h3 style=${{overflowWrap:'anywhere'}}>${g.title}</h3><button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm(clone(g))}>${I.edit()}</button></div>
+      ${g.desc && html`<p class="desc muted small">${g.desc}</p>`}
+      <div class="pct num">${p}%</div>
+      <div class="row"><${DeadlineTag} d=${g.deadline} done=${g.done} doneAt=${g.doneAt} tk=${tk}/>${st.length>0 && html`<span class="tag">${nd} з ${st.length} ${plural(st.length,'етапу','етапів','етапів')}</span>`}${goalFolder(g) && open===null && html`<span class="tag">${I.folder()}${goalFolder(g)}</span>`}</div>
+      <div class="bar"><i style=${{width:p+'%'}}></i></div>
+      ${(st.length>0 || !g.done) && html`<div class="list stages">${st.map((x,i)=>html`<div key=${x.id} class=${'item'+(x.done?' done':'')}>
+        <button class=${'check'+(x.done?' on':'')} aria-pressed=${x.done} aria-label=${'Етап: '+x.text} onClick=${()=>toggleStep(g.id,x.id)}>${I.check()}</button><span class="txt"><span class="stn">${i+1}.</span> ${x.text}${x.deadline && !x.done && !g.done && html` <${DeadlineTag} d=${x.deadline} tk=${tk} mini/>`}</span></div>`)}
+        ${!g.done && html`<${StageAdd} onAdd=${t=>addStep(g.id,t)}/>`}</div>`}
+      <div class="row">${g.done
+        ? html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:false}))}>Повернути в роботу</${Btn}>`
+        : html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:true,doneAt:tk}))}>Ціль досягнута</${Btn}>`}
+        <button class="icon-btn quiet" aria-label=${goalFolder(g)?'Папка: '+goalFolder(g):'Перенести в папку'} title=${goalFolder(g)?'Папка: '+goalFolder(g):'Перенести в папку'} onClick=${()=>setMover(g)}>${I.folder()}</button></div>
+    </article>`; };
+  const grid = html`<div class=${'grid-cards'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>${so.shown.map(id=>card(goalById[id]))}</div>`;
+  const modals = html`
+    ${form && html`<${GoalForm} g=${form} names=${names} isNew=${!s.goals.some(x=>x.id===form.id)} onSave=${save} onDelete=${()=>remove(form.id)} onClose=${()=>setForm(null)}/>`}
+    ${mover && html`<${FolderPicker} g=${mover} names=${names} onPick=${n=>moveTo(mover.id,n)} onClose=${()=>setMover(null)}/>`}
+    ${ren!==null && html`<${FolderRename} name=${ren} onSave=${n=>renameFolder(ren,n)} onUngroup=${()=>ungroup(ren)} onClose=${()=>setRen(null)}/>`}`;
+  if(open!==null){
+    const gs = folders.get(open); const won = [...gs].filter(g=>g.done).sort(byDoneOrder); const labels = chainLabels(won.map(g=>g.title));
+    return html`<${React.Fragment}>
+      <header class="head">
+        <div style=${{minWidth:0}}>
+          <button class="crumb" onClick=${()=>setFolder(null)}>${I.left()}<span>Досягнуті</span></button>
+          <h1>${open} <em>${won.length} ${plural(won.length,'перемога','перемоги','перемог')}</em></h1>
+        </div>
+        <div class="row"><button class="icon-btn" aria-label="Перейменувати папку" title="Перейменувати папку" onClick=${()=>setRen(open)}>${I.edit()}</button><${Btn} arrow onClick=${()=>newGoal({folder:open})}>Наступна ціль</${Btn}></div>
+      </header>
+      ${won.length>0 && html`<section class="card"><div class="eyebrow">Прогресія</div><div class="gf-line">${won.map((g,i)=>html`<${React.Fragment} key=${g.id}>${i>0 && html`<span class="gf-arrow">${I.right()}</span>`}<span class="gf-step"><b>${labels[i]}</b>${g.doneAt && html`<small>${humanShort(g.doneAt)}</small>`}</span></${React.Fragment}>`)}${gs.some(g=>!g.done) && html`<span class="gf-arrow">${I.right()}</span><span class="gf-step next"><b>${gs.filter(g=>!g.done).length===1 ? chainLabels([...won,gs.find(g=>!g.done)].map(g=>g.title)).slice(-1)[0] : 'далі'}</b><small>у роботі</small></span>`}</div></section>`}
+      ${grid}
+      ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
+      ${modals}
+    </${React.Fragment}>`;
+  }
+  const fl = filter==='done' ? names.filter(n=>folders.get(n).some(g=>g.done)) : [];
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${active+' в роботі · '+achieved+' досягнуто'} title="Цілі" sub="і кроки до них"
-      right=${html`<${Btn} arrow onClick=${()=>setForm({id:newId(),title:'',desc:'',deadline:'',steps:[],progress:0,done:false})}>Нова ціль</${Btn}>`}/>
+    <${Head} eyebrow=${active+' в роботі · '+achieved+' досягнуто'} title="Цілі" sub="і етапи до них"
+      right=${html`<${Btn} arrow onClick=${()=>newGoal()}>Нова ціль</${Btn}>`}/>
     <div class="seg" role="group" aria-label="Фільтр цілей" style=${{alignSelf:'flex-start'}}><button aria-pressed=${filter==='active'} onClick=${()=>setFilter('active')}>Активні</button><button aria-pressed=${filter==='done'} onClick=${()=>setFilter('done')}>Досягнуті</button></div>
-    ${list.length===0 && html`<section class="card"><h2>${filter==='active'?'Активних цілей немає':'Досягнутих цілей поки немає'}</h2><p class="muted">${filter==='active'?'Сформулюйте ціль, поставте дедлайн і розбийте її на кроки. Прогрес рахується сам, коли ви відмічаєте кроки.':'Коли ви позначите ціль як досягнуту, вона переїде сюди.'}</p></section>`}
-    <div class=${'grid-cards'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
-      ${so.shown.map(id=>{ const g=goalById[id]; const p=goalPct(g); const left=g.deadline?daysBetween(tk,g.deadline):null;
-        return html`<article key=${g.id} class=${'card goal'+(g.done?' achieved':'')+so.cls(g.id)} ...${so.bind(g.id)}>
-          <${CardX} label=${'Видалити ціль «'+g.title+'»'} onDelete=${()=>remove(g.id)}/>
-          <div class="row" style=${{justifyContent:'space-between',alignItems:'flex-start',flexWrap:'nowrap'}}><h3 style=${{overflowWrap:'anywhere'}}>${g.title}</h3><button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm(clone(g))}>${I.edit()}</button></div>
-          ${g.desc && html`<p class="desc muted small">${g.desc}</p>`}
-          <div class="pct num">${p}%</div>
-          <div class="row"><span class=${'tag'+(left!==null&&left<0&&!g.done?' warn':'')}>${g.done ? 'Досягнуто' : left===null ? 'без дедлайну' : left>=0 ? 'до '+humanShort(g.deadline)+' · ще '+left+' '+dayWord(left) : 'дедлайн минув '+(-left)+' '+dayWord(-left)+' тому'}</span>${g.steps&&g.steps.length>0 && html`<span class="tag">${g.steps.filter(x=>x.done).length} з ${g.steps.length} ${plural(g.steps.length,'кроку','кроків','кроків')}</span>`}</div>
-          <div class="bar"><i style=${{width:p+'%'}}></i></div>
-          ${g.steps && g.steps.length>0 && html`<div class="list">${g.steps.map(st=>html`<div key=${st.id} class=${'item'+(st.done?' done':'')}>
-            <button class=${'check'+(st.done?' on':'')} aria-pressed=${st.done} aria-label=${'Крок: '+st.text} onClick=${()=>patch(g.id,x=>({...x,steps:x.steps.map(y=>y.id===st.id?{...y,done:!y.done}:y)}))}>${I.check()}</button><span class="txt">${st.text}</span></div>`)}</div>`}
-          <div class="row">${g.done
-            ? html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:false}))}>Повернути в роботу</${Btn}>`
-            : html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:true,doneAt:tk}))}>Ціль досягнута</${Btn}>`}</div>
-        </article>`; })}
-    </div>
+    ${list.length===0 && fl.length===0 && html`<section class="card"><h2>${filter==='active'?'Активних цілей немає':'Досягнутих цілей поки немає'}</h2><p class="muted">${filter==='active'?'Сформулюйте ціль, поставте дедлайн (можна до секунди) і розбийте її на етапи. Прогрес рахується сам, коли ви відмічаєте етапи.':'Коли ви позначите ціль як досягнуту, вона переїде сюди. Схожі цілі можна складати в папки.'}</p></section>`}
+    ${fl.length>0 && html`<div class="grid-cards">${fl.map(n=>{ const gs=folders.get(n); const won=gs.filter(g=>g.done).sort(byDoneOrder); const act=gs.length-won.length; const labels=chainLabels(won.map(g=>g.title));
+      return html`<button key=${n} class="card gfolder" onClick=${()=>{ setFolder(n); window.scrollTo(0,0); }}>
+        <div class="gf-top"><span class="gf-ico">${I.folder()}</span><span class="tag">${won.length} ${plural(won.length,'перемога','перемоги','перемог')}${act ? ' · '+act+' в роботі' : ''}</span></div>
+        <h3>${n}</h3>
+        <div class="gf-chain">${labels.slice(-6).join('  →  ')}</div>
+      </button>`; })}</div>`}
+    ${fl.length>0 && list.length>0 && html`<div class="eyebrow" style=${{padding:'8px 8px 0'}}>Без папки</div>`}
+    ${grid}
+    ${filter==='done' && list.length>0 && fl.length===0 && html`<p class="shelf-hint">Схожі цілі, наприклад «не пити каву 6 год», «8 год», «10 год», можна скласти в одну папку: кнопка з папкою на картці.</p>`}
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
-    ${form && html`<${GoalForm} g=${form} isNew=${!s.goals.some(x=>x.id===form.id)} onSave=${save} onDelete=${()=>remove(form.id)} onClose=${()=>setForm(null)}/>`}
+    ${modals}
   </${React.Fragment}>`;
 }
-function GoalForm({g,isNew,onSave,onDelete,onClose}){
+function FolderPicker({g, names, onPick, onClose}){
+  const cur = goalFolder(g);
+  const [name,setName] = useState(()=>{ const n=folderGuess(g.title); return names.includes(n) ? '' : n; });
+  const ok = name.trim();
+  return html`<${Modal} title="Перенести в папку" onClose=${onClose}
+    foot=${html`<span></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>onPick(name.trim())}>Створити папку</${Btn}></div>`}>
+    <p class="muted small" style=${{margin:0}}>Ціль «${g.title}»</p>
+    ${(names.length>0 || cur) && html`<div class="list">
+      ${names.map(n=>html`<button type="button" key=${n} class=${'item fpick'+(cur===n?' on':'')} onClick=${()=>onPick(n)}>${I.folder()}<span class="txt">${n}</span>${cur===n && html`<span class="tag">тут</span>`}</button>`)}
+      ${cur && html`<button type="button" class="item fpick" onClick=${()=>onPick('')}>${I.close()}<span class="txt">Прибрати з папки</span></button>`}
+    </div>`}
+    <label class="field">Нова папка<input id="folder-new" type="text" value=${name} placeholder="Наприклад: Без кави" onInput=${e=>setName(e.target.value)} onKeyDown=${e=>{ if(e.key==='Enter' && ok) onPick(name.trim()); }}/></label>
+  </${Modal}>`;
+}
+function FolderRename({name, onSave, onUngroup, onClose}){
+  const [v,setV] = useState(name); const ok = v.trim();
+  return html`<${Modal} title="Папка" onClose=${onClose}
+    foot=${html`<${Btn} kind="ghost" onClick=${onUngroup}>Розгрупувати</${Btn}><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>onSave(v.trim())}>Зберегти</${Btn}></div>`}>
+    <label class="field">Назва папки<input id="folder-name" type="text" value=${v} onInput=${e=>setV(e.target.value)} onKeyDown=${e=>{ if(e.key==='Enter' && ok) onSave(v.trim()); }} autoFocus/></label>
+    <p class="muted small" style=${{margin:0}}>Якщо розгрупувати, цілі не зникнуть, а повернуться у загальний список.</p>
+  </${Modal}>`;
+}
+function GoalForm({g,names,isNew,onSave,onDelete,onClose}){
   const [v,setV] = useState(g); const up=(k,x)=>setV(o=>({...o,[k]:x}));
-  const [step,setStep] = useState('');
-  const addStep = e => { e.preventDefault(); const t=step.trim(); if(!t) return; up('steps',[...(v.steps||[]),{id:newId(),text:t,done:false}]); setStep(''); };
+  const [step,setStep] = useState(''); const [dlOpen,setDlOpen] = useState({});
+  const steps = v.steps||[];
+  const addStep = e => { e.preventDefault(); const t=step.trim(); if(!t) return; up('steps',[...steps,{id:newId(),text:t,done:false}]); setStep(''); };
+  const upStep = (id,ch) => up('steps', steps.map(x=>x.id===id ? {...x,...ch} : x));
+  const moveStep = (i,d) => { const o=[...steps]; const j=i+d; if(j<0||j>=o.length) return; [o[i],o[j]]=[o[j],o[i]]; up('steps',o); };
+  const done = () => { const out={...v,title:v.title.trim(),steps:steps.filter(x=>x.text.trim()).map(x=>{ const y={...x,text:x.text.trim()}; if(!y.deadline) delete y.deadline; return y; })};
+    const f=(v.folder||'').trim(); if(f) out.folder=f; else delete out.folder; onSave(out); };
   return html`<${Modal} title=${isNew?'Нова ціль':'Редагувати ціль'} onClose=${onClose}
-    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.title.trim()} onClick=${()=>onSave({...v,title:v.title.trim()})}>Зберегти</${Btn}></div>`}>
+    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.title.trim()} onClick=${done}>Зберегти</${Btn}></div>`}>
     <label class="field">Ціль<input id="goal-title" type="text" value=${v.title} placeholder="Наприклад: Пробігти напівмарафон" onInput=${e=>up('title',e.target.value)} autoFocus/></label>
     <label class="field">Опис<input id="goal-desc" type="text" value=${v.desc} placeholder="Чому це важливо" onInput=${e=>up('desc',e.target.value)}/></label>
-    <label class="field">Дедлайн<input id="goal-deadline" type="date" value=${v.deadline} onInput=${e=>up('deadline',e.target.value)}/></label>
-    <div class="field" style=${{display:'flex',flexDirection:'column',gap:'6px'}}><span class="muted small">Кроки (прогрес рахується за ними)</span>
-      <div class="list">${(v.steps||[]).map(st=>html`<div key=${st.id} class="item"><span class="txt">${st.text}</span><button type="button" class="icon-btn quiet" aria-label="Прибрати крок" onClick=${()=>up('steps',v.steps.filter(x=>x.id!==st.id))}>${I.close()}</button></div>`)}</div>
-      <form class="addrow" style=${{marginTop:'4px'}} onSubmit=${addStep}><input id="goal-step" type="text" placeholder="Новий крок" value=${step} onInput=${e=>setStep(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати крок</${Btn}></form>
+    <div class="field">Дедлайн <span class="muted small">дата, а за бажанням і час до секунди</span><${DeadlineInput} id="goal-deadline" label="Дедлайн" value=${v.deadline||''} onChange=${d=>up('deadline',d)}/></div>
+    <label class="field">Папка<input id="goal-folder" type="text" list="goal-folders" value=${v.folder||''} placeholder="Без папки" onInput=${e=>up('folder',e.target.value)}/><datalist id="goal-folders">${names.map(n=>html`<option key=${n} value=${n}/>`)}</datalist></label>
+    <div class="field" style=${{display:'flex',flexDirection:'column',gap:'6px'}}><span class="muted small">Етапи (прогрес рахується за ними)</span>
+      <div class="list">${steps.map((st,i)=>html`<div key=${st.id} class="item stage-edit">
+        <span class="stn">${i+1}.</span>
+        <div class="se-body">
+          <input id=${'stage-'+st.id} type="text" aria-label=${'Етап '+(i+1)} value=${st.text} onInput=${e=>upStep(st.id,{text:e.target.value})}/>
+          ${(st.deadline || dlOpen[st.id]) ? html`<${DeadlineInput} id=${'stage-dl-'+st.id} label=${'Дедлайн етапу '+(i+1)} value=${st.deadline||''} onChange=${d=>upStep(st.id,{deadline:d})}/>`
+            : html`<button type="button" class="linkish" onClick=${()=>setDlOpen(o=>({...o,[st.id]:true}))}>+ дедлайн етапу</button>`}
+        </div>
+        <div class="se-tools">
+          ${i>0 && html`<button type="button" class="icon-btn quiet" aria-label="Вище" title="Вище" onClick=${()=>moveStep(i,-1)}><span style=${{transform:'rotate(180deg)',display:'grid'}}>${I.down()}</span></button>`}
+          <button type="button" class="icon-btn quiet" aria-label="Прибрати етап" title="Прибрати етап" onClick=${()=>up('steps',steps.filter(x=>x.id!==st.id))}>${I.close()}</button>
+        </div></div>`)}</div>
+      <form class="addrow" style=${{marginTop:'4px'}} onSubmit=${addStep}><input id="goal-step" type="text" placeholder="Новий етап" value=${step} onInput=${e=>setStep(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати етап</${Btn}></form>
     </div>
-    ${(!v.steps || v.steps.length===0) && html`<label class="field">Прогрес вручну: ${v.progress||0}%<input id="goal-progress" type="range" min="0" max="100" step="5" value=${v.progress||0} onInput=${e=>up('progress',Number(e.target.value))} style=${{accentColor:'var(--ink)'}}/></label>`}
+    ${steps.length===0 && html`<label class="field">Прогрес вручну: ${v.progress||0}%<input id="goal-progress" type="range" min="0" max="100" step="5" value=${v.progress||0} onInput=${e=>up('progress',Number(e.target.value))} style=${{accentColor:'var(--ink)'}}/></label>`}
   </${Modal}>`;
 }
 
