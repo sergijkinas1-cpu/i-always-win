@@ -51,6 +51,7 @@ button{cursor:pointer}
 .brand{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase;padding-inline:8px}
 .brand span{color:var(--panel-muted)}
 .brand small{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.02em;text-transform:none;color:var(--panel-muted);margin-top:10px;font-weight:400}
+.brand small.since{margin-top:4px;opacity:.55}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--panel-muted);padding:11px 12px;border-radius:999px;font-weight:500;text-align:left;font-size:15px}
 .nav button:hover{color:var(--panel-fg);background:var(--panel-line)}
@@ -2058,7 +2059,7 @@ function App(){
   const sc = store.sync==='synced' ? 'ok' : (store.sync==='error'||store.sync==='full'||store.sync==='offline') ? 'bad' : '';
   return html`<div class="app">
     <aside class="side">
-      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small></div>
+      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since">старт 11.12.2026</small></div>
       <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}><span class="nav-ind" ref=${indRef} aria-hidden="true"></span>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=>html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)}>${p.icon()}<span class="lg">${p.label}</span><span class="sm">${p.short||p.label}</span></button>`)}</nav>
       <div class="side-foot">
         <div class="today-card"><div class="d num">${pad(d.getDate())}.${pad(d.getMonth()+1)}</div><div class="m">${WD_FULL[d.getDay()]}, ${d.getFullYear()}</div></div>
