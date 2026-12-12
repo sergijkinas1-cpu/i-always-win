@@ -23,7 +23,7 @@
 :root{
   --bg:#E7E9E7; --surface:#F6F7F5; --surface-2:#EEF0EE; --ink:#101211; --muted:#868C89; --line:#D6DAD7;
   --panel:#0F1110; --panel-fg:#F1F3F1; --panel-muted:#7E8481; --panel-line:#262928;
-  --mint:#85CED1; --mint-ink:#13474A; --danger:#B4412F; --on-ink:#F6F7F5;
+  --mint:#85CED1; --mint-ink:#0A3133; --danger:#B4412F; --on-ink:#F6F7F5;
   --f-display:"Inter Tight","Helvetica Neue",Arial,sans-serif;
   --f-body:"Inter","Helvetica Neue",Arial,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -148,6 +148,20 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .tag.warn{background:transparent;box-shadow:inset 0 0 0 1px var(--danger);color:var(--danger)}
 .goal.achieved .tag{background:rgba(255,255,255,.45);color:var(--mint-ink)}
 .tag.mint{background:var(--mint);color:var(--mint-ink)}
+.home-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.per-when{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12px;line-height:1.3;color:var(--muted);text-align:right}
+.per-when b{font-weight:600;color:var(--ink);white-space:nowrap}
+.per-when.due b{color:var(--mint-ink);background:var(--mint);padding:1px 8px;border-radius:999px}
+.per-when.late b{color:var(--danger)}
+.per-when.ok b{color:var(--muted);font-weight:500}
+.per-chips{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.per-chips span{margin-right:2px}
+.per-chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink)}
+.per-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.navnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
+.navnames .nn{display:flex;align-items:center;gap:10px}
+.navnames .nn svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.navnames .nn input{flex:1;min-width:0}
 
 /* habits */
 .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
@@ -184,8 +198,9 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .nt:hover{background:var(--surface-2);color:var(--ink)}
 .nt.on{color:var(--mint-ink)}
 .note-date{margin-top:12px;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
-.note.pinned{background:var(--mint);color:var(--mint-ink)}
-.note.pinned .note-date,.note.pinned .nt{color:var(--mint-ink)}
+.note.pinned{background:var(--mint);color:#062224}
+.note.pinned .note-date,.note.pinned .nt{color:#062224}
+.note.pinned .note-date{opacity:.75}
 .note.pinned .nt:hover{background:rgba(255,255,255,.4)}
 .note.pinned .note-text{caret-color:var(--mint-ink)}
 .note.pinned .note-text.empty::before{color:var(--mint-ink);opacity:.6}
@@ -481,7 +496,7 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
   .brand,.side-foot{display:none}
   .nav{flex-direction:row;justify-content:flex-start;gap:0;padding:4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:4px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:999px}
   .nav::-webkit-scrollbar{display:none}
-  .nav .lg{display:none}.nav .sm{display:inline;white-space:nowrap}
+  .nav .lg{display:none}.nav .sm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 3px}
   .nav button{flex:0 0 25%;min-width:0;scroll-snap-align:start;flex-direction:column;gap:4px;padding:9px 2px 8px;font-size:10.5px;letter-spacing:.01em;border-radius:999px;align-items:center;text-align:center;position:relative;z-index:1;background:transparent!important;transition:color .3s}
   .nav button:hover{background:transparent}
   .nav svg{width:26px;height:26px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
@@ -969,7 +984,30 @@ function CardX({label, onDelete, inline}){
 }
 
 /* ---------- Home: plans for the day ---------- */
-function habitsForDay(habits, k){ return habits.filter(h => h.kind!=='bad' && h.daily!==false && (!h.since || h.since<=k)); }
+// Periodic habits: period 'w1'..'w4' = every N weeks, 'm1' = monthly. No period = daily.
+const PERIODS = [['','Щодня'],['w1','Раз на тиждень'],['w2','Раз на 2 тижні'],['w3','Раз на 3 тижні'],['w4','Раз на 4 тижні'],['m1','Раз на місяць']];
+const PERIOD_SHORT = {w1:'щотижня',w2:'раз на 2 тижні',w3:'раз на 3 тижні',w4:'раз на 4 тижні',m1:'щомісяця'};
+const PER_CHIPS = [['w1','тиждень'],['w2','2 тижні'],['w3','3 тижні'],['w4','4 тижні'],['m1','місяць']];
+const isPeriodic = h => !!(h && h.period && PERIOD_SHORT[h.period]);
+const addPeriod = (k,p) => { if(p==='m1'){ const d=parseKey(k), day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+1); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); return keyOf(d); } return addDays(k, 7*Number(p.slice(1))); };
+function periodicState(h, checks, k){
+  let last=''; for(const d in checks){ if(d<k && checks[d] && checks[d][h.id] && d>last) last=d; }
+  const due = last ? addPeriod(last,h.period) : k;   // never done yet: it is due now, not overdue
+  return {last, due, doneHere:!!(checks[k]&&checks[k][h.id]), left:daysBetween(k,due)};
+}
+function habitsForDay(habits, k){ return habits.filter(h => h.kind!=='bad' && !isPeriodic(h) && h.daily!==false && (!h.since || h.since<=k)); }
+function periodicForDay(habits, checks, k){
+  return habits.filter(h => h.kind!=='bad' && isPeriodic(h) && h.daily!==false && (!h.since || h.since<=k))
+    .map(h => ({h, st:periodicState(h, checks, k)}))
+    .sort((a,b) => (a.st.doneHere-b.st.doneHere) || a.st.due.localeCompare(b.st.due) || a.h.name.localeCompare(b.h.name));
+}
+function PerWhen({st, k}){
+  const tk = todayKey();
+  if(st.doneHere) return html`<span class="per-when ok"><b>виконано</b></span>`;
+  if(st.left<0) return html`<span class="per-when late"><b>прострочено ${-st.left} ${plural(-st.left,'день','дні','днів')}</b><span>було на ${humanShort(st.due)}</span></span>`;
+  if(st.left===0) return html`<span class="per-when due"><b>${k===tk?'сьогодні':'цього дня'}</b>${st.last ? html`<span>минулого разу ${humanShort(st.last)}</span>` : ''}</span>`;
+  return html`<span class="per-when"><b>через ${st.left} ${dayWord(st.left)}</b><span>${humanShort(st.due)}</span></span>`;
+}
 
 const lsUi = () => lsGet('ui:folded') || {};
 function Fold({id, title, extra, children, folded, onToggle}){
@@ -986,6 +1024,7 @@ function Home({s}){
   const [ym,setYm] = useState(()=>{ const d=new Date(); return {y:d.getFullYear(), m:d.getMonth()}; });
   const [txt,setTxt] = useState(''); const [tm,setTm] = useState('');
   const [hTxt,setHTxt] = useState('');
+  const [pTxt,setPTxt] = useState(''); const [pPer,setPPer] = useState(()=>lsGet('ui:newPeriod')||'w1');
   const [editing,setEditing] = useState(null);
   const stripRef = useRef(null);
 
@@ -1000,8 +1039,10 @@ function Home({s}){
   const dayHabits = habitsForDay(s.habits, sel).sort(habitOrder);
   const checks = s.checks[sel] || {};
   const tasks = (s.plans[sel] || []).slice().sort(posSort((a,b)=> (a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:0));
-  const total = dayHabits.length + tasks.length;
-  const done = dayHabits.filter(h=>checks[h.id]).length + tasks.filter(t=>t.done).length;
+  const perHabits = periodicForDay(s.habits, s.checks, sel);
+  const perDue = perHabits.filter(x=>x.st.doneHere || x.st.left<=0);
+  const total = dayHabits.length + perDue.length + tasks.length;
+  const done = dayHabits.filter(h=>checks[h.id]).length + perDue.filter(x=>x.st.doneHere).length + tasks.filter(t=>t.done).length;
   const pct = total ? Math.round(done/total*100) : 0;
 
   const toggleHabit = id => setSection('checks', c => { const day = {...(c[sel]||{})}; if(day[id]) delete day[id]; else day[id]=true; const n={...c}; if(Object.keys(day).length) n[sel]=day; else delete n[sel]; return n; });
@@ -1013,6 +1054,8 @@ function Home({s}){
   const habitBy = Object.fromEntries(dayHabits.map(h=>[h.id,h])), taskBy = Object.fromEntries(tasks.map(t=>[t.id,t]));
   const addTask = e => { e.preventDefault(); const t=txt.trim(); if(!t) return; setTasks(l=>{ const ps=l.filter(x=>typeof x.pos==='number').map(x=>x.pos); const x={id:newId(),text:t,time:tm,done:false}; if(ps.length) x.pos=Math.max(...ps)+1; return [...l,x]; }); setTxt(''); setTm(''); };
   const addHabit = e => { e.preventDefault(); const t=hTxt.trim(); if(!t) return; setSection('habits', h=>[...h,{id:newId(),name:t,emoji:'🔥',since:sel<tk?sel:tk,daily:true,note:''}]); setHTxt(''); };
+  const addPeriodic = e => { e.preventDefault(); const t=pTxt.trim(); if(!t) return; setSection('habits', h=>[...h,{id:newId(),name:t,emoji:'🔁',since:sel<tk?sel:tk,daily:true,period:pPer,note:''}]); setPTxt(''); };
+  const perOpen = perDue.filter(x=>!x.st.doneHere).length;
 
   const d = parseKey(sel);
   const rel = sel===tk ? 'сьогодні' : sel===addDays(tk,1) ? 'завтра' : sel===addDays(tk,-1) ? 'вчора' : WD_FULL[d.getDay()];
@@ -1031,14 +1074,15 @@ function Home({s}){
     <section class="card progress">
       <div class="big num">${pct}%</div>
       <div class="grow" style=${{display:'flex',flexDirection:'column',gap:'8px'}}>
-        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length} ${plural(dayHabits.length,'звичка','звички','звичок')} · ${tasks.length} ${plural(tasks.length,'справа','справи','справ')}</span></div>
+        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length+perDue.length} ${plural(dayHabits.length+perDue.length,'звичка','звички','звичок')} · ${tasks.length} ${plural(tasks.length,'справа','справи','справ')}</span></div>
         <div class="bar"><i style=${{width:pct+'%'}}></i></div>
       </div>
     </section>
     <div class="home-grid">
+      <div class="home-col">
       <${Fold} id="habits" title="Щоденні звички" folded=${!!folded.habits} onToggle=${()=>toggle('habits')} extra=${html`<span class="tag mint">${dayHabits.filter(h=>checks[h.id]).length} з ${dayHabits.length} · щодня</span>`}>
         <div class=${'list'+soH.wrapCls} ref=${soH.wrap} onClickCapture=${soH.onClickCapture}>
-          ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «Стиль життя».</div>`}
+          ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «${navName('habits', s)}».</div>`}
           ${soH.shown.map(id=>{ const h=habitBy[id]; return h && html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')+soH.cls(h.id)} ...${soH.bind(h.id)}>
             <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
             <span class="txt">${h.name}</span>
@@ -1046,6 +1090,22 @@ function Home({s}){
         </div>
         <form class="addrow" onSubmit=${addHabit}><input id="new-habit-home" type="text" placeholder="Нова щоденна звичка" value=${hTxt} onInput=${e=>setHTxt(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати</${Btn}></form>
       </${Fold}>
+      <${Fold} id="periodic" title="Регулярні звички" folded=${!!folded.periodic} onToggle=${()=>toggle('periodic')} extra=${html`<span class=${'tag'+(perOpen?' mint':'')}>${perOpen ? perOpen+' '+plural(perOpen,'чекає','чекають','чекають')+' зараз' : perHabits.length ? 'все за планом' : 'раз на тиждень, місяць'}</span>`}>
+        <div class="list">
+          ${perHabits.length===0 && html`<div class="empty">Звички, які не щодня: порахувати фінанси раз на тиждень, прибирання раз на 2 тижні, підсумки місяця. Коли настане час, звичка зʼявиться тут з позначкою «сьогодні» і порахується в плані дня.</div>`}
+          ${perHabits.map(({h,st})=>html`<div key=${h.id} class=${'item'+(st.doneHere?' done':'')}>
+            <button class=${'check'+(st.doneHere?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${st.doneHere} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
+            <span class="txt">${h.name}<br/><span class="muted small">${PERIOD_SHORT[h.period]}</span></span>
+            <${PerWhen} st=${st} k=${sel}/>
+          </div>`)}
+        </div>
+        <form class="addrow" onSubmit=${addPeriodic}>
+          <input id="new-periodic-home" type="text" placeholder="Нова регулярна звичка" value=${pTxt} onInput=${e=>setPTxt(e.target.value)}/>
+          <${Btn} type="submit" kind="ghost">Додати</${Btn}>
+          <div class="per-chips" role="group" aria-label="Як часто"><span>раз на</span>${PER_CHIPS.map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${pPer===v} onClick=${()=>{ setPPer(v); lsSet('ui:newPeriod',v); }}>${l}</button>`)}</div>
+        </form>
+      </${Fold}>
+      </div>
       <${Fold} id="tasks" title="Мої справи" folded=${!!folded.tasks} onToggle=${()=>toggle('tasks')} extra=${html`<span class="muted small">${tasks.filter(t=>t.done).length} з ${tasks.length} · ${humanShort(sel)}</span>`}>
         <div class=${'list'+soT.wrapCls} ref=${soT.wrap} onClickCapture=${soT.onClickCapture}>
           ${tasks.length===0 && html`<div class="empty">На цей день справ ще немає. Запишіть, що треба зробити, і за бажанням вкажіть час.</div>`}
@@ -1094,7 +1154,7 @@ function Habits({s}){
   const habitById = Object.fromEntries(list.map(h=>[h.id,h]));
   const blank = () => ({id:newId(),name:'',emoji:'',since:tk,daily:kind!=='bad',note:'',kind});
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${good.length+' '+plural(good.length,'хороша','хороші','хороших')+' · '+bad.length+' '+plural(bad.length,'погана','погані','поганих')} title="Стиль життя" sub=${kind==='bad'?'від яких я відмовився':'відколи я тримаюсь'}
+    <${Head} eyebrow=${good.length+' '+plural(good.length,'хороша','хороші','хороших')+' · '+bad.length+' '+plural(bad.length,'погана','погані','поганих')} title=${navName('habits', s)} sub=${kind==='bad'?'від яких я відмовився':'відколи я тримаюсь'}
       right=${html`<${Btn} arrow onClick=${()=>setForm(blank())}>${kind==='bad'?'Кинути звичку':'Нова звичка'}</${Btn}>`}/>
     <div class="seg kindseg" role="group" aria-label="Тип звичок" style=${{alignSelf:'flex-start'}}>
       <button aria-pressed=${kind==='good'} onClick=${()=>setKind('good')}>Хороші <span class="cnt num">${good.length}</span></button>
@@ -1123,9 +1183,10 @@ function Habits({s}){
         }
         return html`<article key=${h.id} class=${'card habit'+so.cls(h.id)} ...${so.bind(h.id)}>
           <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
-          <div class="top"><div style=${{minWidth:0}}><h3>${h.name}</h3><div class="muted small">${h.since ? 'з '+human(h.since) : 'без дати'}</div></div>
+          <div class="top"><div style=${{minWidth:0}}><h3>${h.name}</h3><div class="muted small">${isPeriodic(h) ? html`<span class="tag mini" style=${{marginLeft:0,marginRight:6}}>${PERIOD_SHORT[h.period]}</span>` : ''}${h.since ? 'з '+human(h.since) : 'без дати'}</div></div>
             <div class="row" style=${{flexWrap:'nowrap'}}>${started && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
           ${h.note && html`<p class="muted small" style=${{margin:0,whiteSpace:'pre-wrap'}}>${h.note}</p>`}
+          ${isPeriodic(h) && started && (()=>{ const st=periodicState(h, s.checks, tk); return html`<div class="row" style=${{justifyContent:'space-between'}}><span class="muted small">${st.last||st.doneHere ? 'Минулого разу: '+humanShort(st.doneHere?tk:st.last) : 'Ще не виконувалась'}</span><${PerWhen} st=${st} k=${tk}/></div>`; })()}
         </article>`; })}
     </div>
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
@@ -1137,12 +1198,13 @@ function HabitForm({h, isNew, onSave, onDelete, onClose}){
   const up = (k,x) => setV(o=>({...o,[k]:x}));
   const bad = v.kind==='bad';
   return html`<${Modal} title=${isNew?(bad?'Погана звичка':'Нова звичка'):'Редагувати звичку'} onClose=${onClose}
-    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>onSave({...v,name:v.name.trim(),daily:bad?false:v.daily})}>Зберегти</${Btn}></div>`}>
+    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>{ const {period,...rest}=v; const per=!bad && PERIOD_SHORT[period] ? {period} : {}; onSave({...rest,...per,name:v.name.trim(),daily:bad?false:v.daily}); }}>Зберегти</${Btn}></div>`}>
     <div class="seg" role="group" aria-label="Тип"><button aria-pressed=${!bad} onClick=${()=>up('kind','good')}>Хороша</button><button aria-pressed=${bad} onClick=${()=>up('kind','bad')}>Погана</button></div>
     <label class="field">${bad?'Від чого відмовляюсь':'Назва'}<input id="habit-name" type="text" value=${v.name} placeholder=${bad?'Наприклад: Цигарки':'Наприклад: Тренування 30 хв'} onInput=${e=>up('name',e.target.value)} autoFocus/></label>
     <label class="field">${bad?'Коли кинув':'Відколи (дата початку)'}<input id="habit-since" type="date" value=${v.since} onInput=${e=>up('since',e.target.value)}/></label>
     <label class="field">Нотатка<input id="habit-note" type="text" value=${v.note||''} placeholder="Навіщо мені це" onInput=${e=>up('note',e.target.value)}/></label>
-    ${!bad && html`<label class="switch"><input id="habit-daily" type="checkbox" checked=${v.daily!==false} onChange=${e=>up('daily',e.target.checked)}/>Додавати в план кожного дня</label>`}
+    ${!bad && html`<label class="field">Як часто<select id="habit-period" value=${v.period||''} onChange=${e=>up('period',e.target.value)}>${PERIODS.map(([val,l])=>html`<option key=${val} value=${val}>${l}</option>`)}</select></label>`}
+    ${!bad && html`<label class="switch"><input id="habit-daily" type="checkbox" checked=${v.daily!==false} onChange=${e=>up('daily',e.target.checked)}/>${v.period ? 'Показувати на головній, коли настане час' : 'Додавати в план кожного дня'}</label>`}
   </${Modal}>`;
 }
 
@@ -1843,7 +1905,7 @@ function Dreams({s}){
   const dreamById = Object.fromEntries(s.dreams.map(d=>[d.id,d]));
   const saveCap = (id,caption) => { setSection('dreams', l=>l.map(x=>x.id===id?{...x,caption}:x)); setOpen(null); };
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${s.dreams.length+' '+plural(s.dreams.length,'фото','фото','фото')} title="Галерея мрії" sub="те, до чого я йду"
+    <${Head} eyebrow=${s.dreams.length+' '+plural(s.dreams.length,'фото','фото','фото')} title=${navName('dreams', s)} sub="те, до чого я йду"
       right=${html`<${Btn} arrow onClick=${()=>inputRef.current && inputRef.current.click()}>Додати фото</${Btn}>`}/>
     <input ref=${inputRef} id="dream-files" class="vis-hidden" type="file" accept="image/*" multiple onChange=${e=>{ add(e.target.files); e.target.value=''; }}/>
     <div class=${'drop'+(over?' over':'')} onDragOver=${e=>{e.preventDefault(); setOver(true);}} onDragLeave=${()=>setOver(false)} onDrop=${e=>{e.preventDefault(); setOver(false); add(e.dataTransfer.files);}}>
@@ -1959,6 +2021,21 @@ function SyncCard(){
     ${msg && html`<p class="small" style=${{margin:'12px 0 0'}}>${msg}</p>`}
   </section>`;
 }
+function NavNamesCard({s}){
+  const saved = (s.ui && s.ui.navNames) || {};
+  const [draft,setDraft] = useState(()=>Object.fromEntries(PAGES.map(p=>[p.id, saved[p.id]||''])));
+  useEffect(()=>{ setDraft(d=>{ const n={...d}; PAGES.forEach(p=>{ if(document.activeElement && document.activeElement.id==='navname-'+p.id) return; n[p.id]=saved[p.id]||''; }); return n; }); },[JSON.stringify(saved)]);
+  const commit = id => { const v=(draft[id]||'').trim().slice(0,40); if(v===(saved[id]||'')) return;
+    setSection('ui', u=>{ const nn={...((u&&u.navNames)||{})}; if(v && v!==(PAGES.find(p=>p.id===id)||{}).label) nn[id]=v; else delete nn[id]; return {...(u||{}), navNames:nn}; }); };
+  const any = Object.keys(saved).length>0;
+  return html`<section class="card">
+    <div class="card-head"><h2>Назви розділів</h2>${any ? html`<${Btn} kind="ghost" onClick=${()=>{ setSection('ui', u=>{ const n={...(u||{})}; delete n.navNames; return n; }); setDraft(Object.fromEntries(PAGES.map(p=>[p.id,'']))); }}>Повернути стандартні</${Btn}>` : html`<span class="muted small">Як пункти називаються в меню</span>`}</div>
+    <div class="navnames">
+      ${PAGES.map(p=>html`<label key=${p.id} class="nn">${p.icon()}<input id=${'navname-'+p.id} type="text" maxLength="40" placeholder=${p.label} aria-label=${'Назва розділу «'+p.label+'»'} value=${draft[p.id]||''} onInput=${e=>{ const v=e.target.value; setDraft(d=>({...d,[p.id]:v})); }} onBlur=${()=>commit(p.id)} onKeyDown=${e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } }}/></label>`)}
+    </div>
+    <p class="muted small" style=${{margin:'12px 0 0'}}>Порожнє поле означає стандартну назву. Порядок пунктів змінюється перетягуванням у самому меню.</p>
+  </section>`;
+}
 function Settings({s}){
   const backupRef = useRef(null); const [bMsg,setBMsg] = useState('');
   const [sel,setSel] = useState(()=>Object.fromEntries(RESET_OPTS.map(o=>[o.k,o.def])));
@@ -1975,8 +2052,9 @@ function Settings({s}){
     emit();
   };
   return html`<${React.Fragment}>
-    <${Head} eyebrow="Налаштування" title="Налаштування" sub="і скидання статистики"/>
+    <${Head} eyebrow="Налаштування" title=${navName('options', s)} sub="і скидання статистики"/>
     <${SyncCard}/>
+    <${NavNamesCard} s=${s}/>
     <section class="card">
       <div class="card-head"><h2>Скинути статистику</h2><span class="muted small">Оберіть, що почати з нуля</span></div>
       <div class="list">
@@ -2015,23 +2093,26 @@ function Settings({s}){
 /* nav icons: duotone when selected */
 const NI = {
   home: () => sv(html`<path class="f" d="M4 10.4 12 4l8 6.4V19a1.8 1.8 0 0 1-1.8 1.8H15v-5a1.2 1.2 0 0 0-1.2-1.2h-3.6A1.2 1.2 0 0 0 9 15.8v5H5.8A1.8 1.8 0 0 1 4 19z"/>`),
-  life: () => sv(html`<path d="M12 21v-8.5"/><path class="f" d="M12 13.5C12 9 9.2 6.2 4.5 6.2c0 4.6 2.9 7.3 7.5 7.3z"/><path class="f" d="M12 11.2c0-4.1 2.6-6.9 7.2-6.9 0 4.2-2.7 6.9-7.2 6.9z"/>`),
+  life: () => sv(html`<path class="f" d="M12 2.8 19.8 7.3v9.4L12 21.2l-7.8-4.5V7.3z"/><path d="M8.3 12.6 12 8.9l3.7 3.7M8.3 16.4 12 12.7l3.7 3.7"/>`),
   note: () => sv(html`<path class="f" d="M7 3.5h9.5A2.5 2.5 0 0 1 19 6v12a2.5 2.5 0 0 1-2.5 2.5H7z"/><path d="M7 3.5v17M4.8 7.5h4.4M4.8 12h4.4M4.8 16.5h4.4M11.5 8.5h4.5M11.5 12h3"/>`),
   money: () => sv(html`<path class="f" d="M3.5 8.5A2.5 2.5 0 0 1 6 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M3.8 7.6 14 3.6a1.5 1.5 0 0 1 2 1.4V6M20 10.5h-3.5a2 2 0 0 0 0 4H20"/><circle cx="16.6" cy="12.5" r=".7" fill="currentColor" stroke="none"/>`),
   goal: () => sv(html`<circle class="f" cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13 18.2 5.8M15.6 4.4v3.9h3.9"/>`),
-  dream: () => sv(html`<path class="f" d="M10 4l1.5 4.2a3 3 0 0 0 1.8 1.8L17.5 11.5l-4.2 1.5a3 3 0 0 0-1.8 1.8L10 19l-1.5-4.2a3 3 0 0 0-1.8-1.8L2.5 11.5 6.7 10a3 3 0 0 0 1.8-1.8z"/><path d="M18.5 2.8v3.8M16.6 4.7h3.8M18.8 16.2v3.2M17.2 17.8h3.2"/>`),
+  dream: () => sv(html`<rect class="f" x="2.8" y="7" width="15.4" height="13.2" rx="2.6"/><path d="M3.4 17.6 8 13l3 3 2-2 4.6 4.4"/><circle cx="13.6" cy="11" r="1.3"/><path d="M19.2 2.4l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75z" fill="currentColor"/>`),
   more: () => sv(html`<path d="M4 7h8.5M17.8 7H20M4 17h2.2M11.5 17H20"/><circle class="f" cx="15.2" cy="7" r="2.5"/><circle class="f" cx="8.8" cy="17" r="2.5"/>`)
 };
 /* ---------- App shell ---------- */
 const PAGES = [
   {id:'home', label:'Головна', icon:NI.home, C:Home},
-  {id:'habits', label:'Стиль життя', short:'Стиль', icon:NI.life, C:Habits},
+  {id:'habits', label:'Level Up Life', short:'Level Up', icon:NI.life, C:Habits},
   {id:'notes', label:'Записник', icon:NI.note, C:Notes},
   {id:'finance', label:'Фінанси', icon:NI.money, C:Finance},
   {id:'goals', label:'Цілі', icon:NI.goal, C:Goals},
   {id:'dreams', label:'Галерея мрії', short:'Мрії', icon:NI.dream, C:Dreams},
   {id:'options', label:'Налаштування', short:'Ще', icon:NI.more, C:Settings, bottom:true}
 ];
+// User can rename sections (Налаштування → Назви розділів); stored in ui.navNames, synced like the rest.
+const customName = (id, ui) => { const n = ui && ui.navNames && ui.navNames[id]; return typeof n==='string' && n.trim() ? n.trim() : ''; };
+const navName = (id, s) => customName(id, s && s.ui) || (PAGES.find(p=>p.id===id)||{}).label || '';
 const SYNC_LABEL = {local:'Збережено на цьому пристрої', connecting:'Підключаюсь до сховища…', synced:'Синхронізовано', offline:'Сховище недоступне, зберігаю локально', error:'Не вдалося зберегти в акаунт', full:'Сховище заповнене'};
 function App(){
   const s = useStore();
@@ -2060,7 +2141,7 @@ function App(){
   return html`<div class="app">
     <aside class="side">
       <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since">старт 11.12.2026</small></div>
-      <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}><span class="nav-ind" ref=${indRef} aria-hidden="true"></span>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=>html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)}>${p.icon()}<span class="lg">${p.label}</span><span class="sm">${p.short||p.label}</span></button>`)}</nav>
+      <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}><span class="nav-ind" ref=${indRef} aria-hidden="true"></span>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=>html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)}>${p.icon()}<span class="lg">${customName(p.id,ui)||p.label}</span><span class="sm">${customName(p.id,ui)||p.short||p.label}</span></button>`)}</nav>
       <div class="side-foot">
         <div class="today-card"><div class="d num">${pad(d.getDate())}.${pad(d.getMonth()+1)}</div><div class="m">${WD_FULL[d.getDay()]}, ${d.getFullYear()}</div></div>
         <div class=${'sync '+sc}><i></i>${SYNC_LABEL[store.sync]||''}</div>
