@@ -198,12 +198,9 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .nt:hover{background:var(--surface-2);color:var(--ink)}
 .nt.on{color:var(--mint-ink)}
 .note-date{margin-top:12px;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
-.note.pinned{background:var(--mint);color:#062224}
-.note.pinned .note-date,.note.pinned .nt{color:#062224}
-.note.pinned .note-date{opacity:.75}
-.note.pinned .nt:hover{background:rgba(255,255,255,.4)}
-.note.pinned .note-text{caret-color:var(--mint-ink)}
-.note.pinned .note-text.empty::before{color:var(--mint-ink);opacity:.6}
+.note.pinned{background:color-mix(in srgb,var(--mint) 13%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mint) 42%,transparent)}
+.note.pinned .nt.on{color:color-mix(in srgb,var(--mint) 55%,var(--ink))}
+.note.pinned .nt:hover{background:color-mix(in srgb,var(--mint) 22%,transparent)}
 /* note groups */
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:24px 20px;position:relative}
 .book{position:relative;aspect-ratio:3/4;border:0;padding:0;background:transparent;cursor:pointer;text-align:left;color:inherit;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -247,82 +244,97 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .card-x.inline:hover,.card-x.inline.armed{background:var(--danger);color:#fff}
 .card-x.inline.armed{width:auto}
 @media (hover:none){.card-x.inline{opacity:1;transform:none;pointer-events:auto}}
-/* capital chest: three looks (graphite + mint, gold, obsidian), all built from layered light and shadow */
-.chest{--lid1:#1F2221;--lid2:#0C0D0D;--body1:#141615;--body2:#080909;--edge:#2C302E;--hi:rgba(255,255,255,.10);
-  --m1:#8E9692;--m2:#EEF2F0;--m3:#3F4542;--rivet:#0B0C0C;--key:#85CED1;--key-glow:rgba(133,206,209,.85);
-  --acc:#85CED1;--btn1:#C4E8EA;--btn2:#85CED1;--btn-ink:#0C1A1B;--txt:#F1F3F1;--sub:#8C938F;
-  --well1:#030303;--well2:#0E100F;--fill-a:rgba(133,206,209,.46);--fill-b:rgba(133,206,209,.05);--fill-line:#C4E8EA;--glow:rgba(133,206,209,.38);--tex:none;
-  position:relative;display:flex;flex-direction:column;min-width:0;perspective:1600px;padding-bottom:26px;isolation:isolate}
-.chest.v-gold{--lid1:#2B2219;--lid2:#110D09;--body1:#1D1712;--body2:#0B0806;--edge:#3D3022;--hi:rgba(255,226,170,.14);
-  --m1:#B38E4C;--m2:#FBE7B8;--m3:#5E4520;--rivet:#24190B;--key:#1B1208;--key-glow:transparent;
-  --acc:#E9CC8E;--btn1:#FBE7B8;--btn2:#C9A15A;--btn-ink:#22170A;--sub:#A69684;
-  --well1:#060403;--well2:#16110C;--fill-a:rgba(233,204,142,.62);--fill-b:rgba(233,204,142,.10);--fill-line:#FBE7B8;--glow:rgba(240,196,110,.42);
-  --tex:repeating-linear-gradient(0deg,rgba(255,236,190,.0) 0 7px,rgba(255,236,190,.16) 7px 8px)}
-.chest.v-obs{--lid1:#191B1D;--lid2:#050606;--body1:#0E1011;--body2:#040505;--edge:#24282A;--hi:rgba(255,255,255,.14);
-  --m1:#A9895A;--m2:#F0DAA8;--m3:#54401F;--rivet:#0A0806;--key:#A9DDDF;--key-glow:rgba(120,215,220,.95);
-  --acc:#A9DDDF;--btn1:#F0DAA8;--btn2:#B69155;--btn-ink:#1C1409;--sub:#8A918E;
-  --well1:#020202;--well2:#0B0D0D;--fill-a:rgba(133,215,218,.50);--fill-b:rgba(133,215,218,.04);--fill-line:#CDEFF0;--glow:rgba(120,215,220,.48)}
-.chest::after{content:"";position:absolute;left:5%;right:5%;bottom:2px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));filter:blur(8px);z-index:-1}
-.chest-lid{position:relative;z-index:2;background:linear-gradient(180deg,var(--lid1),var(--lid2));color:var(--txt);border:1px solid var(--edge);border-bottom:0;border-radius:160px 160px 14px 14px/84px 84px 14px 14px;padding:46px 14% 50px;text-align:center;overflow:hidden;
-  box-shadow:inset 0 1px 0 var(--hi),inset 0 22px 50px -26px rgba(255,255,255,.10),inset 0 -50px 70px -30px rgba(0,0,0,.75);transform-origin:50% 100%}
-.chest-lid::before{content:"";position:absolute;left:10%;right:10%;top:-40%;height:100%;background:radial-gradient(closest-side,rgba(255,255,255,.08),rgba(255,255,255,0));pointer-events:none}
-.chest-lid::after{content:"";position:absolute;left:14%;right:14%;top:14px;height:1px;background:linear-gradient(90deg,transparent,var(--hi),transparent);pointer-events:none}
-.chest-lid>*{position:relative}
-.chest-body{position:relative;z-index:1;background:linear-gradient(180deg,var(--body1),var(--body2));border:1px solid var(--edge);border-top:0;border-radius:14px 14px 36px 36px;padding:54px 24px 24px;color:var(--txt);
-  box-shadow:inset 0 26px 40px -24px rgba(0,0,0,.9),inset 0 -1px 0 var(--hi),inset 1px 0 0 rgba(255,255,255,.03),inset -1px 0 0 rgba(255,255,255,.03)}
-.strap{position:absolute;top:0;bottom:0;width:22px;background:linear-gradient(90deg,var(--m3),var(--m1) 30%,var(--m2) 50%,var(--m1) 70%,var(--m3));box-shadow:0 0 0 1px rgba(0,0,0,.45),3px 0 8px rgba(0,0,0,.45),-3px 0 8px rgba(0,0,0,.45);pointer-events:none;z-index:0}
-.strap::before,.strap::after{content:"";position:absolute;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--m2),var(--m1) 45%,var(--m3));box-shadow:0 1px 2px rgba(0,0,0,.7)}
-.strap::before{top:18px}.strap::after{bottom:18px}
-.strap.l{left:6%}.strap.r{right:6%}
-.chest-band{position:relative;height:16px;z-index:3;background:linear-gradient(180deg,var(--m2),var(--m1) 38%,var(--m3) 100%);border-left:1px solid var(--m3);border-right:1px solid var(--m3);box-shadow:0 8px 14px -4px rgba(0,0,0,.7),0 -1px 0 rgba(0,0,0,.6)}
-.chest-lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-36%);width:66px;height:80px;border-radius:16px 16px 30px 30px;background:linear-gradient(155deg,var(--m2) 0%,var(--m1) 42%,var(--m3) 100%);
-  box-shadow:0 14px 24px -8px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -6px 12px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.35);display:grid;place-items:center}
-.chest-lock::before{content:"";position:absolute;inset:7px;border-radius:11px 11px 24px 24px;box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.35)}
-.chest-lock i{display:block;width:14px;height:26px;position:relative;filter:drop-shadow(0 0 6px var(--key-glow))}
-.chest-lock i::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--key)}
-.chest-lock i::after{content:"";position:absolute;left:4px;top:10px;width:6px;height:16px;border-radius:0 0 3px 3px;background:var(--key)}
-.lid-eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);opacity:.9}
-.chest-total{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(42px,6.6vw,82px);letter-spacing:-.05em;line-height:.95;margin-top:16px;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.55)}
-.chest.v-gold .chest-total{background:linear-gradient(180deg,#FFF3D6 10%,#E9CC8E 55%,#B38E4C 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
-.chest-sub{color:var(--sub);margin-top:12px;font-size:13.5px}
-.chest-sub b{color:var(--acc);font-weight:500}
-.lid-acts{display:flex;justify-content:center;gap:10px;margin-top:24px;flex-wrap:wrap;position:relative;z-index:1}
-.btn-brass{border:0;border-radius:999px;padding:12px 24px;font-weight:600;background:linear-gradient(180deg,var(--btn1),var(--btn2));color:var(--btn-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.15),0 10px 24px -10px var(--glow),0 2px 4px rgba(0,0,0,.4);transition:transform .15s,filter .15s}
-.btn-brass:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.slots{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.slot{--cc:var(--acc);position:relative;min-height:204px;border-radius:20px;background:linear-gradient(180deg,var(--well1) 0%,var(--well2) 100%);
-  box-shadow:inset 0 16px 26px -8px rgba(0,0,0,1),inset 0 3px 6px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.03),inset -1px 0 0 rgba(255,255,255,.03),0 1px 0 rgba(255,255,255,.05);
-  padding:16px 15px 13px;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--txt);border:0;cursor:pointer;overflow:visible;transition:box-shadow .2s}
-.slot:hover{box-shadow:inset 0 16px 26px -8px rgba(0,0,0,1),inset 0 3px 6px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 1px var(--edge),0 0 22px -10px var(--glow)}
-.slot .gold{position:absolute;left:0;right:0;bottom:0;height:var(--fill);border-radius:2px 2px 20px 20px;background:var(--tex),linear-gradient(180deg,var(--fill-a),var(--fill-b));border-top:1.5px solid var(--fill-line);
-  box-shadow:0 -10px 26px -6px var(--glow),inset 0 8px 14px -8px rgba(255,255,255,.35);transition:height .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.slot>*:not(.gold):not(.card-x){position:relative}
-.slot-no{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--sub);display:flex;align-items:center;gap:7px}
-.slot-no::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cc);box-shadow:0 0 8px var(--cc)}
-.chest.v-mono .slot-no::before,.chest.v-obs .slot-no::before{background:var(--acc);box-shadow:0 0 8px var(--glow)}
-.chest.v-gold .slot-no::before{background:var(--acc);box-shadow:0 0 8px var(--glow)}
-.slot-name{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em;line-height:1.12;overflow-wrap:anywhere;margin-top:4px}
-.slot-amt{margin-top:auto;font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(20px,1.9vw,26px);letter-spacing:-.03em;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.7)}
-.slot-pct{font-family:var(--f-mono);font-size:11.5px;color:var(--sub)}
-.slot.add{align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,var(--well1),var(--well2));color:var(--sub);font-weight:500;box-shadow:inset 0 0 0 1.5px var(--edge),inset 0 16px 26px -8px rgba(0,0,0,1)}
-.slot.add:hover{color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc),inset 0 16px 26px -8px rgba(0,0,0,1)}
-.slot.add .plus{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--lid1),var(--lid2));color:var(--acc);box-shadow:inset 0 1px 0 var(--hi),0 4px 10px rgba(0,0,0,.6)}
-.slot.add .plus svg{width:16px;height:16px}
-.slot.dragging{box-shadow:0 30px 50px -20px rgba(0,0,0,.85),inset 0 0 0 1px var(--acc)}
-.chest .card-x{box-shadow:0 0 0 3px var(--body2),0 8px 16px -8px rgba(0,0,0,.6);background:#34312C;color:#F3EFE6}
-.chest .card-x:hover,.chest .card-x.armed{background:var(--danger);color:#fff}
-.chest-hint{font-size:12.5px;color:var(--sub);margin:18px 0 0;text-align:center;position:relative;z-index:1}
-/* obsidian: the lid is tilted open and light comes from inside the chest */
-.chest.v-obs .chest-lid{transform:rotateX(12deg);box-shadow:inset 0 1px 0 var(--hi),inset 0 22px 50px -26px rgba(255,255,255,.12),inset 0 -60px 70px -30px rgba(0,0,0,.8),0 22px 40px -18px var(--glow)}
-.chest.v-obs .chest-band{box-shadow:0 8px 14px -4px rgba(0,0,0,.7),0 -6px 26px -2px var(--glow)}
-.chest.v-obs .chest-body::before{content:"";position:absolute;left:10%;right:10%;top:-6px;height:90px;background:radial-gradient(closest-side,var(--glow),rgba(0,0,0,0));filter:blur(14px);pointer-events:none;z-index:0}
-.chest.v-obs .strap{width:12px}
-.chest.v-obs .chest-lid,.chest.v-obs .chest-body{border-color:#2A2E30}
-.chest.v-gold .chest-lid{background:radial-gradient(120% 90% at 50% 0%,#3A2D1F 0%,var(--lid1) 40%,var(--lid2) 100%)}
-.chest-looks{display:flex;justify-content:center;margin-top:4px}
-.chest-looks .seg button{display:inline-flex;align-items:center;gap:8px}
-.chest-looks .sw{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+/* rename in place: sidebar items and home block titles */
+.nav button{position:relative}
+.nav-ren{margin-left:auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;opacity:0;transition:opacity .15s,background-color .15s;flex:none}
+.nav .nav-ren svg{width:14px;height:14px}
+.nav button:hover .nav-ren{opacity:.55}
+.nav button .nav-ren:hover{opacity:1;background:rgba(127,127,127,.22)}
+@media (hover:none),(max-width:820px){.nav-ren{display:none}}
+.nav-ed{display:flex;align-items:center;gap:12px;padding:5px 6px 5px 12px;border-radius:999px;background:var(--panel-line);color:var(--panel-fg);box-shadow:inset 0 0 0 1.5px var(--mint)}
+.nav-ed.bottom{margin-top:14px}
+.nav-ed svg{width:20px;height:20px;flex:none}
+.nav-ed input[type=text]{flex:1;min-width:0;background:transparent;border:0;border-radius:0;outline:0;color:inherit;font-weight:500;font-size:15px;padding:6px 0}
+.fold-t{display:flex;align-items:center;gap:4px;min-width:0}
+.fold-ren{opacity:0;transition:opacity .15s}
+.fold-t:hover .fold-ren,.fold-ren:focus-visible{opacity:.7}
+@media (hover:none){.fold-ren{opacity:.5}}
+.fold-ed{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0}
+.fold-ed .chev-sp{width:30px;flex:none}
+.fold-ed input[type=text]{flex:1;min-width:0;font-family:var(--f-display);font-weight:600;font-size:24px;letter-spacing:-.03em;padding:4px 12px;border-radius:12px}
+/* capital: savings funds fed by a share of income */
+.cap-hero{background:var(--panel);color:var(--panel-fg);border-radius:var(--r-card);padding:28px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;position:relative;overflow:hidden;isolation:isolate}
+.cap-hero::before{content:"";position:absolute;left:-140px;bottom:-220px;width:520px;height:420px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--mint) 20%,transparent),transparent);pointer-events:none;z-index:-1}
+.cap-main{display:flex;flex-direction:column;min-width:0}
+.cap-eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--panel-muted)}
+.cap-total{font-family:var(--f-display);font-weight:600;font-size:clamp(44px,6vw,78px);letter-spacing:-.05em;line-height:.95;margin:12px 0 10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cap-delta{font-size:13.5px;color:var(--panel-muted)}
+.cap-delta b{color:var(--mint);font-weight:500}
+.cap-strip{display:flex;height:14px;gap:3px;margin-top:auto;padding-top:26px}
+.cap-strip i{display:block;height:14px;background:var(--cc);border-radius:999px;min-width:8px;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
+.cap-strip.ghost i{opacity:.28}
+.cap-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px;color:var(--panel-muted)}
+.cap-legend span{display:inline-flex;align-items:center;gap:7px}
+.cap-legend i{width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.cap-legend b{color:var(--panel-fg);font-weight:500;font-family:var(--f-mono);font-size:12px}
+.cap-plan{background:color-mix(in srgb,var(--panel-fg) 5%,transparent);border:1px solid var(--panel-line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.cap-plan-top{display:flex;gap:16px;align-items:center}
+.cap-ring{width:84px;height:84px;flex:none;position:relative}
+.cap-ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.cap-ring circle{fill:none;stroke-width:8}
+.cap-ring .tr{stroke:var(--panel-line)}
+.cap-ring .pr{stroke:var(--mint);stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.cap-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:19px;font-weight:600;letter-spacing:-.03em}
+.cap-plan h3{margin:4px 0 0;font-family:var(--f-display);font-size:20px;letter-spacing:-.02em;font-weight:600;line-height:1.25}
+.rate{display:inline-flex;align-items:center;border:0;background:var(--mint);color:var(--mint-ink);border-radius:999px;padding:0 10px;font:inherit;font-weight:600;cursor:pointer;vertical-align:baseline}
+.rate input[type=text]{width:2.6ch;background:transparent;border:0;border-radius:0;padding:0;color:inherit;font:inherit;text-align:right;outline:0}
+.cap-plan dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0;font-size:13px}
+.cap-plan dt{color:var(--panel-muted)}
+.cap-plan dd{margin:0;text-align:right;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.cap-plan p{margin:0;font-size:13px;color:var(--panel-muted)}
+.btn-mint{border:0;border-radius:999px;padding:12px 20px;font-weight:600;background:var(--mint);color:var(--mint-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s,transform .15s}
+.btn-mint:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.funds{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
+.fund{--cc:var(--mint);position:relative;background:var(--surface);border-radius:24px;padding:20px 18px 16px;display:flex;flex-direction:column;gap:14px;cursor:pointer;min-height:232px;text-align:left;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.fund::before{content:"";position:absolute;left:22px;width:36px;top:0;height:4px;border-radius:0 0 4px 4px;background:var(--cc)}
+@media (hover:hover){.fund:hover{transform:translateY(-2px);box-shadow:0 20px 34px -24px rgba(0,0,0,.35)}}
+.fund-top{display:flex;align-items:center;gap:11px;min-width:0;padding-right:20px}
+.fund-emo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--cc) 24%,transparent);flex:none}
+.fund-name{font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:-.02em;line-height:1.15;overflow-wrap:break-word;hyphens:auto;min-width:0}
+.fund-name small{display:flex;align-items:center;gap:4px;font-family:var(--f-body);font-weight:400;font-size:12px;letter-spacing:0;color:var(--muted);margin-top:3px}
+.fund-name small svg{width:12px;height:12px}
+.fund-amt{font-family:var(--f-display);font-weight:600;font-size:clamp(26px,2.4vw,34px);letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1;overflow-wrap:anywhere}
+.fund-goal{display:flex;flex-direction:column;gap:7px}
+.fund-bar{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.fund-bar i{display:block;height:100%;border-radius:999px;background:var(--cc);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fund-goal .gl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.fund-goal b{color:var(--ink);font-weight:600}
+.fund-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.fund-share{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);line-height:1.4;min-width:0}
+.fund-share b{color:var(--ink);font-weight:500}
+.fund-acts{display:flex;gap:6px;flex:none}
+.fund-acts button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--ink);padding:0}
+.fund-acts button svg{width:15px;height:15px}
+.fund-acts button.in{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fund-acts button:hover{transform:scale(1.07)}
+.fund.add{align-items:center;justify-content:center;gap:10px;background:transparent;border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);color:var(--muted);font-weight:500}
+.fund.add::before{display:none}
+.fund.add:hover{color:var(--ink);border-color:var(--ink);box-shadow:none}
+.fund.add .plus{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
+.fund.add .plus svg{width:16px;height:16px}
+.fund.dragging{box-shadow:0 30px 50px -20px rgba(0,0,0,.4)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;display:inline-flex;gap:7px;align-items:center;font-size:14px}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fund-set{border-top:1px solid var(--line);padding-top:14px}
+.fund-set summary{cursor:pointer;font-weight:500;list-style:none;display:flex;align-items:center;gap:8px}
+.fund-set summary::-webkit-details-marker{display:none}
+.fund-set summary::before{content:"›";display:inline-block;transition:transform .2s;font-size:18px;line-height:1;color:var(--muted)}
+.fund-set[open] summary::before{transform:rotate(90deg)}
+.fund-set[open] summary{margin-bottom:14px}
+.fund-set>div{display:flex;flex-direction:column;gap:14px}
 .cap-dot{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none;margin:0 9px}
+.cap-emo{width:28px;text-align:center;flex:none}
 .sheet-bal{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--surface-2)}
 .sheet-bal b{font-family:var(--f-display);font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .dist-row{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 130px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -331,7 +343,8 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .dist-dot{width:10px;height:10px;border-radius:50%;background:var(--cc);justify-self:center}
 .dist-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
 .dist-sum .warn{color:var(--danger)}
-@media (max-width:560px){.chest-lid{padding:34px 14% 42px;border-radius:120px 120px 12px 12px/60px 60px 12px 12px}.chest-body{padding:48px 12px 14px}.strap{width:14px}.chest.v-obs .strap{width:9px}.strap.l{left:3.5%}.strap.r{right:3.5%}.chest-lock{width:56px;height:68px}.slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{min-height:170px}.dist-row{grid-template-columns:22px minmax(0,1fr) 110px}.dist-row .muted{display:none}}
+@media (max-width:820px){.cap-hero{grid-template-columns:1fr;padding:22px;gap:22px}.cap-strip{padding-top:20px}}
+@media (max-width:560px){.funds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fund{padding:16px 13px 13px;min-height:210px;border-radius:20px;gap:11px}.fund::before{left:16px}.fund-emo{width:34px;height:34px;font-size:17px;border-radius:11px}.fund-top{gap:8px;padding-right:14px;flex-direction:column;align-items:flex-start}.fund-name{font-size:14.5px}.fund-amt{font-size:22px}.fund-foot{flex-direction:column;align-items:stretch}.fund-acts{justify-content:flex-end}.fund-acts button{width:34px;height:34px}.dist-row{grid-template-columns:22px minmax(0,1fr) 110px}.dist-row .muted{display:none}}
 
 .book-pre{width:112px;flex:none;pointer-events:none}
 .book-pre{width:120px}.book-pre .bt{font-size:16px}.book-pre .bt.sm{font-size:14px}.book-pre .bt.xs{font-size:12px}
@@ -628,7 +641,11 @@ const DEFAULT_CATS = [
   {id:'c-salary',name:'Зарплата',emoji:'💼',type:'income'},
   {id:'c-side',name:'Підробіток',emoji:'💡',type:'income'}
 ];
-const DEFAULT_CAPITAL = {cells:[1,2,3,4,5].map(i=>({id:'k'+i,name:'Комірка '+i,share:20})), log:[]};
+const CAP_COLORS = ['#85CED1','#D4B26E','#8FB3D9','#D98B6A','#9DB27C','#B79AD1','#E3B460','#6E9C8E','#C97A9B','#7C8BD1'];
+const DEFAULT_CAPITAL = {v:2, rate:20, cells:[
+  {id:'f-inv',name:'Інвестиції',emoji:'📈',share:50,color:CAP_COLORS[0]},
+  {id:'f-safe',name:'Недоторканний запас',emoji:'🛡️',share:30,locked:true,color:CAP_COLORS[1]},
+  {id:'f-trip',name:'Подорожі',emoji:'✈️',share:20,color:CAP_COLORS[2]}], log:[]};
 const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[],capital:DEFAULT_CAPITAL,ui:{}};
 const LS = 'iaw:';
 function lsGet(k){ try{ const s=localStorage.getItem(LS+k); return s?JSON.parse(s):undefined; }catch(e){ return undefined; } }
@@ -984,35 +1001,19 @@ function CardX({label, onDelete, inline}){
 }
 
 /* ---------- Home: plans for the day ---------- */
-// Periodic habits: period 'w1'..'w4' = every N weeks, 'm1' = monthly. No period = daily.
-const PERIODS = [['','Щодня'],['w1','Раз на тиждень'],['w2','Раз на 2 тижні'],['w3','Раз на 3 тижні'],['w4','Раз на 4 тижні'],['m1','Раз на місяць']];
-const PERIOD_SHORT = {w1:'щотижня',w2:'раз на 2 тижні',w3:'раз на 3 тижні',w4:'раз на 4 тижні',m1:'щомісяця'};
-const PER_CHIPS = [['w1','тиждень'],['w2','2 тижні'],['w3','3 тижні'],['w4','4 тижні'],['m1','місяць']];
-const isPeriodic = h => !!(h && h.period && PERIOD_SHORT[h.period]);
-const addPeriod = (k,p) => { if(p==='m1'){ const d=parseKey(k), day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+1); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); return keyOf(d); } return addDays(k, 7*Number(p.slice(1))); };
-function periodicState(h, checks, k){
-  let last=''; for(const d in checks){ if(d<k && checks[d] && checks[d][h.id] && d>last) last=d; }
-  const due = last ? addPeriod(last,h.period) : k;   // never done yet: it is due now, not overdue
-  return {last, due, doneHere:!!(checks[k]&&checks[k][h.id]), left:daysBetween(k,due)};
-}
-function habitsForDay(habits, k){ return habits.filter(h => h.kind!=='bad' && !isPeriodic(h) && h.daily!==false && (!h.since || h.since<=k)); }
-function periodicForDay(habits, checks, k){
-  return habits.filter(h => h.kind!=='bad' && isPeriodic(h) && h.daily!==false && (!h.since || h.since<=k))
-    .map(h => ({h, st:periodicState(h, checks, k)}))
-    .sort((a,b) => (a.st.doneHere-b.st.doneHere) || a.st.due.localeCompare(b.st.due) || a.h.name.localeCompare(b.h.name));
-}
-function PerWhen({st, k}){
-  const tk = todayKey();
-  if(st.doneHere) return html`<span class="per-when ok"><b>виконано</b></span>`;
-  if(st.left<0) return html`<span class="per-when late"><b>прострочено ${-st.left} ${plural(-st.left,'день','дні','днів')}</b><span>було на ${humanShort(st.due)}</span></span>`;
-  if(st.left===0) return html`<span class="per-when due"><b>${k===tk?'сьогодні':'цього дня'}</b>${st.last ? html`<span>минулого разу ${humanShort(st.last)}</span>` : ''}</span>`;
-  return html`<span class="per-when"><b>через ${st.left} ${dayWord(st.left)}</b><span>${humanShort(st.due)}</span></span>`;
-}
+function habitsForDay(habits, k){ return habits.filter(h => h.kind!=='bad' && h.daily!==false && (!h.since || h.since<=k)); }
 
 const lsUi = () => lsGet('ui:folded') || {};
-function Fold({id, title, extra, children, folded, onToggle}){
+// Home block titles can be renamed in place; stored in ui.blockNames and synced.
+const BLOCK_DEF = {habits:'Щоденні звички', tasks:'Мої справи'};
+const setBlockName = (id,v) => setSection('ui', u=>{ const b={...((u&&u.blockNames)||{})}; if(v && v!==BLOCK_DEF[id]) b[id]=v; else delete b[id]; return {...(u||{}), blockNames:b}; });
+function Fold({id, title, defTitle, onRename, extra, children, folded, onToggle}){
+  const [ed,setEd] = useState(false); const [v,setV] = useState(title); const skip = useRef(false);
+  const commit = () => { if(skip.current){ skip.current=false; return; } setEd(false); onRename(v.trim()); };
   return html`<section class=${'card'+(folded?' folded':'')}>
-    <div class="card-head"><button class="fold" aria-expanded=${!folded} aria-controls=${'fold-'+id} onClick=${onToggle}><span class="chev">${I.down()}</span><h2>${title}</h2></button>${extra}</div>
+    <div class="card-head">${ed
+      ? html`<form class="fold-ed" onSubmit=${e=>{ e.preventDefault(); e.target.querySelector('input').blur(); }}><span class="chev-sp"></span><input id=${'title-'+id} type="text" maxLength="40" value=${v} placeholder=${defTitle} aria-label="Назва блоку" onInput=${e=>setV(e.target.value)} onBlur=${commit} onKeyDown=${e=>{ if(e.key==='Escape'){ skip.current=true; setEd(false); } }} autoFocus/></form>`
+      : html`<div class="fold-t"><button class="fold" aria-expanded=${!folded} aria-controls=${'fold-'+id} onClick=${onToggle}><span class="chev">${I.down()}</span><h2 onDblClick=${onRename ? e=>{ e.stopPropagation(); setV(title); setEd(true); } : undefined}>${title}</h2></button>${onRename && html`<button class="icon-btn quiet fold-ren" aria-label="Перейменувати блок" title="Перейменувати" onClick=${()=>{ setV(title); setEd(true); }}>${I.edit()}</button>`}</div>`}${extra}</div>
     <div id=${'fold-'+id} hidden=${folded}>${children}</div>
   </section>`;
 }
@@ -1024,8 +1025,8 @@ function Home({s}){
   const [ym,setYm] = useState(()=>{ const d=new Date(); return {y:d.getFullYear(), m:d.getMonth()}; });
   const [txt,setTxt] = useState(''); const [tm,setTm] = useState('');
   const [hTxt,setHTxt] = useState('');
-  const [pTxt,setPTxt] = useState(''); const [pPer,setPPer] = useState(()=>lsGet('ui:newPeriod')||'w1');
   const [editing,setEditing] = useState(null);
+  const [editingH,setEditingH] = useState(null);
   const stripRef = useRef(null);
 
   const daysInMonth = new Date(ym.y, ym.m+1, 0).getDate();
@@ -1039,10 +1040,8 @@ function Home({s}){
   const dayHabits = habitsForDay(s.habits, sel).sort(habitOrder);
   const checks = s.checks[sel] || {};
   const tasks = (s.plans[sel] || []).slice().sort(posSort((a,b)=> (a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:0));
-  const perHabits = periodicForDay(s.habits, s.checks, sel);
-  const perDue = perHabits.filter(x=>x.st.doneHere || x.st.left<=0);
-  const total = dayHabits.length + perDue.length + tasks.length;
-  const done = dayHabits.filter(h=>checks[h.id]).length + perDue.filter(x=>x.st.doneHere).length + tasks.filter(t=>t.done).length;
+  const total = dayHabits.length + tasks.length;
+  const done = dayHabits.filter(h=>checks[h.id]).length + tasks.filter(t=>t.done).length;
   const pct = total ? Math.round(done/total*100) : 0;
 
   const toggleHabit = id => setSection('checks', c => { const day = {...(c[sel]||{})}; if(day[id]) delete day[id]; else day[id]=true; const n={...c}; if(Object.keys(day).length) n[sel]=day; else delete n[sel]; return n; });
@@ -1054,8 +1053,8 @@ function Home({s}){
   const habitBy = Object.fromEntries(dayHabits.map(h=>[h.id,h])), taskBy = Object.fromEntries(tasks.map(t=>[t.id,t]));
   const addTask = e => { e.preventDefault(); const t=txt.trim(); if(!t) return; setTasks(l=>{ const ps=l.filter(x=>typeof x.pos==='number').map(x=>x.pos); const x={id:newId(),text:t,time:tm,done:false}; if(ps.length) x.pos=Math.max(...ps)+1; return [...l,x]; }); setTxt(''); setTm(''); };
   const addHabit = e => { e.preventDefault(); const t=hTxt.trim(); if(!t) return; setSection('habits', h=>[...h,{id:newId(),name:t,emoji:'🔥',since:sel<tk?sel:tk,daily:true,note:''}]); setHTxt(''); };
-  const addPeriodic = e => { e.preventDefault(); const t=pTxt.trim(); if(!t) return; setSection('habits', h=>[...h,{id:newId(),name:t,emoji:'🔁',since:sel<tk?sel:tk,daily:true,period:pPer,note:''}]); setPTxt(''); };
-  const perOpen = perDue.filter(x=>!x.st.doneHere).length;
+  const renameHabit = (id,v) => { setSection('habits', l=>l.map(x=>x.id===id?{...x,name:v}:x)); setEditingH(null); };
+  const blockName = id => { const b=s.ui && s.ui.blockNames && s.ui.blockNames[id]; return typeof b==='string' && b.trim() ? b.trim() : BLOCK_DEF[id]; };
 
   const d = parseKey(sel);
   const rel = sel===tk ? 'сьогодні' : sel===addDays(tk,1) ? 'завтра' : sel===addDays(tk,-1) ? 'вчора' : WD_FULL[d.getDay()];
@@ -1074,39 +1073,27 @@ function Home({s}){
     <section class="card progress">
       <div class="big num">${pct}%</div>
       <div class="grow" style=${{display:'flex',flexDirection:'column',gap:'8px'}}>
-        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length+perDue.length} ${plural(dayHabits.length+perDue.length,'звичка','звички','звичок')} · ${tasks.length} ${plural(tasks.length,'справа','справи','справ')}</span></div>
+        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length} ${plural(dayHabits.length,'звичка','звички','звичок')} · ${tasks.length} ${plural(tasks.length,'справа','справи','справ')}</span></div>
         <div class="bar"><i style=${{width:pct+'%'}}></i></div>
       </div>
     </section>
     <div class="home-grid">
       <div class="home-col">
-      <${Fold} id="habits" title="Щоденні звички" folded=${!!folded.habits} onToggle=${()=>toggle('habits')} extra=${html`<span class="tag mint">${dayHabits.filter(h=>checks[h.id]).length} з ${dayHabits.length} · щодня</span>`}>
+      <${Fold} id="habits" title=${blockName('habits')} defTitle=${BLOCK_DEF.habits} onRename=${v=>setBlockName('habits',v)} folded=${!!folded.habits} onToggle=${()=>toggle('habits')} extra=${html`<span class="tag mint">${dayHabits.filter(h=>checks[h.id]).length} з ${dayHabits.length} · щодня</span>`}>
         <div class=${'list'+soH.wrapCls} ref=${soH.wrap} onClickCapture=${soH.onClickCapture}>
           ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «${navName('habits', s)}».</div>`}
-          ${soH.shown.map(id=>{ const h=habitBy[id]; return h && html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')+soH.cls(h.id)} ...${soH.bind(h.id)}>
+          ${soH.shown.map(id=>{ const h=habitBy[id]; return !h ? null : editingH===h.id
+            ? html`<${TextEdit} key=${h.id} id=${'edit-h-'+h.id} value=${h.name} onSave=${v=>renameHabit(h.id,v)} onCancel=${()=>setEditingH(null)}/>`
+            : html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')+soH.cls(h.id)} ...${soH.bind(h.id)}>
             <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
-            <span class="txt">${h.name}</span>
+            <span class="txt" onDblClick=${()=>setEditingH(h.id)}>${h.name}</span>
+            <button class="icon-btn quiet" aria-label=${'Змінити текст: '+h.name} title="Змінити текст" onClick=${()=>setEditingH(h.id)}>${I.edit()}</button>
           </div>`; })}
         </div>
         <form class="addrow" onSubmit=${addHabit}><input id="new-habit-home" type="text" placeholder="Нова щоденна звичка" value=${hTxt} onInput=${e=>setHTxt(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати</${Btn}></form>
       </${Fold}>
-      <${Fold} id="periodic" title="Регулярні звички" folded=${!!folded.periodic} onToggle=${()=>toggle('periodic')} extra=${html`<span class=${'tag'+(perOpen?' mint':'')}>${perOpen ? perOpen+' '+plural(perOpen,'чекає','чекають','чекають')+' зараз' : perHabits.length ? 'все за планом' : 'раз на тиждень, місяць'}</span>`}>
-        <div class="list">
-          ${perHabits.length===0 && html`<div class="empty">Звички, які не щодня: порахувати фінанси раз на тиждень, прибирання раз на 2 тижні, підсумки місяця. Коли настане час, звичка зʼявиться тут з позначкою «сьогодні» і порахується в плані дня.</div>`}
-          ${perHabits.map(({h,st})=>html`<div key=${h.id} class=${'item'+(st.doneHere?' done':'')}>
-            <button class=${'check'+(st.doneHere?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${st.doneHere} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
-            <span class="txt">${h.name}<br/><span class="muted small">${PERIOD_SHORT[h.period]}</span></span>
-            <${PerWhen} st=${st} k=${sel}/>
-          </div>`)}
-        </div>
-        <form class="addrow" onSubmit=${addPeriodic}>
-          <input id="new-periodic-home" type="text" placeholder="Нова регулярна звичка" value=${pTxt} onInput=${e=>setPTxt(e.target.value)}/>
-          <${Btn} type="submit" kind="ghost">Додати</${Btn}>
-          <div class="per-chips" role="group" aria-label="Як часто"><span>раз на</span>${PER_CHIPS.map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${pPer===v} onClick=${()=>{ setPPer(v); lsSet('ui:newPeriod',v); }}>${l}</button>`)}</div>
-        </form>
-      </${Fold}>
       </div>
-      <${Fold} id="tasks" title="Мої справи" folded=${!!folded.tasks} onToggle=${()=>toggle('tasks')} extra=${html`<span class="muted small">${tasks.filter(t=>t.done).length} з ${tasks.length} · ${humanShort(sel)}</span>`}>
+      <${Fold} id="tasks" title=${blockName('tasks')} defTitle=${BLOCK_DEF.tasks} onRename=${v=>setBlockName('tasks',v)} folded=${!!folded.tasks} onToggle=${()=>toggle('tasks')} extra=${html`<span class="muted small">${tasks.filter(t=>t.done).length} з ${tasks.length} · ${humanShort(sel)}</span>`}>
         <div class=${'list'+soT.wrapCls} ref=${soT.wrap} onClickCapture=${soT.onClickCapture}>
           ${tasks.length===0 && html`<div class="empty">На цей день справ ще немає. Запишіть, що треба зробити, і за бажанням вкажіть час.</div>`}
           ${soT.shown.map(id=>{ const t=taskBy[id]; return !t ? null : editing===t.id
@@ -1114,7 +1101,7 @@ function Home({s}){
             : html`<div key=${t.id} class=${'item'+(t.done?' done':'')+soT.cls(t.id)} ...${soT.bind(t.id)}>
               <button class=${'check'+(t.done?' on':'')} aria-label=${'Виконано: '+t.text} aria-pressed=${t.done} onClick=${()=>setTasks(l=>l.map(x=>x.id===t.id?{...x,done:!x.done}:x))}>${I.check()}</button>
               ${t.time && html`<span class="time">${t.time}</span>`}
-              <span class="txt">${t.text}</span>
+              <span class="txt" onDblClick=${()=>setEditing(t.id)}>${t.text}</span>
               <button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setEditing(t.id)}>${I.edit()}</button>
               <button class="icon-btn quiet" aria-label="Видалити" onClick=${()=>undoable('Справу видалено','plans', p=>{ const n={...p}; const l=(p[sel]||[]).filter(x=>x.id!==t.id); if(l.length) n[sel]=l; else delete n[sel]; return n; })}>${I.trash()}</button>
             </div>`; })}
@@ -1127,6 +1114,13 @@ function Home({s}){
       </${Fold}>
     </div>
   </${React.Fragment}>`;
+}
+function TextEdit({id, value, onSave, onCancel}){
+  const [text,setText] = useState(value);
+  return html`<form class="item addrow" style=${{marginTop:0}} onSubmit=${e=>{e.preventDefault(); if(text.trim()) onSave(text.trim());}}>
+    <input id=${id} type="text" value=${text} onInput=${e=>setText(e.target.value)} onKeyDown=${e=>{ if(e.key==='Escape') onCancel(); }} autoFocus/>
+    <${Btn} type="submit">Зберегти</${Btn}><${Btn} kind="ghost" onClick=${onCancel}>Скасувати</${Btn}>
+  </form>`;
 }
 function TaskEdit({t, onSave, onCancel}){
   const [text,setText] = useState(t.text); const [time,setTime] = useState(t.time||'');
@@ -1183,10 +1177,9 @@ function Habits({s}){
         }
         return html`<article key=${h.id} class=${'card habit'+so.cls(h.id)} ...${so.bind(h.id)}>
           <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
-          <div class="top"><div style=${{minWidth:0}}><h3>${h.name}</h3><div class="muted small">${isPeriodic(h) ? html`<span class="tag mini" style=${{marginLeft:0,marginRight:6}}>${PERIOD_SHORT[h.period]}</span>` : ''}${h.since ? 'з '+human(h.since) : 'без дати'}</div></div>
+          <div class="top"><div style=${{minWidth:0}}><h3>${h.name}</h3></div>
             <div class="row" style=${{flexWrap:'nowrap'}}>${started && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
           ${h.note && html`<p class="muted small" style=${{margin:0,whiteSpace:'pre-wrap'}}>${h.note}</p>`}
-          ${isPeriodic(h) && started && (()=>{ const st=periodicState(h, s.checks, tk); return html`<div class="row" style=${{justifyContent:'space-between'}}><span class="muted small">${st.last||st.doneHere ? 'Минулого разу: '+humanShort(st.doneHere?tk:st.last) : 'Ще не виконувалась'}</span><${PerWhen} st=${st} k=${tk}/></div>`; })()}
         </article>`; })}
     </div>
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
@@ -1198,13 +1191,12 @@ function HabitForm({h, isNew, onSave, onDelete, onClose}){
   const up = (k,x) => setV(o=>({...o,[k]:x}));
   const bad = v.kind==='bad';
   return html`<${Modal} title=${isNew?(bad?'Погана звичка':'Нова звичка'):'Редагувати звичку'} onClose=${onClose}
-    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>{ const {period,...rest}=v; const per=!bad && PERIOD_SHORT[period] ? {period} : {}; onSave({...rest,...per,name:v.name.trim(),daily:bad?false:v.daily}); }}>Зберегти</${Btn}></div>`}>
+    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>{ const {period,...rest}=v; onSave({...rest,name:v.name.trim(),daily:bad?false:v.daily}); }}>Зберегти</${Btn}></div>`}>
     <div class="seg" role="group" aria-label="Тип"><button aria-pressed=${!bad} onClick=${()=>up('kind','good')}>Хороша</button><button aria-pressed=${bad} onClick=${()=>up('kind','bad')}>Погана</button></div>
     <label class="field">${bad?'Від чого відмовляюсь':'Назва'}<input id="habit-name" type="text" value=${v.name} placeholder=${bad?'Наприклад: Цигарки':'Наприклад: Тренування 30 хв'} onInput=${e=>up('name',e.target.value)} autoFocus/></label>
     <label class="field">${bad?'Коли кинув':'Відколи (дата початку)'}<input id="habit-since" type="date" value=${v.since} onInput=${e=>up('since',e.target.value)}/></label>
     <label class="field">Нотатка<input id="habit-note" type="text" value=${v.note||''} placeholder="Навіщо мені це" onInput=${e=>up('note',e.target.value)}/></label>
-    ${!bad && html`<label class="field">Як часто<select id="habit-period" value=${v.period||''} onChange=${e=>up('period',e.target.value)}>${PERIODS.map(([val,l])=>html`<option key=${val} value=${val}>${l}</option>`)}</select></label>`}
-    ${!bad && html`<label class="switch"><input id="habit-daily" type="checkbox" checked=${v.daily!==false} onChange=${e=>up('daily',e.target.checked)}/>${v.period ? 'Показувати на головній, коли настане час' : 'Додавати в план кожного дня'}</label>`}
+    ${!bad && html`<label class="switch"><input id="habit-daily" type="checkbox" checked=${v.daily!==false} onChange=${e=>up('daily',e.target.checked)}/>Додавати в план кожного дня</label>`}
   </${Modal}>`;
 }
 
@@ -1442,7 +1434,7 @@ function Finance({s}){
   return html`<${React.Fragment}>
     <${Head} eyebrow=${tab==='capital' ? 'Капітал' : MONTHS[ym.m]+' '+ym.y} title="Фінанси" sub=${tab==='capital' ? 'мій капітал' : 'доходи і витрати'}
       right=${tab==='capital'
-        ? html`<${Btn} arrow onClick=${()=>setDist(true)}>Покласти в сундук</${Btn}>`
+        ? html`<${Btn} kind="ghost" onClick=${()=>setForm(blankTx('income'))}>+ Дохід</${Btn}><${Btn} arrow onClick=${()=>setDist(true)}>Відкласти</${Btn}>`
         : html`<${Btn} kind="ghost" onClick=${()=>setForm(blankTx('income'))}>+ Дохід</${Btn}><${Btn} arrow onClick=${()=>setForm(blankTx('expense'))}>Витрата</${Btn}>`}/>
     <div class="row" style=${{justifyContent:'space-between'}}>
       <div class="seg" role="group" aria-label="Розділ фінансів">
@@ -1473,7 +1465,7 @@ function Finance({s}){
     </${React.Fragment}>`}
 
     ${tab==='report' && html`<${Report} tx=${tx} catById=${catById} months=${period}/>`}
-    ${tab==='capital' && html`<${Capital} cap=${s.capital} dist=${dist} setDist=${setDist}/>`}
+    ${tab==='capital' && html`<${Capital} s=${s} dist=${dist} setDist=${setDist}/>`}
 
     ${tab==='cats' && html`<div class="rep-grid">
       ${[['expense','Категорії витрат'],['income','Категорії доходів']].map(([type,title])=>{ const list=cats.filter(c=>c.type===type);
@@ -1488,95 +1480,157 @@ function Finance({s}){
   </${React.Fragment}>`;
 }
 
-/* ---------- Capital: a chest of 5 cells, an untouchable reserve for investing ---------- */
-const CAP_COLORS = ['#C9A869','#A9D7C1','#D9C7A3','#C2613F','#7FA7C9','#B08FC2','#9AA77A','#E0A458'];
-const capColor = (c,i) => { const m=/^k(\d)$/.exec(c.id); return CAP_COLORS[(m ? Number(m[1])-1 : i) % CAP_COLORS.length]; };
+/* ---------- Capital: savings funds. A share of each month's income is set aside and split between the funds ---------- */
+const capColor = (c,i) => { if(c.color) return c.color; const m=/^k(\d)$/.exec(c.id); return CAP_COLORS[(m ? Number(m[1])-1 : i) % CAP_COLORS.length]; };
 const parseAmt = v => { const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.')); return isFinite(n) ? Math.round(n*100)/100 : 0; };
 function capBalances(cap){ const b={}; cap.cells.forEach(c=>{ b[c.id]=0; }); cap.log.forEach(e=>{ if(e.cell in b) b[e.cell]=Math.round((b[e.cell]+e.amount)*100)/100; }); return b; }
-const MAX_CELLS = 8;
-function Capital({cap, dist, setDist}){
+const MAX_CELLS = 10;
+const FUND_PRESETS = [
+  {name:'Інвестиції',emoji:'📈',share:50},
+  {name:'Недоторканний запас',emoji:'🛡️',share:30,locked:true},
+  {name:'Подорожі',emoji:'✈️',share:20},
+  {name:'Подушка безпеки',emoji:'☂️',share:20,locked:true},
+  {name:'Велика покупка',emoji:'🎁',share:10},
+  {name:'Навчання',emoji:'🎓',share:10},
+  {name:'Житло',emoji:'🏠',share:10},
+  {name:'Авто',emoji:'🚗',share:10}
+];
+const GENERIC_CELL = /^(Комірка \d+|Нова комірка)$/;
+function Capital({s, dist, setDist}){
+  const cap = s.capital;
+  // one-time move from the old chest: empty, unnamed cells become the starter funds; anything with money or a name is kept as is
+  useEffect(()=>{ if(cap.v>=2) return; setSection('capital', c=>{ if(c.v>=2) return c;
+    const generic = !(c.log||[]).length && (c.cells||[]).every(x=>GENERIC_CELL.test(x.name));
+    return generic ? clone(DEFAULT_CAPITAL) : {...c, v:2, rate:c.rate==null?20:c.rate, cells:c.cells.map(x=>x.emoji?x:{...x,emoji:'💰'})}; }); },[cap.v]);
   const [sheet,setSheet] = useState(null);
+  const [adding,setAdding] = useState(false);
   const [all,setAll] = useState(false);
+  const [rateEd,setRateEd] = useState(null);
   const cells = cap.cells, bal = capBalances(cap);
   const total = cells.reduce((a,c)=>a+bal[c.id],0);
-  const top = Math.max(0, ...cells.map(c=>bal[c.id]));
   const idx = Object.fromEntries(cells.map((c,i)=>[c.id,i]));
   const cellById = Object.fromEntries(cells.map(c=>[c.id,c]));
   const so = useSortable(cells.map(c=>c.id), ids=>setSection('capital', c=>({...c, cells:byIds(c.cells, ids)})));
   const mk = todayKey().slice(0,7), mName = MONTHS[new Date().getMonth()].toLowerCase();
-  const month = cap.log.filter(e=>e.date.startsWith(mk)).reduce((a,e)=>a+e.amount,0);
+  const rate = cap.rate==null ? 20 : cap.rate;
+  const income = s.finance.tx.filter(t=>t.type==='income' && t.date.startsWith(mk)).reduce((a,t)=>a+t.amount,0);
+  const plan = Math.round(income*rate)/100;
+  const monthLog = cap.log.filter(e=>e.date.startsWith(mk));
+  const saved = monthLog.filter(e=>e.amount>0).reduce((a,e)=>a+e.amount,0);
+  const net = monthLog.reduce((a,e)=>a+e.amount,0);
+  const left = Math.max(0, Math.round((plan-saved)*100)/100);
+  const pp = plan>0 ? Math.min(100, Math.round(saved/plan*100)) : 0;
+  const shareSum = cells.reduce((a,c)=>a+(Number(c.share)||0),0);
+  const shareOf = c => shareSum>0 ? (Number(c.share)||0)/shareSum : 1/Math.max(1,cells.length);
+  const setRate = v => setSection('capital', c=>({...c, rate:Math.max(0,Math.min(100,v))}));
   const delOp = e => undoable('Запис з капіталу видалено','capital', c=>({...c, log:c.log.filter(x=>x.id!==e.id)}));
-  const delCell = cell => { setSheet(null); undoable('Комірку «'+cell.name+'» видалено','capital', c=>({...c, cells:c.cells.filter(x=>x.id!==cell.id), log:c.log.filter(x=>x.cell!==cell.id)})); };
-  const addCell = () => { const cell={id:newId(), name:'Нова комірка', share:0}; setSection('capital', c=>({...c, cells:[...c.cells, cell]})); setSheet({id:cell.id, fresh:true}); };
+  const delCell = cell => { setSheet(null); undoable('Фонд «'+cell.name+'» видалено','capital', c=>({...c, cells:c.cells.filter(x=>x.id!==cell.id), log:c.log.filter(x=>x.cell!==cell.id)})); };
+  const addFund = cell => { setSection('capital', c=>({...c, cells:[...c.cells, cell]})); setAdding(false); };
   const saveSheet = (cell, op) => { setSection('capital', c=>({...c, cells:c.cells.map(x=>x.id===cell.id?cell:x), log: op ? [...c.log, op] : c.log})); setSheet(null); };
   const hist = cap.log.slice().sort((a,b)=>b.date.localeCompare(a.date) || (b.at||0)-(a.at||0));
   const shownHist = all ? hist : hist.slice(0,10);
+  const strip = total>0 ? cells.filter(c=>bal[c.id]>0).map(c=>({c, w:bal[c.id]})) : cells.map(c=>({c, w:Math.max(.0001,shareOf(c))}));
+  const C = 2*Math.PI*36;
+  const rateChip = rateEd!==null
+    ? html`<label class="rate"><input id="cap-rate" type="text" inputMode="numeric" value=${rateEd} aria-label="Відсоток від доходу" onInput=${e=>setRateEd(e.target.value.replace(/[^\d.,]/g,'').slice(0,4))} onBlur=${()=>{ if(rateEd!==null && rateEd!=='') setRate(parseAmt(rateEd)); setRateEd(null); }} onKeyDown=${e=>{ if(e.key==='Enter') e.target.blur(); }} autoFocus onFocus=${e=>e.target.select()}/>%</label>`
+    : html`<button class="rate" title="Змінити відсоток" aria-label=${'Відсоток від доходу: '+rate+'%. Змінити'} onClick=${()=>setRateEd(String(rate))}>${rate}%</button>`;
   return html`<${React.Fragment}>
-    <section class="chest v-obs" aria-label="Сундук капіталу">
-      <div class="chest-lid">
-        <span class="strap l"></span><span class="strap r"></span>
-        <div class="lid-eyebrow">Недоторканний запас для інвестицій</div>
-        <div class="chest-total">${money(total)}</div>
-        <div class="chest-sub">${month>0 ? html`<b>+${money(month)}</b> відкладено за ${mName}` : month<0 ? 'За '+mName+' знято '+money(-month) : 'За '+mName+' ще нічого не відкладено'}</div>
-        <div class="lid-acts"><button class="btn-brass" onClick=${()=>setDist(true)}>Покласти в сундук</button></div>
+    <section class="cap-hero" aria-label="Мій капітал">
+      <div class="cap-main">
+        <div class="cap-eyebrow">Мій капітал · ${cells.length} ${plural(cells.length,'фонд','фонди','фондів')}</div>
+        <div class="cap-total">${money(total)}</div>
+        <div class="cap-delta">${net>0 ? html`<b>+${money(net)}</b> за ${mName}` : net<0 ? 'За '+mName+' знято '+money(-net) : 'За '+mName+' ще нічого не відкладено'}</div>
+        <div class=${'cap-strip'+(total>0?'':' ghost')} aria-hidden="true">${strip.map(({c,w})=>html`<i key=${c.id} style=${{'--cc':capColor(c,idx[c.id]),flexGrow:w}}></i>`)}</div>
+        <div class="cap-legend">${cells.map(c=>html`<span key=${c.id} style=${{'--cc':capColor(c,idx[c.id])}}><i></i>${c.name} <b>${total>0 ? Math.round(bal[c.id]/total*100) : Math.round(shareOf(c)*100)}%</b></span>`)}</div>
       </div>
-      <div class="chest-band"><div class="chest-lock" aria-hidden="true"><i></i></div></div>
-      <div class="chest-body">
-        <span class="strap l"></span><span class="strap r"></span>
-        <div class=${'slots'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
-          ${so.shown.map((id,i)=>{ const c=cellById[id]; const v=bal[id]; const p=total>0?Math.round(v/total*100):0; const fill=top>0&&v>0?Math.max(8,Math.round(v/top*55)):0;
-            return html`<div key=${id} class=${'slot'+so.cls(id)} ...${so.bind(id)} role="button" tabIndex="0" style=${{'--cc':capColor(c,idx[id]),'--fill':fill+'%'}}
-              onClick=${e=>{ if(e.target.closest && e.target.closest('.card-x')) return; setSheet({id}); }} onKeyDown=${e=>{ if(e.key==='Enter') setSheet({id}); }} aria-label=${c.name+', '+money(v)}>
-              ${fill>0 && html`<span class="gold"></span>`}
-              <${CardX} label=${'Видалити комірку «'+c.name+'»'} onDelete=${()=>delCell(c)}/>
-              <span class="slot-no">${pad(i+1)}</span>
-              <span class="slot-name">${c.name}</span>
-              <span class="slot-amt">${money(v)}</span>
-              <span class="slot-pct">${p}% капіталу</span>
-            </div>`; })}
-          ${cells.length<MAX_CELLS && html`<button class="slot add" onClick=${addCell}><span class="plus">${I.plus()}</span>Додати комірку</button>`}
+      <div class="cap-plan">
+        <div class="cap-plan-top">
+          <div class="cap-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="36"/><circle class="pr" cx="42" cy="42" r="36" strokeDasharray=${C} strokeDashoffset=${C*(1-pp/100)}/></svg><b>${pp}%</b></div>
+          <div style=${{minWidth:0}}><div class="cap-eyebrow">План на ${mName}</div><h3>Відкладати ${rateChip} доходу</h3></div>
         </div>
-        <p class="chest-hint">${canHover() ? 'Натисніть комірку, щоб покласти чи зняти гроші або перейменувати її. Комірки можна перетягувати.' : 'Торкніться комірки, щоб покласти чи зняти гроші або перейменувати її. Затисніть, щоб перетягнути.'}</p>
+        ${income>0
+          ? html`<dl><dt>Дохід за ${mName}</dt><dd>${money(income)}</dd><dt>Відкласти ${rate}%</dt><dd>${money(plan)}</dd><dt>Уже відкладено</dt><dd>${money(saved)}</dd></dl>`
+          : html`<p>Додайте доходи в «Операціях», і тут зʼявиться сума, яку варто відкласти цього місяця, та як її розкласти по фондах.</p>`}
+        <button class="btn-mint" onClick=${()=>setDist(left>0?left:true)}>${left>0 ? 'Відкласти '+money(left) : plan>0 ? 'План виконано · відкласти ще' : 'Відкласти'}</button>
       </div>
     </section>
+    <div class=${'funds'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
+      ${so.shown.map(id=>{ const c=cellById[id]; if(!c) return null; const v=bal[id]; const tg=Number(c.target)||0; const gp=tg>0?Math.min(100,Math.round(v/tg*100)):0; const sh=shareOf(c);
+        return html`<article key=${id} class=${'fund'+so.cls(id)} ...${so.bind(id)} role="button" tabIndex="0" style=${{'--cc':capColor(c,idx[id])}}
+          onClick=${e=>{ if(e.target.closest && e.target.closest('button')) return; setSheet({id}); }} onKeyDown=${e=>{ if(e.key==='Enter' && e.target===e.currentTarget) setSheet({id}); }} aria-label=${c.name+', '+money(v)}>
+          <${CardX} label=${'Видалити фонд «'+c.name+'»'} onDelete=${()=>delCell(c)}/>
+          <div class="fund-top"><span class="fund-emo">${c.emoji||'💰'}</span><div class="fund-name">${c.name}${c.locked && html`<small>${I.lock()}недоторканний</small>`}</div></div>
+          <div class="fund-amt">${money(v)}</div>
+          <div class="fund-goal"><div class="fund-bar"><i style=${{width:gp+'%'}}></i></div>
+            <div class="gl">${tg>0 ? html`<span><b>${gp}%</b> від ${money(tg)}</span><span>${v>=tg ? 'ціль досягнута' : 'ще '+money(Math.round((tg-v)*100)/100)}</span>` : html`<span>Ціль не задана</span>`}</div></div>
+          <div class="fund-foot"><span class="fund-share"><b>${Math.round(sh*100)}%</b> відкладень${plan>0 ? html`<br/>≈ ${money(Math.round(plan*sh))} на місяць` : ''}</span>
+            <div class="fund-acts" data-nodrag><button aria-label=${'Зняти з «'+c.name+'»'} title="Зняти" onClick=${()=>setSheet({id,mode:'out'})}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button class="in" aria-label=${'Покласти в «'+c.name+'»'} title="Покласти" onClick=${()=>setSheet({id,mode:'in'})}>${I.plus()}</button></div></div>
+        </article>`; })}
+      ${cells.length<MAX_CELLS && html`<button class="fund add" onClick=${()=>setAdding(true)}><span class="plus">${I.plus()}</span>Новий фонд</button>`}
+    </div>
+    ${cells.length>1 && html`<p class="shelf-hint">${canHover() ? 'Натисніть фонд, щоб покласти чи зняти гроші, задати ціль або частку. Фонди можна перетягувати.' : 'Торкніться фонду, щоб покласти чи зняти гроші, задати ціль або частку. Затисніть, щоб перетягнути.'}</p>`}
     <section class="card">
       <div class="card-head"><h2>Рух капіталу</h2><span class="muted small">${hist.length} ${plural(hist.length,'запис','записи','записів')}</span></div>
-      ${hist.length===0 && html`<div class="empty">Сундук поки порожній. Натисніть «Покласти в сундук», щоб розкласти суму по комірках, або натисніть на конкретну комірку.</div>`}
+      ${hist.length===0 && html`<div class="empty">Тут буде історія відкладень. Натисніть «Відкласти», щоб розкласти суму по фондах за частками, або «+» на конкретному фонді.</div>`}
       <div class="list">${shownHist.map(e=>{ const c=cellById[e.cell]; return html`<div key=${e.id} class="item">
-        <span class="cap-dot" style=${{'--cc':c?capColor(c,idx[c.id]):'var(--muted)'}}></span>
-        <span class="txt"><b style=${{fontWeight:500}}>${c?c.name:'Комірку прибрано'}</b><span class="muted"> · ${humanShort(e.date)}${e.note?' · '+e.note:''}</span></span>
+        <span class="cap-emo">${c ? (c.emoji||'💰') : '·'}</span>
+        <span class="txt"><b style=${{fontWeight:500}}>${c?c.name:'Фонд прибрано'}</b><span class="muted"> · ${humanShort(e.date)}${e.note?' · '+e.note:''}</span></span>
         <span class=${'amt'+(e.amount>0?' in':'')}>${e.amount>0?'+':'−'}${money(Math.abs(e.amount))}</span>
         <${CardX} inline label="Видалити запис" onDelete=${()=>delOp(e)}/>
       </div>`; })}</div>
       ${hist.length>10 && html`<div class="row" style=${{marginTop:'12px'}}><${Btn} kind="ghost" onClick=${()=>setAll(x=>!x)}>${all?'Згорнути':'Показати всі '+hist.length}</${Btn}></div>`}
     </section>
-    ${sheet && cellById[sheet.id] && html`<${CellSheet} key=${sheet.id} c=${cellById[sheet.id]} fresh=${!!sheet.fresh} balance=${bal[sheet.id]} onSave=${saveSheet} onDelete=${()=>delCell(cellById[sheet.id])} onClose=${()=>setSheet(null)}/>`}
-    ${dist && html`<${DistForm} cells=${cells} onClose=${()=>setDist(false)} onSave=${list=>{ setSection('capital', c=>({...c, log:[...c.log, ...list]})); setDist(false); }}/>`}
+    ${sheet && cellById[sheet.id] && html`<${FundSheet} key=${sheet.id+(sheet.mode||'')} c=${cellById[sheet.id]} mode=${sheet.mode} balance=${bal[sheet.id]} onSave=${saveSheet} onDelete=${()=>delCell(cellById[sheet.id])} onClose=${()=>setSheet(null)}/>`}
+    ${adding && html`<${FundNew} count=${cells.length} taken=${cells.map(c=>c.name)} onSave=${addFund} onClose=${()=>setAdding(false)}/>`}
+    ${dist && html`<${DistForm} cells=${cells} initial=${typeof dist==='number' ? String(dist) : ''} onClose=${()=>setDist(false)} onSave=${list=>{ setSection('capital', c=>({...c, log:[...c.log, ...list]})); setDist(false); }}/>`}
   </${React.Fragment}>`;
 }
-function CellSheet({c,fresh,balance,onSave,onDelete,onClose}){
-  const [name,setName] = useState(c.name); const [share,setShare] = useState(String(c.share==null?20:c.share));
-  const [t,setT] = useState('in'); const [amount,setAmount] = useState(''); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
+function FundFields({v, up}){
+  return html`<${React.Fragment}>
+    <label class="field">Назва<input id="fund-name" type="text" value=${v.name} maxLength="40" placeholder="Наприклад: Подорож до Японії" onInput=${e=>up('name',e.target.value)}/></label>
+    <${EmojiField} id="fund-emoji" value=${v.emoji} onChange=${x=>up('emoji',x)}/>
+    <div class="two">
+      <label class="field">Ціль, ₴<input id="fund-target" type="text" inputMode="decimal" placeholder="Необовʼязково" value=${v.target} onInput=${e=>up('target',e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
+      <label class="field">Частка відкладень, %<input id="fund-share" type="text" inputMode="decimal" value=${v.share} onInput=${e=>up('share',e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
+    </div>
+    <label class="switch"><input id="fund-locked" type="checkbox" checked=${v.locked} onChange=${e=>up('locked',e.target.checked)}/>Недоторканний: попереджати перед зняттям</label>
+  </${React.Fragment}>`;
+}
+const fundFromFields = (base, v) => { const cell={...base, name:v.name.trim(), emoji:(v.emoji||'').trim()||'💰', share:Math.max(0,Math.min(100,parseAmt(v.share)))}; const tg=parseAmt(v.target);
+  if(tg>0) cell.target=tg; else delete cell.target; if(v.locked) cell.locked=true; else delete cell.locked; return cell; };
+function FundNew({count, taken, onSave, onClose}){
+  const [v,setV] = useState({name:'',emoji:'💰',target:'',share:'10',locked:false});
+  const up = (k,x) => setV(o=>({...o,[k]:x}));
+  const presets = FUND_PRESETS.filter(p=>!taken.includes(p.name));
+  return html`<${Modal} title="Новий фонд" onClose=${onClose}
+    foot=${html`<span></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>onSave(fundFromFields({id:newId(), color:CAP_COLORS[count%CAP_COLORS.length]}, v))}>Створити</${Btn}></div>`}>
+    ${presets.length>0 && html`<div class="presets" role="group" aria-label="Готові фонди">${presets.map(p=>html`<button type="button" key=${p.name} aria-pressed=${v.name===p.name} onClick=${()=>setV(o=>({...o,name:p.name,emoji:p.emoji,share:String(p.share),locked:!!p.locked}))}><span>${p.emoji}</span>${p.name}</button>`)}</div>`}
+    <${FundFields} v=${v} up=${up}/>
+    <p class="muted small" style=${{margin:0}}>Частка показує, яку долю від кожного відкладення отримує цей фонд. Частки всіх фондів рахуються відносно одна одної.</p>
+  </${Modal}>`;
+}
+function FundSheet({c,mode,balance,onSave,onDelete,onClose}){
+  const [v,setV] = useState({name:c.name, emoji:c.emoji||'💰', target:c.target?String(c.target):'', share:String(c.share==null?10:c.share), locked:!!c.locked});
+  const up = (k,x) => setV(o=>({...o,[k]:x}));
+  const [t,setT] = useState(mode||'in'); const [amount,setAmount] = useState(''); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
   const [armed,setArmed] = useState(false);
   const amt = parseAmt(amount); const over = t==='out' && amt>balance;
-  const ok = name.trim() && !over && date;
+  const ok = v.name.trim() && !over && date;
   const label = amt>0 ? (t==='out' ? 'Зняти '+money(amt) : 'Покласти '+money(amt)) : 'Зберегти';
-  const save = () => onSave({...c, name:name.trim(), share:Math.max(0,Math.min(100,parseAmt(share)))}, amt>0 ? {id:newId(), cell:c.id, amount:t==='out'?-amt:amt, date, note:note.trim(), at:Date.now()} : null);
-  return html`<${Modal} title="Комірка сундука" onClose=${onClose}
-    foot=${html`<button type="button" class=${'btn danger'+(armed?' armed':'')} onClick=${()=>{ if(armed) onDelete(); else setArmed(true); }}>${armed ? (balance>0 ? 'Так, видалити разом з '+money(balance) : 'Так, видалити') : 'Видалити комірку'}</button><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${save}>${label}</${Btn}></div>`}>
-    <label class="field">Назва<input id="cell-name" type="text" value=${name} placeholder="Наприклад: Подушка безпеки" onInput=${e=>setName(e.target.value)} onFocus=${e=>{ if(fresh) e.target.select(); }} autoFocus=${fresh}/></label>
-    <div class="sheet-bal"><span class="muted small">У комірці зараз</span><b>${money(balance)}</b></div>
+  const save = () => onSave(fundFromFields(c, v), amt>0 ? {id:newId(), cell:c.id, amount:t==='out'?-amt:amt, date, note:note.trim(), at:Date.now()} : null);
+  const tg = parseAmt(v.target);
+  return html`<${Modal} title=${(c.emoji||'💰')+' '+c.name} onClose=${onClose}
+    foot=${html`<button type="button" class=${'btn danger'+(armed?' armed':'')} onClick=${()=>{ if(armed) onDelete(); else setArmed(true); }}>${armed ? (balance>0 ? 'Так, видалити разом з '+money(balance) : 'Так, видалити') : 'Видалити фонд'}</button><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${save}>${label}</${Btn}></div>`}>
+    <div class="sheet-bal"><span class="muted small">У фонді зараз${tg>0 ? ' · '+Math.min(100,Math.round(balance/tg*100))+'% від цілі' : ''}</span><b>${money(balance)}</b></div>
     <div class="seg" role="group" aria-label="Дія"><button aria-pressed=${t==='in'} onClick=${()=>setT('in')}>Покласти</button><button aria-pressed=${t==='out'} onClick=${()=>setT('out')}>Зняти</button></div>
     <div class="two">
-      <label class="field">Сума, ₴<input id="cap-amount" type="text" inputMode="decimal" placeholder="0" value=${amount} onInput=${e=>setAmount(e.target.value)} autoFocus=${!fresh} style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
+      <label class="field">Сума, ₴<input id="cap-amount" type="text" inputMode="decimal" placeholder="0" value=${amount} onInput=${e=>setAmount(e.target.value)} autoFocus=${!!mode} style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
       <label class="field">Дата<input id="cap-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
     </div>
-    <div class="two">
-      <label class="field">Коментар<input id="cap-note" type="text" value=${note} placeholder=${t==='out'?'Куди інвестую':'Необовʼязково'} onInput=${e=>setNote(e.target.value)}/></label>
-      <label class="field">Частка при розподілі, %<input id="cell-share" type="text" inputMode="decimal" value=${share} onInput=${e=>setShare(e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
-    </div>
-    ${t==='out' && amt>0 && html`<p class="small" style=${{margin:0,color:over?'var(--danger)':'var(--muted)'}}>${over ? 'У комірці лише '+money(balance)+'.' : 'Це недоторканний запас. Знімайте тільки під інвестицію.'}</p>`}
-    ${armed && balance>0 && html`<p class="small" style=${{margin:0,color:'var(--danger)'}}>Разом з коміркою зникнуть і її записи. Після видалення буде 6 секунд, щоб натиснути «Повернути».</p>`}
+    <label class="field">Коментар<input id="cap-note" type="text" value=${note} placeholder=${t==='out'?'На що знімаю':'Необовʼязково'} onInput=${e=>setNote(e.target.value)}/></label>
+    ${t==='out' && amt>0 && html`<p class="small" style=${{margin:0,color:over||v.locked?'var(--danger)':'var(--muted)'}}>${over ? 'У фонді лише '+money(balance)+'.' : v.locked ? 'Це недоторканний фонд. Знімайте лише тоді, коли справді треба.' : 'Залишиться '+money(Math.round((balance-amt)*100)/100)+'.'}</p>`}
+    <details class="fund-set" open=${!mode}><summary>Налаштування фонду</summary><div><${FundFields} v=${v} up=${up}/></div></details>
+    ${armed && balance>0 && html`<p class="small" style=${{margin:0,color:'var(--danger)'}}>Разом з фондом зникнуть і його записи. Після видалення буде 6 секунд, щоб натиснути «Повернути».</p>`}
   </${Modal}>`;
 }
 function splitByShares(total, cells){
@@ -1587,8 +1641,8 @@ function splitByShares(total, cells){
   for(let i=0; rest>0 && i<out.length*4; i++){ const j=i%out.length; if(w[j]>0){ out[j]=Math.round((out[j]+.01)*100)/100; rest--; } }
   return out;
 }
-function DistForm({cells,onSave,onClose}){
-  const [total,setTotal] = useState(''); const [manual,setManual] = useState(null); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
+function DistForm({cells,initial,onSave,onClose}){
+  const [total,setTotal] = useState(initial||''); const [manual,setManual] = useState(null); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
   const t = parseAmt(total);
   const auto = splitByShares(Math.max(0,t), cells);
   const vals = manual || auto.map(x=>x?String(x):'');
@@ -1598,21 +1652,21 @@ function DistForm({cells,onSave,onClose}){
   const ok = put>0 && nums.every(x=>x>=0) && date && (t<=0 || left>=0);
   const setCell = (i,v) => setManual(vals.map((x,j)=>j===i?v:x));
   const shareSum = cells.reduce((a,c)=>a+(Number(c.share)||0),0);
-  return html`<${Modal} title="Покласти в сундук" onClose=${onClose}
-    foot=${html`${manual ? html`<${Btn} kind="ghost" onClick=${()=>setManual(null)}>За частками</${Btn}>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>{ const at=Date.now(), batch=newId(); onSave(cells.map((c,i)=>({id:newId(),cell:c.id,amount:nums[i],date,note:note.trim(),at,batch})).filter(e=>e.amount>0)); }}>Покласти в сундук</${Btn}></div>`}>
+  return html`<${Modal} title="Відкласти в капітал" onClose=${onClose}
+    foot=${html`${manual ? html`<${Btn} kind="ghost" onClick=${()=>setManual(null)}>За частками</${Btn}>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>{ const at=Date.now(), batch=newId(); onSave(cells.map((c,i)=>({id:newId(),cell:c.id,amount:nums[i],date,note:note.trim(),at,batch})).filter(e=>e.amount>0)); }}>Відкласти</${Btn}></div>`}>
     <div class="two">
-      <label class="field">Сума, ₴<input id="dist-total" type="text" inputMode="decimal" placeholder="0" value=${total} onInput=${e=>{ setTotal(e.target.value); setManual(null); }} autoFocus style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
+      <label class="field">Сума, ₴<input id="dist-total" type="text" inputMode="decimal" placeholder="0" value=${total} onInput=${e=>{ setTotal(e.target.value); setManual(null); }} autoFocus onFocus=${e=>e.target.select()} style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
       <label class="field">Дата<input id="dist-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
     </div>
     <div class="list">${cells.map((c,i)=>html`<label key=${c.id} class="dist-row" style=${{'--cc':capColor(c,i)}}>
-      <span class="dist-dot"></span>
+      <span style=${{textAlign:'center'}}>${c.emoji||'💰'}</span>
       <span style=${{minWidth:0,overflowWrap:'anywhere'}}>${c.name}</span>
       <span class="muted small num" style=${{textAlign:'right'}}>${shareSum>0 ? Math.round((Number(c.share)||0)/shareSum*100) : Math.round(100/cells.length)}%</span>
       <input id=${'dist-'+c.id} type="text" inputMode="decimal" placeholder="0" value=${vals[i]} onInput=${e=>setCell(i,e.target.value)} aria-label=${'Сума в «'+c.name+'»'}/>
     </label>`)}</div>
     <div class="dist-sum"><span class="muted">Розподілено: <b class="num" style=${{color:'var(--ink)'}}>${money(put)}</b></span>${t>0 && left!==0 && html`<span class=${left<0?'warn':'muted'}>${left>0 ? 'Ще не розподілено: '+money(left) : 'Більше за суму на '+money(-left)}</span>`}</div>
-    <label class="field">Коментар<input id="dist-note" type="text" value=${note} placeholder="Наприклад: 10% із зарплати" onInput=${e=>setNote(e.target.value)}/></label>
-    <p class="muted small" style=${{margin:0}}>Сума ділиться за частками комірок. Будь-яку суму можна виправити вручну.</p>
+    <label class="field">Коментар<input id="dist-note" type="text" value=${note} placeholder="Наприклад: 20% із зарплати" onInput=${e=>setNote(e.target.value)}/></label>
+    <p class="muted small" style=${{margin:0}}>Сума ділиться між фондами за їхніми частками. Будь-яку суму можна виправити вручну.</p>
   </${Modal}>`;
 }
 function TxForm({t,cats,isNew,onSave,onDelete,onClose,onNewCat}){
@@ -2112,6 +2166,7 @@ const PAGES = [
 ];
 // User can rename sections (Налаштування → Назви розділів); stored in ui.navNames, synced like the rest.
 const customName = (id, ui) => { const n = ui && ui.navNames && ui.navNames[id]; return typeof n==='string' && n.trim() ? n.trim() : ''; };
+const setNavName = (id, v) => setSection('ui', u=>{ const nn={...((u&&u.navNames)||{})}; v=(v||'').trim(); if(v && v!==(PAGES.find(p=>p.id===id)||{}).label) nn[id]=v; else delete nn[id]; return {...(u||{}), navNames:nn}; });
 const navName = (id, s) => customName(id, s && s.ui) || (PAGES.find(p=>p.id===id)||{}).label || '';
 const SYNC_LABEL = {local:'Збережено на цьому пристрої', connecting:'Підключаюсь до сховища…', synced:'Синхронізовано', offline:'Сховище недоступне, зберігаю локально', error:'Не вдалося зберегти в акаунт', full:'Сховище заповнене'};
 function App(){
@@ -2136,12 +2191,18 @@ function App(){
     if(d) n.scrollBy({left:d,behavior:'smooth'}); },[page]);
   const go = id => { setPage(id); try{ history.replaceState(null,'','#'+id); }catch(e){ location.hash=id; } window.scrollTo(0,0); };
   const P = PAGES.find(p=>p.id===page);
+  const [navEd,setNavEd] = useState(null); const navSkip = useRef(false);
+  const wide = () => !(window.matchMedia && window.matchMedia('(max-width:820px)').matches);
+  const startNav = id => { if(!wide()) return; setNavEd({id, v:customName(id,ui)||(PAGES.find(p=>p.id===id)||{}).label||''}); };
+  const commitNav = () => { if(navSkip.current){ navSkip.current=false; return; } if(navEd) setNavName(navEd.id, navEd.v); setNavEd(null); };
   const d = new Date();
   const sc = store.sync==='synced' ? 'ok' : (store.sync==='error'||store.sync==='full'||store.sync==='offline') ? 'bad' : '';
   return html`<div class="app">
     <aside class="side">
-      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since">старт 11.12.2026</small></div>
-      <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}><span class="nav-ind" ref=${indRef} aria-hidden="true"></span>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=>html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)}>${p.icon()}<span class="lg">${customName(p.id,ui)||p.label}</span><span class="sm">${customName(p.id,ui)||p.short||p.label}</span></button>`)}</nav>
+      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since">старт 13.12.2026</small></div>
+      <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}><span class="nav-ind" ref=${indRef} aria-hidden="true"></span>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=> navEd && navEd.id===p.id
+        ? html`<form key=${p.id} class=${'nav-ed'+(p.bottom&&i===PAGES.length-1?' bottom':'')} onSubmit=${e=>{ e.preventDefault(); e.target.querySelector('input').blur(); }}>${p.icon()}<input id=${'nav-ed-'+p.id} type="text" maxLength="40" value=${navEd.v} placeholder=${p.label} aria-label=${'Назва розділу «'+p.label+'»'} onInput=${e=>{ const v=e.target.value; setNavEd(x=>x&&{...x,v}); }} onBlur=${commitNav} onKeyDown=${e=>{ if(e.key==='Escape'){ navSkip.current=true; setNavEd(null); } }} autoFocus onFocus=${e=>e.target.select()}/></form>`
+        : html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)} onDblClick=${()=>startNav(p.id)}>${p.icon()}<span class="lg">${customName(p.id,ui)||p.label}</span><span class="sm">${customName(p.id,ui)||p.short||p.label}</span><span class="nav-ren" data-nodrag role="button" aria-label=${'Перейменувати «'+(customName(p.id,ui)||p.label)+'»'} title="Перейменувати" onPointerDown=${e=>e.stopPropagation()} onClick=${e=>{ e.stopPropagation(); startNav(p.id); }}>${I.edit()}</span></button>`)}</nav>
       <div class="side-foot">
         <div class="today-card"><div class="d num">${pad(d.getDate())}.${pad(d.getMonth()+1)}</div><div class="m">${WD_FULL[d.getDay()]}, ${d.getFullYear()}</div></div>
         <div class=${'sync '+sc}><i></i>${SYNC_LABEL[store.sync]||''}</div>
