@@ -167,6 +167,11 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
 .habit{display:flex;flex-direction:column;gap:16px}
 .habit .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.habit.good{justify-content:center;gap:10px;padding-block:18px}
+.habit.good .top{align-items:center;gap:12px}
+.habit.good .ht{flex:1;min-width:0}
+.habit.good h3{overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.habit.good .top>.row{flex:none;gap:6px}
 .habit .bigemo{font-size:34px;line-height:1}
 .habit .count{font-family:var(--f-display);font-weight:600;font-size:76px;letter-spacing:-.06em;line-height:.85}
 .habit .count small{font-size:18px;letter-spacing:-.01em;color:var(--muted);margin-left:6px;font-weight:500}
@@ -1175,11 +1180,11 @@ function Habits({s}){
             </div>
           </article>`;
         }
-        return html`<article key=${h.id} class=${'card habit'+so.cls(h.id)} ...${so.bind(h.id)}>
+        return html`<article key=${h.id} class=${'card habit good'+so.cls(h.id)} ...${so.bind(h.id)}>
           <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
-          <div class="top"><div style=${{minWidth:0}}><h3>${h.name}</h3></div>
+          <div class="top"><div class="ht"><h3>${h.name}</h3></div>
             <div class="row" style=${{flexWrap:'nowrap'}}>${started && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
-          ${h.note && html`<p class="muted small" style=${{margin:0,whiteSpace:'pre-wrap'}}>${h.note}</p>`}
+          ${h.note ? html`<p class="muted small" style=${{margin:0,whiteSpace:'pre-wrap'}}>${h.note}</p>` : null}
         </article>`; })}
     </div>
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
