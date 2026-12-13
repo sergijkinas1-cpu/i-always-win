@@ -407,6 +407,13 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .goal.achieved .bar{background:rgba(255,255,255,.4)}
 .goal.achieved .bar i{background:var(--mint-ink)}
 .goal .bar{flex:none;min-width:0}
+.goal-tools{display:flex;gap:2px;flex:none;margin:-2px -4px 0 0}
+.gpin{opacity:0;transition:opacity .15s,color .15s,background-color .15s}
+.goal:hover .gpin,.goal:focus-within .gpin,.gpin.on{opacity:1}
+@media (hover:none){.gpin{opacity:.5}}
+.gpin.on{color:color-mix(in srgb,var(--mint) 55%,var(--ink))}
+.goal.pinned{background:color-mix(in srgb,var(--mint) 13%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mint) 42%,transparent)}
+.goal.pinned .gpin:hover{background:color-mix(in srgb,var(--mint) 22%,transparent);border-color:transparent}
 div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);min-width:0}
 .tag svg{width:12px;height:12px;flex:none}
 .tag.cd{display:inline-block;line-height:1.5}
@@ -1791,15 +1798,17 @@ function Goals({s}){
   const [filter,setFilterRaw] = useState('active'); const [form,setForm] = useState(null);
   const [folder,setFolder] = useState(null); const [mover,setMover] = useState(null); const [ren,setRen] = useState(null);
   const tk = todayKey();
+  const isPinned = g => !!g.pinned && !g.done;
   const folders = useMemo(()=>{ const m=new Map(); s.goals.forEach(g=>{ const f=goalFolder(g); if(f){ if(!m.has(f)) m.set(f,[]); m.get(f).push(g); } }); return m; },[s.goals]);
   const names = [...folders.keys()].sort((a,b)=>a.localeCompare(b,'uk'));
   const open = filter==='done' && folder!==null && folders.has(folder) ? folder : null;
   useEffect(()=>{ if(folder!==null && !folders.has(folder)) setFolder(null); },[folder, folders]);
   const setFilter = f => { setFilterRaw(f); setFolder(null); };
   const list = s.goals.filter(g => open!==null ? goalFolder(g)===open : filter==='active' ? !g.done : g.done && !goalFolder(g))
-    .sort(posSort(open!==null ? byDoneOrder : (a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')));
+    .sort((ps=>(a,b)=>(isPinned(b)?1:0)-(isPinned(a)?1:0) || ps(a,b))(posSort(open!==null ? byDoneOrder : (a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999'))));
   const so = useSortable(list.map(g=>g.id), ids=>setSection('goals', l=>withPos(l, ids)));
   const goalById = Object.fromEntries(list.map(g=>[g.id,g]));
+  const togglePin = id => patch(id, x=>{ const y={...x}; if(x.pinned) delete y.pinned; else y.pinned=true; return y; });
   const save = g => { setSection('goals', l => l.some(x=>x.id===g.id) ? l.map(x=>x.id===g.id?g:x) : [...l,g]); setForm(null); };
   const remove = id => { undoable('Ціль видалено','goals', l=>l.filter(x=>x.id!==id)); setForm(null); };
   const patch = (id,fn) => setSection('goals', l=>l.map(x=>x.id===id?fn(x):x));
@@ -1811,9 +1820,9 @@ function Goals({s}){
   const toggleStep = (gid,sid) => patch(gid,x=>({...x,steps:x.steps.map(y=>y.id===sid?{...y,done:!y.done}:y)}));
   const addStep = (gid,text) => patch(gid,x=>({...x,steps:[...(x.steps||[]),{id:newId(),text,done:false}]}));
   const card = g => { const p=goalPct(g); const st=g.steps||[]; const nd=st.filter(x=>x.done).length;
-    return html`<article key=${g.id} class=${'card goal'+(g.done?' achieved':'')+so.cls(g.id)} ...${so.bind(g.id)}>
+    return html`<article key=${g.id} class=${'card goal'+(g.done?' achieved':'')+(isPinned(g)?' pinned':'')+so.cls(g.id)} ...${so.bind(g.id)}>
       <${CardX} label=${'Видалити ціль «'+g.title+'»'} onDelete=${()=>remove(g.id)}/>
-      <div class="row" style=${{justifyContent:'space-between',alignItems:'flex-start',flexWrap:'nowrap'}}><h3 style=${{overflowWrap:'anywhere'}}>${g.title}</h3><button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm(clone(g))}>${I.edit()}</button></div>
+      <div class="row" style=${{justifyContent:'space-between',alignItems:'flex-start',flexWrap:'nowrap'}}><h3 style=${{overflowWrap:'anywhere'}}>${g.title}</h3><div class="goal-tools">${!g.done && html`<button class=${'icon-btn quiet gpin'+(g.pinned?' on':'')} aria-pressed=${!!g.pinned} aria-label=${g.pinned?'Відкріпити':'Закріпити'} title=${g.pinned?'Відкріпити':'Закріпити'} onClick=${()=>togglePin(g.id)}>${I.pin()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm(clone(g))}>${I.edit()}</button></div></div>
       ${g.desc && html`<p class="desc muted small">${g.desc}</p>`}
       <div class="pct num">${p}%</div>
       <div class="row"><${DeadlineTag} d=${g.deadline} done=${g.done} doneAt=${g.doneAt} tk=${tk}/>${st.length>0 && html`<span class="tag">${nd} з ${st.length} ${plural(st.length,'етапу','етапів','етапів')}</span>`}${goalFolder(g) && open===null && html`<span class="tag">${I.folder()}${goalFolder(g)}</span>`}</div>
