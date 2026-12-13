@@ -268,7 +268,7 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .fold-ed .chev-sp{width:30px;flex:none}
 .fold-ed input[type=text]{flex:1;min-width:0;font-family:var(--f-display);font-weight:600;font-size:24px;letter-spacing:-.03em;padding:4px 12px;border-radius:12px}
 /* capital: savings funds fed by a share of income */
-.cap-hero{background:var(--panel);color:var(--panel-fg);border-radius:var(--r-card);padding:28px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;position:relative;overflow:hidden;isolation:isolate}
+.cap-hero{background:var(--panel);color:var(--panel-fg);border-radius:var(--r-card);padding:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;position:relative;overflow:hidden;isolation:isolate}
 .cap-hero::before{content:"";position:absolute;left:-140px;bottom:-220px;width:520px;height:420px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--mint) 20%,transparent),transparent);pointer-events:none;z-index:-1}
 .cap-main{display:flex;flex-direction:column;min-width:0}
 .cap-eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--panel-muted)}
@@ -297,6 +297,8 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .cap-plan dt{color:var(--panel-muted)}
 .cap-plan dd{margin:0;text-align:right;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
 .cap-plan p{margin:0;font-size:13px;color:var(--panel-muted)}
+.cap-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-size:12.5px;color:var(--panel-muted);text-align:right}
+.cap-side .btn-mint svg{width:15px;height:15px}
 .btn-mint{border:0;border-radius:999px;padding:12px 20px;font-weight:600;background:var(--mint);color:var(--mint-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s,transform .15s}
 .btn-mint:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .funds{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
@@ -342,14 +344,14 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .cap-emo{width:28px;text-align:center;flex:none}
 .sheet-bal{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--surface-2)}
 .sheet-bal b{font-family:var(--f-display);font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.dist-row{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 130px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.dist-row{display:grid;grid-template-columns:28px minmax(0,1fr) 140px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .dist-row:first-child{border-top:0}
 .dist-row input{font-family:var(--f-mono);text-align:right}
 .dist-dot{width:10px;height:10px;border-radius:50%;background:var(--cc);justify-self:center}
 .dist-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
 .dist-sum .warn{color:var(--danger)}
 @media (max-width:820px){.cap-hero{grid-template-columns:1fr;padding:22px;gap:22px}.cap-strip{padding-top:20px}}
-@media (max-width:560px){.funds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fund{padding:16px 13px 13px;min-height:210px;border-radius:20px;gap:11px}.fund::before{left:16px}.fund-emo{width:34px;height:34px;font-size:17px;border-radius:11px}.fund-top{gap:8px;padding-right:14px;flex-direction:column;align-items:flex-start}.fund-name{font-size:14.5px}.fund-amt{font-size:22px}.fund-foot{flex-direction:column;align-items:stretch}.fund-acts{justify-content:flex-end}.fund-acts button{width:34px;height:34px}.dist-row{grid-template-columns:22px minmax(0,1fr) 110px}.dist-row .muted{display:none}}
+@media (max-width:560px){.funds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fund{padding:16px 13px 13px;min-height:210px;border-radius:20px;gap:11px}.fund::before{left:16px}.fund-emo{width:34px;height:34px;font-size:17px;border-radius:11px}.fund-top{gap:8px;padding-right:14px;flex-direction:column;align-items:flex-start}.fund-name{font-size:14.5px}.fund-amt{font-size:22px}.fund-foot{flex-direction:column;align-items:stretch}.fund-acts{justify-content:flex-end}.fund-acts button{width:34px;height:34px}.dist-row{grid-template-columns:24px minmax(0,1fr) 110px}.cap-side{align-items:stretch;text-align:left}}
 
 .book-pre{width:112px;flex:none;pointer-events:none}
 .book-pre{width:120px}.book-pre .bt{font-size:16px}.book-pre .bt.sm{font-size:14px}.book-pre .bt.xs{font-size:12px}
@@ -1422,7 +1424,6 @@ function compact(v){ if(v>=1e6) return nf.format(Math.round(v/1e5)/10)+'м'; if(
 function Finance({s}){
   const [tab,setTab] = useState('ops');
   const [form,setForm] = useState(null);
-  const [catForm,setCatForm] = useState(null);
   const now = new Date();
   const [ym,setYm] = useState({y:now.getFullYear(), m:now.getMonth()});
   const [period,setPeriod] = useState(3);
@@ -1437,21 +1438,19 @@ function Finance({s}){
 
   const saveTx = t => { setSection('finance', f=>({...f, tx: f.tx.some(x=>x.id===t.id) ? f.tx.map(x=>x.id===t.id?t:x) : [...f.tx,t]})); setForm(null); };
   const delTx = id => { undoable('Операцію видалено','finance', f=>({...f, tx:f.tx.filter(x=>x.id!==id)})); setForm(null); };
-  const saveCat = c => { setSection('finance', f=>({...f, cats: f.cats.some(x=>x.id===c.id) ? f.cats.map(x=>x.id===c.id?c:x) : [...f.cats,c]})); setCatForm(null); };
-  const delCat = id => { undoable('Категорію видалено','finance', f=>({...f, cats:f.cats.filter(x=>x.id!==id)})); setCatForm(null); };
 
   const groups = [];
   monthTx.forEach(t=>{ const g=groups[groups.length-1]; if(g&&g.date===t.date) g.items.push(t); else groups.push({date:t.date,items:[t]}); });
-  const blankTx = type => ({id:newId(), type, amount:'', catId:(cats.find(c=>c.type===type)||{}).id||'', date: monthPrefix===todayKey().slice(0,7) ? todayKey() : monthPrefix+'-01', note:''});
+  const blankTx = type => ({id:newId(), type, amount:'', emoji:'', label:'', date: monthPrefix===todayKey().slice(0,7) ? todayKey() : monthPrefix+'-01', note:''});
 
   return html`<${React.Fragment}>
     <${Head} eyebrow=${tab==='capital' ? 'Капітал' : MONTHS[ym.m]+' '+ym.y} title="Фінанси" sub=${tab==='capital' ? 'мій капітал' : 'доходи і витрати'}
       right=${tab==='capital'
-        ? html`<${Btn} kind="ghost" onClick=${()=>setForm(blankTx('income'))}>+ Дохід</${Btn}><${Btn} arrow onClick=${()=>setDist(true)}>Відкласти</${Btn}>`
+        ? null
         : html`<${Btn} kind="ghost" onClick=${()=>setForm(blankTx('income'))}>+ Дохід</${Btn}><${Btn} arrow onClick=${()=>setForm(blankTx('expense'))}>Витрата</${Btn}>`}/>
     <div class="row" style=${{justifyContent:'space-between'}}>
       <div class="seg" role="group" aria-label="Розділ фінансів">
-        ${[['ops','Операції'],['report','Звіт'],['cats','Категорії'],['capital','Капітал']].map(([k,l])=>html`<button key=${k} aria-pressed=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}
+        ${[['ops','Операції'],['report','Звіт'],['capital','Капітал']].map(([k,l])=>html`<button key=${k} aria-pressed=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}
       </div>
       ${tab==='ops' && html`<div class="monthpill"><button class="icon-btn quiet" aria-label="Попередній місяць" onClick=${()=>moveMonth(-1)}>${I.left()}</button><b>${MONTHS[ym.m]} ${ym.y}</b><button class="icon-btn quiet" aria-label="Наступний місяць" onClick=${()=>moveMonth(1)}>${I.right()}</button></div>`}
       ${tab==='report' && html`<div class="seg" role="group" aria-label="Період звіту">${[[3,'3 місяці'],[6,'Півроку'],[12,'Рік']].map(([k,l])=>html`<button key=${k} aria-pressed=${period===k} onClick=${()=>setPeriod(k)}>${l}</button>`)}</div>`}
@@ -1468,9 +1467,9 @@ function Finance({s}){
         ${monthTx.length===0 && html`<div class="empty">За ${MONTHS[ym.m].toLowerCase()} операцій немає. Додайте дохід або витрату кнопками вгорі.</div>`}
         ${groups.map(g=>html`<div key=${g.date}>
           <div class="tx-day">${humanShort(g.date)} · ${WD_FULL[parseKey(g.date).getDay()]}</div>
-          <div class="list">${g.items.map(t=>{ const c=catById[t.catId]; return html`<div key=${t.id} class="item click" onClick=${()=>setForm({...t})} role="button" tabIndex="0" onKeyDown=${e=>{ if(e.key==='Enter') setForm({...t}); }}>
-            <span class="emo">${c?c.emoji:'❔'}</span>
-            <span class="txt"><b style=${{fontWeight:500}}>${c?c.name:'Без категорії'}</b>${t.note && html`<span class="muted"> · ${t.note}</span>`}</span>
+          <div class="list">${g.items.map(t=>{ const lk=txLook(t,catById); return html`<div key=${t.id} class="item click" onClick=${()=>setForm({...t})} role="button" tabIndex="0" onKeyDown=${e=>{ if(e.key==='Enter') setForm({...t}); }}>
+            <span class="emo">${lk.emoji}</span>
+            <span class="txt"><b style=${{fontWeight:500}}>${lk.name}</b>${t.note && html`<span class="muted"> · ${t.note}</span>`}</span>
             <span class=${'amt'+(t.type==='income'?' in':'')}>${t.type==='income'?'+':'−'}${money(t.amount)}</span>
           </div>`; })}</div>
         </div>`)}
@@ -1480,16 +1479,7 @@ function Finance({s}){
     ${tab==='report' && html`<${Report} tx=${tx} catById=${catById} months=${period}/>`}
     ${tab==='capital' && html`<${Capital} s=${s} dist=${dist} setDist=${setDist}/>`}
 
-    ${tab==='cats' && html`<div class="rep-grid">
-      ${[['expense','Категорії витрат'],['income','Категорії доходів']].map(([type,title])=>{ const list=cats.filter(c=>c.type===type);
-        return html`<section key=${type} class="card"><div class="card-head"><h2>${title}</h2><button class="icon-btn" aria-label="Додати категорію" onClick=${()=>setCatForm({id:newId(),name:'',emoji:type==='income'?'💰':'🛒',type})}>${I.plus()}</button></div>
-          <div class="list">${list.length===0 && html`<div class="empty">Категорій ще немає.</div>`}
-          ${list.map(c=>{ const cnt=tx.filter(t=>t.catId===c.id).length; return html`<div key=${c.id} class="item"><span class="emo">${c.emoji}</span><span class="txt">${c.name}</span><span class="muted small">${cnt} ${plural(cnt,'операція','операції','операцій')}</span><button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setCatForm({...c})}>${I.edit()}</button></div>`; })}</div>
-        </section>`; })}
-    </div>`}
-
-    ${form && html`<${TxForm} t=${form} cats=${cats} isNew=${!tx.some(x=>x.id===form.id)} onSave=${saveTx} onDelete=${()=>delTx(form.id)} onClose=${()=>setForm(null)} onNewCat=${()=>{ setForm(null); setTab('cats'); }}/>`}
-    ${catForm && html`<${CatForm} c=${catForm} isNew=${!cats.some(x=>x.id===catForm.id)} onSave=${saveCat} onDelete=${()=>delCat(catForm.id)} onClose=${()=>setCatForm(null)}/>`}
+    ${form && html`<${TxForm} t=${form} tx=${tx} catById=${catById} isNew=${!tx.some(x=>x.id===form.id)} onSave=${saveTx} onDelete=${()=>delTx(form.id)} onClose=${()=>setForm(null)}/>`}
   </${React.Fragment}>`;
 }
 
@@ -1518,35 +1508,24 @@ function Capital({s, dist, setDist}){
   const [sheet,setSheet] = useState(null);
   const [adding,setAdding] = useState(false);
   const [all,setAll] = useState(false);
-  const [rateEd,setRateEd] = useState(null);
+  const [opEd,setOpEd] = useState(null);
   const cells = cap.cells, bal = capBalances(cap);
   const total = cells.reduce((a,c)=>a+bal[c.id],0);
   const idx = Object.fromEntries(cells.map((c,i)=>[c.id,i]));
   const cellById = Object.fromEntries(cells.map(c=>[c.id,c]));
   const so = useSortable(cells.map(c=>c.id), ids=>setSection('capital', c=>({...c, cells:byIds(c.cells, ids)})));
   const mk = todayKey().slice(0,7), mName = MONTHS[new Date().getMonth()].toLowerCase();
-  const rate = cap.rate==null ? 20 : cap.rate;
-  const income = s.finance.tx.filter(t=>t.type==='income' && t.date.startsWith(mk)).reduce((a,t)=>a+t.amount,0);
-  const plan = Math.round(income*rate)/100;
   const monthLog = cap.log.filter(e=>e.date.startsWith(mk));
-  const saved = monthLog.filter(e=>e.amount>0).reduce((a,e)=>a+e.amount,0);
   const net = monthLog.reduce((a,e)=>a+e.amount,0);
-  const left = Math.max(0, Math.round((plan-saved)*100)/100);
-  const pp = plan>0 ? Math.min(100, Math.round(saved/plan*100)) : 0;
-  const shareSum = cells.reduce((a,c)=>a+(Number(c.share)||0),0);
-  const shareOf = c => shareSum>0 ? (Number(c.share)||0)/shareSum : 1/Math.max(1,cells.length);
-  const setRate = v => setSection('capital', c=>({...c, rate:Math.max(0,Math.min(100,v))}));
+  const lastOp = {}; cap.log.forEach(e=>{ const l=lastOp[e.cell]; if(!l || e.date>l.date || (e.date===l.date && (e.at||0)>(l.at||0))) lastOp[e.cell]=e; });
+  const saveOp = op => { setSection('capital', c=>({...c, log:c.log.map(x=>x.id===op.id?op:x)})); setOpEd(null); };
   const delOp = e => undoable('Запис з капіталу видалено','capital', c=>({...c, log:c.log.filter(x=>x.id!==e.id)}));
   const delCell = cell => { setSheet(null); undoable('Фонд «'+cell.name+'» видалено','capital', c=>({...c, cells:c.cells.filter(x=>x.id!==cell.id), log:c.log.filter(x=>x.cell!==cell.id)})); };
   const addFund = cell => { setSection('capital', c=>({...c, cells:[...c.cells, cell]})); setAdding(false); };
   const saveSheet = (cell, op) => { setSection('capital', c=>({...c, cells:c.cells.map(x=>x.id===cell.id?cell:x), log: op ? [...c.log, op] : c.log})); setSheet(null); };
   const hist = cap.log.slice().sort((a,b)=>b.date.localeCompare(a.date) || (b.at||0)-(a.at||0));
   const shownHist = all ? hist : hist.slice(0,10);
-  const strip = total>0 ? cells.filter(c=>bal[c.id]>0).map(c=>({c, w:bal[c.id]})) : cells.map(c=>({c, w:Math.max(.0001,shareOf(c))}));
-  const C = 2*Math.PI*36;
-  const rateChip = rateEd!==null
-    ? html`<label class="rate"><input id="cap-rate" type="text" inputMode="numeric" value=${rateEd} aria-label="Відсоток від доходу" onInput=${e=>setRateEd(e.target.value.replace(/[^\d.,]/g,'').slice(0,4))} onBlur=${()=>{ if(rateEd!==null && rateEd!=='') setRate(parseAmt(rateEd)); setRateEd(null); }} onKeyDown=${e=>{ if(e.key==='Enter') e.target.blur(); }} autoFocus onFocus=${e=>e.target.select()}/>%</label>`
-    : html`<button class="rate" title="Змінити відсоток" aria-label=${'Відсоток від доходу: '+rate+'%. Змінити'} onClick=${()=>setRateEd(String(rate))}>${rate}%</button>`;
+  const strip = total>0 ? cells.filter(c=>bal[c.id]>0).map(c=>({c, w:bal[c.id]})) : cells.map(c=>({c, w:1}));
   return html`<${React.Fragment}>
     <section class="cap-hero" aria-label="Мій капітал">
       <div class="cap-main">
@@ -1554,21 +1533,15 @@ function Capital({s, dist, setDist}){
         <div class="cap-total">${money(total)}</div>
         <div class="cap-delta">${net>0 ? html`<b>+${money(net)}</b> за ${mName}` : net<0 ? 'За '+mName+' знято '+money(-net) : 'За '+mName+' ще нічого не відкладено'}</div>
         <div class=${'cap-strip'+(total>0?'':' ghost')} aria-hidden="true">${strip.map(({c,w})=>html`<i key=${c.id} style=${{'--cc':capColor(c,idx[c.id]),flexGrow:w}}></i>`)}</div>
-        <div class="cap-legend">${cells.map(c=>html`<span key=${c.id} style=${{'--cc':capColor(c,idx[c.id])}}><i></i>${c.name} <b>${total>0 ? Math.round(bal[c.id]/total*100) : Math.round(shareOf(c)*100)}%</b></span>`)}</div>
+        <div class="cap-legend">${cells.map(c=>html`<span key=${c.id} style=${{'--cc':capColor(c,idx[c.id])}}><i></i>${c.name}${total>0 ? html` <b>${Math.round(bal[c.id]/total*100)}%</b>` : ''}</span>`)}</div>
       </div>
-      <div class="cap-plan">
-        <div class="cap-plan-top">
-          <div class="cap-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="36"/><circle class="pr" cx="42" cy="42" r="36" strokeDasharray=${C} strokeDashoffset=${C*(1-pp/100)}/></svg><b>${pp}%</b></div>
-          <div style=${{minWidth:0}}><div class="cap-eyebrow">План на ${mName}</div><h3>Відкладати ${rateChip} доходу</h3></div>
-        </div>
-        ${income>0
-          ? html`<dl><dt>Дохід за ${mName}</dt><dd>${money(income)}</dd><dt>Відкласти ${rate}%</dt><dd>${money(plan)}</dd><dt>Уже відкладено</dt><dd>${money(saved)}</dd></dl>`
-          : html`<p>Додайте доходи в «Операціях», і тут зʼявиться сума, яку варто відкласти цього місяця, та як її розкласти по фондах.</p>`}
-        <button class="btn-mint" onClick=${()=>setDist(left>0?left:true)}>${left>0 ? 'Відкласти '+money(left) : plan>0 ? 'План виконано · відкласти ще' : 'Відкласти'}</button>
+      <div class="cap-side">
+        <button class="btn-mint" onClick=${()=>setDist(true)}>${I.plus()}Покласти</button>
+        <span>${monthLog.length ? monthLog.length+' '+plural(monthLog.length,'запис','записи','записів')+' за '+mName : 'Скільки й коли класти, вирішуєте ви'}</span>
       </div>
     </section>
     <div class=${'funds'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
-      ${so.shown.map(id=>{ const c=cellById[id]; if(!c) return null; const v=bal[id]; const tg=Number(c.target)||0; const gp=tg>0?Math.min(100,Math.round(v/tg*100)):0; const sh=shareOf(c);
+      ${so.shown.map(id=>{ const c=cellById[id]; if(!c) return null; const v=bal[id]; const tg=Number(c.target)||0; const gp=tg>0?Math.min(100,Math.round(v/tg*100)):0; const lo=lastOp[id];
         return html`<article key=${id} class=${'fund'+so.cls(id)} ...${so.bind(id)} role="button" tabIndex="0" style=${{'--cc':capColor(c,idx[id])}}
           onClick=${e=>{ if(e.target.closest && e.target.closest('button')) return; setSheet({id}); }} onKeyDown=${e=>{ if(e.key==='Enter' && e.target===e.currentTarget) setSheet({id}); }} aria-label=${c.name+', '+money(v)}>
           <${CardX} label=${'Видалити фонд «'+c.name+'»'} onDelete=${()=>delCell(c)}/>
@@ -1576,16 +1549,16 @@ function Capital({s, dist, setDist}){
           <div class="fund-amt">${money(v)}</div>
           <div class="fund-goal"><div class="fund-bar"><i style=${{width:gp+'%'}}></i></div>
             <div class="gl">${tg>0 ? html`<span><b>${gp}%</b> від ${money(tg)}</span><span>${v>=tg ? 'ціль досягнута' : 'ще '+money(Math.round((tg-v)*100)/100)}</span>` : html`<span>Ціль не задана</span>`}</div></div>
-          <div class="fund-foot"><span class="fund-share"><b>${Math.round(sh*100)}%</b> відкладень${plan>0 ? html`<br/>≈ ${money(Math.round(plan*sh))} на місяць` : ''}</span>
+          <div class="fund-foot"><span class="fund-share">${lo ? html`Останнє: <b>${lo.amount>0?'+':'−'}${money(Math.abs(lo.amount))}</b><br/>${humanShort(lo.date)}` : 'Ще без записів'}</span>
             <div class="fund-acts" data-nodrag><button aria-label=${'Зняти з «'+c.name+'»'} title="Зняти" onClick=${()=>setSheet({id,mode:'out'})}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button class="in" aria-label=${'Покласти в «'+c.name+'»'} title="Покласти" onClick=${()=>setSheet({id,mode:'in'})}>${I.plus()}</button></div></div>
         </article>`; })}
       ${cells.length<MAX_CELLS && html`<button class="fund add" onClick=${()=>setAdding(true)}><span class="plus">${I.plus()}</span>Новий фонд</button>`}
     </div>
-    ${cells.length>1 && html`<p class="shelf-hint">${canHover() ? 'Натисніть фонд, щоб покласти чи зняти гроші, задати ціль або частку. Фонди можна перетягувати.' : 'Торкніться фонду, щоб покласти чи зняти гроші, задати ціль або частку. Затисніть, щоб перетягнути.'}</p>`}
+    ${cells.length>1 && html`<p class="shelf-hint">${canHover() ? 'Натисніть фонд, щоб покласти чи зняти гроші, перейменувати, змінити іконку або ціль. Фонди можна перетягувати.' : 'Торкніться фонду, щоб покласти чи зняти гроші, перейменувати, змінити іконку або ціль. Затисніть, щоб перетягнути.'}</p>`}
     <section class="card">
       <div class="card-head"><h2>Рух капіталу</h2><span class="muted small">${hist.length} ${plural(hist.length,'запис','записи','записів')}</span></div>
-      ${hist.length===0 && html`<div class="empty">Тут буде історія відкладень. Натисніть «Відкласти», щоб розкласти суму по фондах за частками, або «+» на конкретному фонді.</div>`}
-      <div class="list">${shownHist.map(e=>{ const c=cellById[e.cell]; return html`<div key=${e.id} class="item">
+      ${hist.length===0 && html`<div class="empty">Тут буде історія. Натисніть «+» на фонді або «Покласти», щоб додати гроші. Будь-який запис потім можна змінити.</div>`}
+      <div class="list">${shownHist.map(e=>{ const c=cellById[e.cell]; return html`<div key=${e.id} class="item click" role="button" tabIndex="0" title="Змінити запис" onClick=${ev=>{ if(ev.target.closest && ev.target.closest('.card-x')) return; setOpEd(e); }} onKeyDown=${ev=>{ if(ev.key==='Enter' && ev.target===ev.currentTarget) setOpEd(e); }}>
         <span class="cap-emo">${c ? (c.emoji||'💰') : '·'}</span>
         <span class="txt"><b style=${{fontWeight:500}}>${c?c.name:'Фонд прибрано'}</b><span class="muted"> · ${humanShort(e.date)}${e.note?' · '+e.note:''}</span></span>
         <span class=${'amt'+(e.amount>0?' in':'')}>${e.amount>0?'+':'−'}${money(Math.abs(e.amount))}</span>
@@ -1595,35 +1568,32 @@ function Capital({s, dist, setDist}){
     </section>
     ${sheet && cellById[sheet.id] && html`<${FundSheet} key=${sheet.id+(sheet.mode||'')} c=${cellById[sheet.id]} mode=${sheet.mode} balance=${bal[sheet.id]} onSave=${saveSheet} onDelete=${()=>delCell(cellById[sheet.id])} onClose=${()=>setSheet(null)}/>`}
     ${adding && html`<${FundNew} count=${cells.length} taken=${cells.map(c=>c.name)} onSave=${addFund} onClose=${()=>setAdding(false)}/>`}
-    ${dist && html`<${DistForm} cells=${cells} initial=${typeof dist==='number' ? String(dist) : ''} onClose=${()=>setDist(false)} onSave=${list=>{ setSection('capital', c=>({...c, log:[...c.log, ...list]})); setDist(false); }}/>`}
+    ${opEd && html`<${OpEdit} op=${opEd} cells=${cells} onSave=${saveOp} onDelete=${()=>{ delOp(opEd); setOpEd(null); }} onClose=${()=>setOpEd(null)}/>`}
+    ${dist && html`<${DistForm} cells=${cells} onClose=${()=>setDist(false)} onSave=${list=>{ setSection('capital', c=>({...c, log:[...c.log, ...list]})); setDist(false); }}/>`}
   </${React.Fragment}>`;
 }
 function FundFields({v, up}){
   return html`<${React.Fragment}>
     <label class="field">Назва<input id="fund-name" type="text" value=${v.name} maxLength="40" placeholder="Наприклад: Подорож до Японії" onInput=${e=>up('name',e.target.value)}/></label>
     <${EmojiField} id="fund-emoji" value=${v.emoji} onChange=${x=>up('emoji',x)}/>
-    <div class="two">
-      <label class="field">Ціль, ₴<input id="fund-target" type="text" inputMode="decimal" placeholder="Необовʼязково" value=${v.target} onInput=${e=>up('target',e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
-      <label class="field">Частка відкладень, %<input id="fund-share" type="text" inputMode="decimal" value=${v.share} onInput=${e=>up('share',e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
-    </div>
+    <label class="field">Ціль, ₴<input id="fund-target" type="text" inputMode="decimal" placeholder="Необовʼязково: скільки хочу зібрати" value=${v.target} onInput=${e=>up('target',e.target.value)} style=${{fontFamily:'var(--f-mono)'}}/></label>
     <label class="switch"><input id="fund-locked" type="checkbox" checked=${v.locked} onChange=${e=>up('locked',e.target.checked)}/>Недоторканний: попереджати перед зняттям</label>
   </${React.Fragment}>`;
 }
-const fundFromFields = (base, v) => { const cell={...base, name:v.name.trim(), emoji:(v.emoji||'').trim()||'💰', share:Math.max(0,Math.min(100,parseAmt(v.share)))}; const tg=parseAmt(v.target);
+const fundFromFields = (base, v) => { const cell={...base, name:v.name.trim(), emoji:(v.emoji||'').trim()||'💰'}; delete cell.share; const tg=parseAmt(v.target);
   if(tg>0) cell.target=tg; else delete cell.target; if(v.locked) cell.locked=true; else delete cell.locked; return cell; };
 function FundNew({count, taken, onSave, onClose}){
-  const [v,setV] = useState({name:'',emoji:'💰',target:'',share:'10',locked:false});
+  const [v,setV] = useState({name:'',emoji:'💰',target:'',locked:false});
   const up = (k,x) => setV(o=>({...o,[k]:x}));
   const presets = FUND_PRESETS.filter(p=>!taken.includes(p.name));
   return html`<${Modal} title="Новий фонд" onClose=${onClose}
     foot=${html`<span></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>onSave(fundFromFields({id:newId(), color:CAP_COLORS[count%CAP_COLORS.length]}, v))}>Створити</${Btn}></div>`}>
-    ${presets.length>0 && html`<div class="presets" role="group" aria-label="Готові фонди">${presets.map(p=>html`<button type="button" key=${p.name} aria-pressed=${v.name===p.name} onClick=${()=>setV(o=>({...o,name:p.name,emoji:p.emoji,share:String(p.share),locked:!!p.locked}))}><span>${p.emoji}</span>${p.name}</button>`)}</div>`}
+    ${presets.length>0 && html`<div class="presets" role="group" aria-label="Готові фонди">${presets.map(p=>html`<button type="button" key=${p.name} aria-pressed=${v.name===p.name} onClick=${()=>setV(o=>({...o,name:p.name,emoji:p.emoji,locked:!!p.locked}))}><span>${p.emoji}</span>${p.name}</button>`)}</div>`}
     <${FundFields} v=${v} up=${up}/>
-    <p class="muted small" style=${{margin:0}}>Частка показує, яку долю від кожного відкладення отримує цей фонд. Частки всіх фондів рахуються відносно одна одної.</p>
   </${Modal}>`;
 }
 function FundSheet({c,mode,balance,onSave,onDelete,onClose}){
-  const [v,setV] = useState({name:c.name, emoji:c.emoji||'💰', target:c.target?String(c.target):'', share:String(c.share==null?10:c.share), locked:!!c.locked});
+  const [v,setV] = useState({name:c.name, emoji:c.emoji||'💰', target:c.target?String(c.target):'', locked:!!c.locked});
   const up = (k,x) => setV(o=>({...o,[k]:x}));
   const [t,setT] = useState(mode||'in'); const [amount,setAmount] = useState(''); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
   const [armed,setArmed] = useState(false);
@@ -1646,72 +1616,61 @@ function FundSheet({c,mode,balance,onSave,onDelete,onClose}){
     ${armed && balance>0 && html`<p class="small" style=${{margin:0,color:'var(--danger)'}}>Разом з фондом зникнуть і його записи. Після видалення буде 6 секунд, щоб натиснути «Повернути».</p>`}
   </${Modal}>`;
 }
-function splitByShares(total, cells){
-  const sh = cells.map(c=>Math.max(0, Number(c.share)||0)); const sum = sh.reduce((a,b)=>a+b,0);
-  const w = sum>0 ? sh.map(x=>x/sum) : cells.map(()=>1/cells.length);
-  const out = w.map(x=>Math.floor(total*x*100)/100);
-  let rest = Math.round((total - out.reduce((a,b)=>a+b,0))*100);
-  for(let i=0; rest>0 && i<out.length*4; i++){ const j=i%out.length; if(w[j]>0){ out[j]=Math.round((out[j]+.01)*100)/100; rest--; } }
-  return out;
-}
-function DistForm({cells,initial,onSave,onClose}){
-  const [total,setTotal] = useState(initial||''); const [manual,setManual] = useState(null); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
-  const t = parseAmt(total);
-  const auto = splitByShares(Math.max(0,t), cells);
-  const vals = manual || auto.map(x=>x?String(x):'');
+function DistForm({cells,onSave,onClose}){
+  const [vals,setVals] = useState(()=>cells.map(()=>'')); const [date,setDate] = useState(todayKey()); const [note,setNote] = useState('');
   const nums = vals.map(parseAmt);
-  const put = nums.reduce((a,b)=>a+b,0);
-  const left = Math.round((t-put)*100)/100;
-  const ok = put>0 && nums.every(x=>x>=0) && date && (t<=0 || left>=0);
-  const setCell = (i,v) => setManual(vals.map((x,j)=>j===i?v:x));
-  const shareSum = cells.reduce((a,c)=>a+(Number(c.share)||0),0);
-  return html`<${Modal} title="Відкласти в капітал" onClose=${onClose}
-    foot=${html`${manual ? html`<${Btn} kind="ghost" onClick=${()=>setManual(null)}>За частками</${Btn}>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>{ const at=Date.now(), batch=newId(); onSave(cells.map((c,i)=>({id:newId(),cell:c.id,amount:nums[i],date,note:note.trim(),at,batch})).filter(e=>e.amount>0)); }}>Відкласти</${Btn}></div>`}>
-    <div class="two">
-      <label class="field">Сума, ₴<input id="dist-total" type="text" inputMode="decimal" placeholder="0" value=${total} onInput=${e=>{ setTotal(e.target.value); setManual(null); }} autoFocus onFocus=${e=>e.target.select()} style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
-      <label class="field">Дата<input id="dist-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
-    </div>
-    <div class="list">${cells.map((c,i)=>html`<label key=${c.id} class="dist-row" style=${{'--cc':capColor(c,i)}}>
-      <span style=${{textAlign:'center'}}>${c.emoji||'💰'}</span>
+  const put = Math.round(nums.reduce((a,b)=>a+b,0)*100)/100;
+  const ok = put>0 && nums.every(x=>x>=0) && date;
+  return html`<${Modal} title="Покласти в капітал" onClose=${onClose}
+    foot=${html`<span class="muted small">Разом: <b class="num" style=${{color:'var(--ink)'}}>${money(put)}</b></span><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>{ const at=Date.now(), batch=newId(); onSave(cells.map((c,i)=>({id:newId(),cell:c.id,amount:nums[i],date,note:note.trim(),at,batch})).filter(e=>e.amount>0)); }}>Покласти</${Btn}></div>`}>
+    <p class="muted small" style=${{margin:0}}>Впишіть суму навпроти фондів, куди кладете. Решту залиште порожніми.</p>
+    <div class="list">${cells.map((c,i)=>html`<label key=${c.id} class="dist-row">
+      <span style=${{textAlign:'center',fontSize:'18px'}}>${c.emoji||'💰'}</span>
       <span style=${{minWidth:0,overflowWrap:'anywhere'}}>${c.name}</span>
-      <span class="muted small num" style=${{textAlign:'right'}}>${shareSum>0 ? Math.round((Number(c.share)||0)/shareSum*100) : Math.round(100/cells.length)}%</span>
-      <input id=${'dist-'+c.id} type="text" inputMode="decimal" placeholder="0" value=${vals[i]} onInput=${e=>setCell(i,e.target.value)} aria-label=${'Сума в «'+c.name+'»'}/>
+      <input id=${'dist-'+c.id} type="text" inputMode="decimal" placeholder="0" value=${vals[i]} onInput=${e=>{ const x=e.target.value; setVals(l=>l.map((y,j)=>j===i?x:y)); }} autoFocus=${i===0} aria-label=${'Сума в «'+c.name+'»'}/>
     </label>`)}</div>
-    <div class="dist-sum"><span class="muted">Розподілено: <b class="num" style=${{color:'var(--ink)'}}>${money(put)}</b></span>${t>0 && left!==0 && html`<span class=${left<0?'warn':'muted'}>${left>0 ? 'Ще не розподілено: '+money(left) : 'Більше за суму на '+money(-left)}</span>`}</div>
-    <label class="field">Коментар<input id="dist-note" type="text" value=${note} placeholder="Наприклад: 20% із зарплати" onInput=${e=>setNote(e.target.value)}/></label>
-    <p class="muted small" style=${{margin:0}}>Сума ділиться між фондами за їхніми частками. Будь-яку суму можна виправити вручну.</p>
+    <div class="two">
+      <label class="field">Дата<input id="dist-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
+      <label class="field">Коментар<input id="dist-note" type="text" value=${note} placeholder="Необовʼязково" onInput=${e=>setNote(e.target.value)}/></label>
+    </div>
   </${Modal}>`;
 }
-function TxForm({t,cats,isNew,onSave,onDelete,onClose,onNewCat}){
-  const [v,setV] = useState({...t, amount: t.amount===''?'':String(t.amount)}); const up=(k,x)=>setV(o=>({...o,[k]:x}));
-  const list = cats.filter(c=>c.type===v.type);
-  const amt = parseFloat(String(v.amount).replace(',','.'));
+function OpEdit({op,cells,onSave,onDelete,onClose}){
+  const [cell,setCell] = useState(op.cell); const [t,setT] = useState(op.amount<0?'out':'in');
+  const [amount,setAmount] = useState(String(Math.abs(op.amount))); const [date,setDate] = useState(op.date); const [note,setNote] = useState(op.note||'');
+  const amt = parseAmt(amount); const ok = amt>0 && date && cells.some(c=>c.id===cell);
+  return html`<${Modal} title="Запис у капіталі" onClose=${onClose}
+    foot=${html`<${DeleteBtn} onConfirm=${onDelete}/><div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>onSave({...op, cell, amount:t==='out'?-amt:amt, date, note:note.trim()})}>Зберегти</${Btn}></div>`}>
+    <div class="seg" role="group" aria-label="Дія"><button aria-pressed=${t==='in'} onClick=${()=>setT('in')}>Поклав</button><button aria-pressed=${t==='out'} onClick=${()=>setT('out')}>Зняв</button></div>
+    <div class="presets" role="group" aria-label="Фонд">${cells.map(c=>html`<button type="button" key=${c.id} aria-pressed=${cell===c.id} onClick=${()=>setCell(c.id)}><span>${c.emoji||'💰'}</span>${c.name}</button>`)}</div>
+    <div class="two">
+      <label class="field">Сума, ₴<input id="op-amount" type="text" inputMode="decimal" value=${amount} onInput=${e=>setAmount(e.target.value)} autoFocus style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
+      <label class="field">Дата<input id="op-date" type="date" value=${date} onInput=${e=>setDate(e.target.value)}/></label>
+    </div>
+    <label class="field">Коментар<input id="op-note" type="text" value=${note} placeholder="Необовʼязково" onInput=${e=>setNote(e.target.value)}/></label>
+  </${Modal}>`;
+}
+// Finance entries carry their own icon and name (old entries fall back to their former category).
+function txLook(t, catById){ const c=catById[t.catId]; return {emoji:(t.emoji||'').trim() || (c&&c.emoji) || (t.type==='income'?'💰':'💸'), name:(t.label||'').trim() || (c&&c.name) || (t.note||'').trim() || (t.type==='income'?'Дохід':'Витрата')}; }
+function TxForm({t,tx,catById,isNew,onSave,onDelete,onClose}){
+  const init = () => { const c=catById[t.catId]; return {...t, amount: t.amount===''?'':String(t.amount), emoji: t.emoji || (c?c.emoji:'') || (t.type==='income'?'💰':'💸'), label: t.label || (c?c.name:'')}; };
+  const [v,setV] = useState(init); const up=(k,x)=>setV(o=>({...o,[k]:x}));
+  const amt = parseFloat(String(v.amount).replace(/\s/g,'').replace(',','.'));
   const ok = amt>0 && v.date;
-  const setType = type => setV(o=>({...o,type,catId: (cats.find(c=>c.type===type&&c.id===o.catId)||cats.find(c=>c.type===type)||{}).id||''}));
+  const recent = useMemo(()=>{ const seen=new Set(), out=[]; tx.filter(x=>x.type===v.type).slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(x=>{ const lk=txLook(x,catById); const k=lk.name.toLowerCase(); if(seen.has(k)||out.length>=10) return; seen.add(k); out.push(lk); }); return out; },[tx,v.type]);
+  const setType = type => setV(o=>({...o,type, emoji: (o.emoji==='💰'||o.emoji==='💸') ? (type==='income'?'💰':'💸') : o.emoji}));
+  const save = () => { const {catId,...rest}=v; const out={...rest, amount:Math.round(amt*100)/100, emoji:(v.emoji||'').trim()||(v.type==='income'?'💰':'💸'), label:(v.label||'').trim(), note:(v.note||'').trim()}; onSave(out); };
   return html`<${Modal} title=${isNew?(v.type==='income'?'Новий дохід':'Нова витрата'):'Операція'} onClose=${onClose}
-    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${()=>onSave({...v,amount:Math.round(amt*100)/100})}>Зберегти</${Btn}></div>`}>
+    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!ok} onClick=${save}>Зберегти</${Btn}></div>`}>
     <div class="seg" role="group" aria-label="Тип"><button aria-pressed=${v.type==='expense'} onClick=${()=>setType('expense')}>Витрата</button><button aria-pressed=${v.type==='income'} onClick=${()=>setType('income')}>Дохід</button></div>
     <div class="two">
       <label class="field">Сума, ₴<input id="tx-amount" type="text" inputMode="decimal" placeholder="0" value=${v.amount} onInput=${e=>up('amount',e.target.value)} autoFocus style=${{fontFamily:'var(--f-mono)',fontSize:'20px'}}/></label>
       <label class="field">Дата<input id="tx-date" type="date" value=${v.date} onInput=${e=>up('date',e.target.value)}/></label>
     </div>
-    <div class="field" style=${{display:'flex',flexDirection:'column',gap:'6px'}}><span class="muted small">Категорія</span>
-      <div class="emoji-picks" style=${{gap:'6px'}}>
-        ${list.map(c=>html`<button key=${c.id} type="button" aria-pressed=${v.catId===c.id} onClick=${()=>up('catId',c.id)} style=${{width:'auto',padding:'0 12px',fontSize:'14px',display:'inline-flex',alignItems:'center',gap:'6px'}}><span style=${{fontSize:'17px'}}>${c.emoji}</span>${c.name}</button>`)}
-        <button type="button" onClick=${onNewCat} style=${{width:'auto',padding:'0 12px',fontSize:'14px'}}>+ Нова категорія</button>
-      </div>
-    </div>
-    <label class="field">Коментар<input id="tx-note" type="text" value=${v.note} placeholder="Необовʼязково" onInput=${e=>up('note',e.target.value)}/></label>
-  </${Modal}>`;
-}
-function CatForm({c,isNew,onSave,onDelete,onClose}){
-  const [v,setV] = useState(c); const up=(k,x)=>setV(o=>({...o,[k]:x}));
-  return html`<${Modal} title=${isNew?'Нова категорія':'Категорія'} onClose=${onClose}
-    foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>onSave({...v,name:v.name.trim(),emoji:v.emoji||'•'})}>Зберегти</${Btn}></div>`}>
-    <div class="seg" role="group" aria-label="Тип"><button aria-pressed=${v.type==='expense'} onClick=${()=>up('type','expense')}>Витрати</button><button aria-pressed=${v.type==='income'} onClick=${()=>up('type','income')}>Доходи</button></div>
-    <label class="field">Назва<input id="cat-name" type="text" value=${v.name} placeholder="Наприклад: Кафе" onInput=${e=>up('name',e.target.value)} autoFocus/></label>
-    <${EmojiField} id="cat-emoji" value=${v.emoji} onChange=${x=>up('emoji',x)}/>
-    ${!isNew && html`<p class="muted small" style=${{margin:0}}>Якщо видалити категорію, її операції залишаться з позначкою «Без категорії».</p>`}
+    <label class="field">${v.type==='income'?'Звідки':'На що'}<input id="tx-label" type="text" maxLength="60" value=${v.label} placeholder=${v.type==='income'?'Наприклад: Зарплата':'Наприклад: Кава'} onInput=${e=>up('label',e.target.value)}/></label>
+    ${recent.length>0 && html`<div class="presets" role="group" aria-label="Нещодавні">${recent.map(r=>html`<button type="button" key=${r.name} aria-pressed=${v.label===r.name && v.emoji===r.emoji} onClick=${()=>setV(o=>({...o,label:r.name,emoji:r.emoji}))}><span>${r.emoji}</span>${r.name}</button>`)}</div>`}
+    <${EmojiField} id="tx-emoji" value=${v.emoji} onChange=${x=>up('emoji',x)}/>
+    <label class="field">Коментар<input id="tx-note" type="text" value=${v.note||''} placeholder="Необовʼязково" onInput=${e=>up('note',e.target.value)}/></label>
   </${Modal}>`;
 }
 function Report({tx, catById, months}){
@@ -1721,8 +1680,8 @@ function Report({tx, catById, months}){
   const list = tx.filter(t=>t.date>=startKey && t.date<=endKey);
   const totIn = list.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
   const totOut = list.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
-  const byCat = type => { const m={}; list.filter(t=>t.type===type).forEach(t=>{ m[t.catId]=(m[t.catId]||0)+t.amount; });
-    return Object.entries(m).map(([id,v])=>({id,v,c:catById[id]})).sort((a,b)=>b.v-a.v); };
+  const byCat = type => { const m={}; list.filter(t=>t.type===type).forEach(t=>{ const lk=txLook(t,catById); const k=lk.name.toLowerCase(); if(!m[k]) m[k]={id:k,v:0,c:lk}; m[k].v+=t.amount; });
+    return Object.values(m).sort((a,b)=>b.v-a.v); };
   const outCats = byCat('expense'), inCats = byCat('income');
   const mList = Array.from({length:months},(_,i)=>{ const d=new Date(start.getFullYear(), start.getMonth()+i, 1); const p=d.getFullYear()+'-'+pad(d.getMonth()+1);
     const ml=list.filter(t=>t.date.startsWith(p)); return {label:MONTHS_SHORT[d.getMonth()], inc:ml.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0), out:ml.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0)}; });
@@ -1731,7 +1690,7 @@ function Report({tx, catById, months}){
   const y = v => T + (H-T-B) * (1 - v/max);
   const avg = totOut / months;
   const CatList = ({items,total,inc}) => html`<div>${items.length===0 && html`<div class="empty">За цей період записів немає.</div>`}
-    ${items.map(({id,v,c})=>html`<div key=${id} class=${'catbar'+(inc?' inc':'')}><span class="emo">${c?c.emoji:'❔'}</span><span style=${{minWidth:0,overflowWrap:'anywhere'}}>${c?c.name:'Без категорії'} <span class="muted small num">${Math.round(v/total*100)}%</span></span><span class="amt">${money(v)}</span><div class="track"><i style=${{width:(v/total*100)+'%'}}></i></div></div>`)}</div>`;
+    ${items.map(({id,v,c})=>html`<div key=${id} class=${'catbar'+(inc?' inc':'')}><span class="emo">${c.emoji}</span><span style=${{minWidth:0,overflowWrap:'anywhere'}}>${c.name} <span class="muted small num">${Math.round(v/total*100)}%</span></span><span class="amt">${money(v)}</span><div class="track"><i style=${{width:(v/total*100)+'%'}}></i></div></div>`)}</div>`;
   return html`<${React.Fragment}>
     <div class="kpis">
       <div class="card kpi"><div class="muted small">Доходи · ${humanShort(startKey)} — ${humanShort(endKey)}</div><div class="v num">${money(totIn)}</div></div>
