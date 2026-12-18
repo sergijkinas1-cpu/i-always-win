@@ -2248,6 +2248,20 @@ function App(){
   </div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+// The owner asked to keep the notebook after the wipe: bring notes and note groups back from this device's hidden copy, once.
+(function restoreNotes(){
+  try{
+    if(lsGet('restored:notes')) return;
+    const raw = localStorage.getItem(LS+'backup:'+EPOCH); if(!raw){ lsSet('restored:notes', true); return; }
+    const bk = JSON.parse(raw);
+    const read = k => { try{ const v = bk[LS+k]; return v ? JSON.parse(v) : []; }catch(e){ return []; } };
+    const union = (cur, old) => { const have = new Set((cur||[]).map(x=>x&&x.id)); return [...(cur||[]), ...old.filter(x=>x && !have.has(x.id))]; };
+    const notes = read('notes'), groups = read('noteGroups');
+    if(Array.isArray(groups) && groups.length) setSection('noteGroups', g=>union(g, groups));
+    if(Array.isArray(notes) && notes.length) setSection('notes', n=>union(n, notes));
+    lsSet('restored:notes', true);
+  }catch(e){}
+})();
 initSync();
 initCloud();
 if('serviceWorker' in navigator && location.protocol!=='file:' && !(window.claude && typeof window.claude.use==='function')){
