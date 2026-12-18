@@ -664,10 +664,7 @@ const nf = new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
 const money = n => nf.format(Math.round(n*100)/100)+' ₴';
 // The win system started at this exact moment (Kyiv time). LOCKED: never move it, never restart it, not even on request.
 const START_AT = '2026-12-18T07:25:00+02:00';
-const START_HUMAN = '18.12.2026, 07:25';
-const startDay = () => Math.max(1, Math.floor((Date.now()-new Date(START_AT).getTime())/86400000)+1);
-const startRun = () => { const ms=Math.max(0, Date.now()-new Date(START_AT).getTime()); const d=Math.floor(ms/86400000), h=Math.floor(ms%86400000/3600000), m=Math.floor(ms%3600000/60000);
-  return (d ? d+' '+plural(d,'день','дні','днів')+' ' : '')+h+' год '+m+' хв'; };
+const START_HUMAN = '18.12.2026';
 const newId = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 
 /* ---------- store: localStorage cache + private per-person cloud copy ---------- */
@@ -871,6 +868,7 @@ async function syncNow(){
     CLOUD.last = Date.now(); lsSet('sync:last', CLOUD.last);
     cloudStatus('synced');
     fetchMissingImages();
+    restoreFirstNotebook();
   }catch(e){
     cloudStatus(navigator.onLine===false ? 'offline' : 'error', String(e && e.message || e));
   }
@@ -887,6 +885,19 @@ async function fetchMissingImages(){
       store.state = {...store.state, dreams:v}; lsSet('dreams', v); emit();
     }catch(e){}
   }
+}
+// Once per device: bring back the notebook from the app's first version (served only to the owner's sync code).
+async function restoreFirstNotebook(){
+  if(lsGet('restored:first-notebook')) return;
+  try{
+    const r = await fetch('/api/restore', {cache:'no-store', headers:{'x-sync-key':CLOUD.code}});
+    if(!r.ok) return;
+    const d = await r.json();
+    const union = (cur, old) => { const have = new Set((cur||[]).map(x=>x&&x.id)); return [...(cur||[]), ...(old||[]).filter(x=>x && !have.has(x.id))]; };
+    if(Array.isArray(d.noteGroups)) setSection('noteGroups', g=>union(g, d.noteGroups));
+    if(Array.isArray(d.notes)) setSection('notes', n=>union(n, d.notes));
+    lsSet('restored:first-notebook', true);
+  }catch(e){}
 }
 function scheduleSync(ms){ if(!CLOUD.code) return; clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(syncNow, ms==null?1500:ms); }
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -2137,7 +2148,7 @@ function Settings({s}){
     <section class="card start-card">
       <div class="card-head"><h2>Старт системи</h2><span class="tag">${I.lock()} закріплено</span></div>
       <div class="start-big num">${START_HUMAN}</div>
-      <p class="muted small" style=${{margin:0}}>Система перемог стартувала ${START_HUMAN} і йде вже <b>${startRun()}</b>. Дату старту не можна перенести чи почати заново: кожен день із цієї миті рахується.</p>
+      <p class="muted small" style=${{margin:0}}>Система перемог стартувала ${START_HUMAN}. Дату старту не можна перенести чи почати заново.</p>
     </section>
     <section class="card">
       <div class="card-head"><h2>Резервна копія</h2></div>
@@ -2213,7 +2224,7 @@ function App(){
   const sc = store.sync==='synced' ? 'ok' : (store.sync==='error'||store.sync==='full'||store.sync==='offline') ? 'bad' : '';
   return html`<div class="app">
     <aside class="side">
-      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since" title=${"Старт закріплено: "+START_HUMAN}>старт ${START_HUMAN}<br/>день ${startDay()}</small></div>
+      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since" title="Старт закріплено">старт ${START_HUMAN}</small></div>
       <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}><span class="nav-ind" ref=${indRef} aria-hidden="true"></span>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=> navEd && navEd.id===p.id
         ? html`<form key=${p.id} class=${'nav-ed'+(p.bottom&&i===PAGES.length-1?' bottom':'')} onSubmit=${e=>{ e.preventDefault(); e.target.querySelector('input').blur(); }}>${p.icon()}<input id=${'nav-ed-'+p.id} type="text" maxLength="40" value=${navEd.v} placeholder=${p.label} aria-label=${'Назва розділу «'+p.label+'»'} onInput=${e=>{ const v=e.target.value; setNavEd(x=>x&&{...x,v}); }} onBlur=${commitNav} onKeyDown=${e=>{ if(e.key==='Escape'){ navSkip.current=true; setNavEd(null); } }} autoFocus onFocus=${e=>e.target.select()}/></form>`
         : html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)} onDblClick=${()=>startNav(p.id)}>${p.icon()}<span class="lg">${customName(p.id,ui)||p.label}</span><span class="sm">${customName(p.id,ui)||p.short||p.label}</span><span class="nav-ren" data-nodrag role="button" aria-label=${'Перейменувати «'+(customName(p.id,ui)||p.label)+'»'} title="Перейменувати" onPointerDown=${e=>e.stopPropagation()} onClick=${e=>{ e.stopPropagation(); startNav(p.id); }}>${I.edit()}</span></button>`)}</nav>
