@@ -1,10 +1,10 @@
 // I Always Win: offline cache. Bump VERSION on every release.
-const VERSION = 'iaw-v26';
+const VERSION = 'iaw-v27';
 const CORE = [
   '/', '/index.html', '/manifest.webmanifest',
   '/vendor/react.production.min.js', '/vendor/react-dom.production.min.js', '/vendor/htm.umd.js',
-  '/icons/logo.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png',
-  '/icons/apple-touch-icon.png', '/icons/favicon-32.png'
+  '/icons/app/logo.svg', '/icons/app/icon-192.png', '/icons/app/icon-512.png', '/icons/app/maskable-512.png',
+  '/icons/app/apple-touch-icon.png', '/icons/app/favicon-32.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
