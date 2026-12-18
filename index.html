@@ -52,6 +52,8 @@ button{cursor:pointer}
 .brand span{color:var(--panel-muted)}
 .brand small{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.02em;text-transform:none;color:var(--panel-muted);margin-top:10px;font-weight:400}
 .brand small.since{margin-top:4px;opacity:.55}
+.start-big{font-family:var(--f-display);font-size:34px;font-weight:700;letter-spacing:-.03em;margin:6px 0 10px}
+.start-card .tag svg{width:13px;height:13px}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--panel-muted);padding:11px 12px;border-radius:999px;font-weight:500;text-align:left;font-size:15px}
 .nav button:hover{color:var(--panel-fg);background:var(--panel-line)}
@@ -578,6 +580,24 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .btn:active,.check:active,.day:active{transform:scale(.97)}
 .habit .done-today{margin-left:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.rep{display:grid;place-items:center;color:var(--muted);opacity:.7}
+.rep svg{width:15px;height:15px}
+.list-join{border-top:1px solid var(--line)}
+.chip-tog{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:0 14px;font-size:14px;cursor:pointer;min-height:44px}
+.chip-tog svg{width:16px;height:16px}
+.chip-tog.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.hgoal{gap:8px}
+.hg-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;border:0;background:transparent;padding:2px 0;text-align:left;color:inherit;cursor:pointer;font:inherit}
+.hg-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.hg-top b{overflow-wrap:anywhere}
+.hg-main .bar{display:block;flex:none;min-width:0;width:100%;height:8px}
+.win-add{display:flex;flex-direction:column;gap:10px}
+.win-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--mint-ink);flex:none}
+.win-ico svg{width:15px;height:15px}
+.gwins{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--line);background:transparent;border-radius:999px;padding:8px 14px;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.gwins svg{width:16px;height:16px}
+.gwins b{font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -642,6 +662,12 @@ function plural(n, one, few, many){ const a=Math.abs(n)%100, b=a%10; if(a>10&&a<
 const dayWord = n => plural(n,'день','дні','днів');
 const nf = new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
 const money = n => nf.format(Math.round(n*100)/100)+' ₴';
+// The win system started at this exact moment (Kyiv time). LOCKED: never move it, never restart it, not even on request.
+const START_AT = '2026-12-18T07:25:00+02:00';
+const START_HUMAN = '18.12.2026, 07:25';
+const startDay = () => Math.max(1, Math.floor((Date.now()-new Date(START_AT).getTime())/86400000)+1);
+const startRun = () => { const ms=Math.max(0, Date.now()-new Date(START_AT).getTime()); const d=Math.floor(ms/86400000), h=Math.floor(ms%86400000/3600000), m=Math.floor(ms%3600000/60000);
+  return (d ? d+' '+plural(d,'день','дні','днів')+' ' : '')+h+' год '+m+' хв'; };
 const newId = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 
 /* ---------- store: localStorage cache + private per-person cloud copy ---------- */
@@ -667,6 +693,21 @@ function lsGet(k){ try{ const s=localStorage.getItem(LS+k); return s?JSON.parse(
 function lsSet(k,v){ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} }
 const clone = v => JSON.parse(JSON.stringify(v));
 
+// Full wipe released on 18.12.2026: every device clears itself once on its first load of this version,
+// and cloud copies written before it are ignored (and overwritten). A hidden local copy is kept just in case.
+const EPOCH = 'wipe-2026-12-18';
+(function wipeOnce(){
+  try{
+    if(localStorage.getItem(LS+'epoch')===JSON.stringify(EPOCH)) return;
+    const keep = ['sync:code'];
+    const backup = {};
+    Object.keys(localStorage).filter(k=>k.startsWith(LS) && !k.startsWith(LS+'backup:')).forEach(k=>{ backup[k]=localStorage.getItem(k); });
+    Object.keys(backup).forEach(k=>{ if(!keep.includes(k.slice(LS.length))) localStorage.removeItem(k); });
+    try{ localStorage.setItem(LS+'backup:'+EPOCH, JSON.stringify(backup)); }
+    catch(e){ try{ delete backup[LS+'dreams']; localStorage.setItem(LS+'backup:'+EPOCH, JSON.stringify(backup)); }catch(e2){} }
+    localStorage.setItem(LS+'epoch', JSON.stringify(EPOCH));
+  }catch(e){}
+})();
 const store = {state:{}, listeners:new Set(), sync:'local', dirty:{}, timers:{}, writing:{}, again:{}, refs:{}};
 store.at = {};
 SECTIONS.forEach(s => { const v = lsGet(s); store.state[s] = v===undefined ? clone(DEFAULTS[s]) : v; store.at[s] = lsGet('at:'+s) || 0; });
@@ -796,10 +837,11 @@ async function syncNow(){
     const imgs = new Set(lsGet('sync:imgs') || []);
     let merged, startLocal;
     for(let attempt=0;;attempt++){
-      const {state:remote, etag} = await (await cloudReq('/api/sync')).json();
+      const got = await (await cloudReq('/api/sync')).json(); const etag = got.etag;
+      const remote = got.state && got.state.epoch===EPOCH ? got.state : null;   // copies from before the wipe don't count
       startLocal = stripState(store.state);
-      const base = lsGet('sync:base') || {};
-      merged = {};
+      const base = remote ? (lsGet('sync:base') || {}) : {};
+      merged = {epoch:EPOCH};
       SECTIONS.forEach(sec => {
         const l = startLocal[sec], r = remote ? remote[sec] : undefined;
         merged[sec] = r===undefined ? l : merge3(base[sec], l, r);
@@ -902,6 +944,7 @@ const I = {
   folder: () => sv(html`<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>`),
   gear: () => sv(html`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>`),
   pin: () => sv(html`<path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/>`),
+  repeat: () => sv(html`<path d="M17 3.5 20 6.5l-3 3"/><path d="M4 11.5v-1a4 4 0 0 1 4-4h12M7 20.5l-3-3 3-3"/><path d="M20 12.5v1a4 4 0 0 1-4 4H4"/>`),
   lock: () => sv(html`<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>`)
 };
 
@@ -1016,11 +1059,11 @@ function CardX({label, onDelete, inline}){
 }
 
 /* ---------- Home: plans for the day ---------- */
-function habitsForDay(habits, k){ return habits.filter(h => h.kind!=='bad' && h.daily!==false && (!h.since || h.since<=k)); }
+function habitsForDay(habits, k){ return habits.filter(h => h.kind!=='bad' && h.daily!==false && (!h.since || h.since<=k) && (!h.until || k<=h.until)); }
 
 const lsUi = () => lsGet('ui:folded') || {};
 // Home block titles can be renamed in place; stored in ui.blockNames and synced.
-const BLOCK_DEF = {habits:'Щоденні звички', tasks:'Мої справи'};
+const BLOCK_DEF = {plans:'Плани на день', goals:'Цілі'};
 const setBlockName = (id,v) => setSection('ui', u=>{ const b={...((u&&u.blockNames)||{})}; if(v && v!==BLOCK_DEF[id]) b[id]=v; else delete b[id]; return {...(u||{}), blockNames:b}; });
 function Fold({id, title, defTitle, onRename, extra, children, folded, onToggle}){
   const [ed,setEd] = useState(false); const [v,setV] = useState(title); const skip = useRef(false);
@@ -1032,16 +1075,50 @@ function Fold({id, title, defTitle, onRename, extra, children, folded, onToggle}
     <div id=${'fold-'+id} hidden=${folded}>${children}</div>
   </section>`;
 }
+const winWord = n => plural(n,'перемога','перемоги','перемог');
+const goalWins = g => Array.isArray(g.wins) ? g.wins : [];
+const goalSort = (a,b) => (b.pinned?1:0)-(a.pinned?1:0) || (a.deadline||'9999').localeCompare(b.deadline||'9999');
+// A goal's folder of wins: each win is something done that brings the goal closer. It can also close one of the goal's stages.
+function WinsModal({g, onClose}){
+  const tk = todayKey();
+  const [text,setText] = useState(''); const [date,setDate] = useState(tk); const [step,setStep] = useState('');
+  const wins = goalWins(g).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const open = (g.steps||[]).filter(x=>!x.done);
+  const patch = fn => setSection('goals', l=>l.map(x=>x.id===g.id?fn(x):x));
+  const add = e => { e.preventDefault(); const t=text.trim(); if(!t) return;
+    patch(x=>{ const w={id:newId(),text:t,date:date||tk}; if(step) w.step=step; return {...x, wins:[...goalWins(x), w], steps: step ? (x.steps||[]).map(y=>y.id===step?{...y,done:true}:y) : x.steps}; });
+    setText(''); setStep(''); setDate(tk); };
+  const del = w => undoable('Перемогу прибрано','goals', l=>l.map(x=>x.id===g.id ? {...x, wins:goalWins(x).filter(y=>y.id!==w.id)} : x));
+  return html`<${Modal} title="Папка перемог" onClose=${onClose} foot=${html`<span class="muted small">${wins.length} ${winWord(wins.length)} наближають до цілі</span><${Btn} kind="ghost" onClick=${onClose}>Готово</${Btn}>`}>
+    <p class="muted small" style=${{margin:0}}>Ціль «${g.title}»</p>
+    <form class="win-add" onSubmit=${add}>
+      <label class="field">Нова перемога<input id="win-text" type="text" value=${text} placeholder="Що вдалося зробити?" onInput=${e=>setText(e.target.value)} autoFocus/></label>
+      <div class="row" style=${{alignItems:'flex-end'}}>
+        <label class="field" style=${{flex:'0 0 auto'}}>Коли<input id="win-date" type="date" value=${date} max=${tk} onInput=${e=>setDate(e.target.value)}/></label>
+        <${Btn} type="submit" arrow disabled=${!text.trim()}>Додати в папку</${Btn}>
+      </div>
+      ${open.length>0 && html`<div class="field"><span class="muted small">Закриває етап (за бажанням)</span><div class="presets" role="group" aria-label="Етап">${open.map(x=>html`<button type="button" key=${x.id} aria-pressed=${step===x.id} onClick=${()=>setStep(step===x.id?'':x.id)}>${x.text}</button>`)}</div></div>`}
+    </form>
+    <div class="list wins">
+      ${wins.length===0 && html`<div class="empty">Папка поки порожня. Кожна перемога, навіть маленька, ляже сюди і наблизить тебе до цілі.</div>`}
+      ${wins.map(w=>{ const st=(g.steps||[]).find(x=>x.id===w.step); return html`<div key=${w.id} class="item">
+        <span class="win-ico">${I.star()}</span>
+        <span class="txt"><b>${w.text}</b><br/><span class="muted small">${w.date ? human(w.date) : ''}${st ? ' · етап «'+st.text+'»' : ''}</span></span>
+        <button class="icon-btn quiet" aria-label=${'Прибрати перемогу: '+w.text} onClick=${()=>del(w)}>${I.trash()}</button>
+      </div>`; })}
+    </div>
+  </${Modal}>`;
+}
 function Home({s}){
   const [folded,setFolded] = useState(lsUi);
   const toggle = k => setFolded(f => { const n={...f,[k]:!f[k]}; lsSet('ui:folded',n); return n; });
   const tk = todayKey();
   const [sel,setSel] = useState(tk);
   const [ym,setYm] = useState(()=>{ const d=new Date(); return {y:d.getFullYear(), m:d.getMonth()}; });
-  const [txt,setTxt] = useState(''); const [tm,setTm] = useState('');
-  const [hTxt,setHTxt] = useState('');
+  const [txt,setTxt] = useState(''); const [tm,setTm] = useState(''); const [daily,setDaily] = useState(false);
   const [editing,setEditing] = useState(null);
   const [editingH,setEditingH] = useState(null);
+  const [winsFor,setWinsFor] = useState(null);
   const stripRef = useRef(null);
 
   const daysInMonth = new Date(ym.y, ym.m+1, 0).getDate();
@@ -1051,7 +1128,7 @@ function Home({s}){
   const moveMonth = n => { const d=new Date(ym.y, ym.m+n, 1); setYm({y:d.getFullYear(),m:d.getMonth()}); const keep=Math.min(parseKey(sel).getDate(), new Date(d.getFullYear(),d.getMonth()+1,0).getDate()); setSel(keyOf(new Date(d.getFullYear(),d.getMonth(),keep))); };
   const goToday = () => { const d=new Date(); setYm({y:d.getFullYear(),m:d.getMonth()}); setSel(tk); };
 
-  const habitOrder = posSort((a,b)=>(a.since||'').localeCompare(b.since||''));
+  const habitOrder = posSort((a,b)=>(a.time||'99').localeCompare(b.time||'99') || (a.since||'').localeCompare(b.since||''));
   const dayHabits = habitsForDay(s.habits, sel).sort(habitOrder);
   const checks = s.checks[sel] || {};
   const tasks = (s.plans[sel] || []).slice().sort(posSort((a,b)=> (a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:0));
@@ -1066,10 +1143,18 @@ function Home({s}){
   const soH = useSortable(dayHabits.map(h=>h.id), reorderHabits);
   const soT = useSortable(tasks.map(t=>t.id), reorderTasks);
   const habitBy = Object.fromEntries(dayHabits.map(h=>[h.id,h])), taskBy = Object.fromEntries(tasks.map(t=>[t.id,t]));
-  const addTask = e => { e.preventDefault(); const t=txt.trim(); if(!t) return; setTasks(l=>{ const ps=l.filter(x=>typeof x.pos==='number').map(x=>x.pos); const x={id:newId(),text:t,time:tm,done:false}; if(ps.length) x.pos=Math.max(...ps)+1; return [...l,x]; }); setTxt(''); setTm(''); };
-  const addHabit = e => { e.preventDefault(); const t=hTxt.trim(); if(!t) return; setSection('habits', h=>[...h,{id:newId(),name:t,emoji:'🔥',since:sel<tk?sel:tk,daily:true,note:''}]); setHTxt(''); };
-  const renameHabit = (id,v) => { setSection('habits', l=>l.map(x=>x.id===id?{...x,name:v}:x)); setEditingH(null); };
+  const add = e => { e.preventDefault(); const t=txt.trim(); if(!t) return;
+    if(daily) setSection('habits', h=>{ const x={id:newId(),name:t,emoji:'',since:sel<tk?sel:tk,daily:true,note:''}; if(tm) x.time=tm; return [...h,x]; });
+    else setTasks(l=>{ const ps=l.filter(x=>typeof x.pos==='number').map(x=>x.pos); const x={id:newId(),text:t,time:tm,done:false}; if(ps.length) x.pos=Math.max(...ps)+1; return [...l,x]; });
+    setTxt(''); setTm(''); };
+  const saveHabit = (id,v) => { setSection('habits', l=>l.map(x=>{ if(x.id!==id) return x; const y={...x,name:v.text}; if(v.time) y.time=v.time; else delete y.time; return y; })); setEditingH(null); };
+  // Stop repeating from the chosen day on; earlier days keep their ticks.
+  const stopHabit = h => { const until = addDays(sel,-1);
+    undoable('«'+h.name+'» більше не повторюється','habits', l=> h.since && until<h.since ? l.filter(x=>x.id!==h.id) : l.map(x=>x.id===h.id?{...x,until}:x)); };
   const blockName = id => { const b=s.ui && s.ui.blockNames && s.ui.blockNames[id]; return typeof b==='string' && b.trim() ? b.trim() : BLOCK_DEF[id]; };
+  const goals = s.goals.filter(g=>!g.done).sort(goalSort);
+  const winsGoal = winsFor && s.goals.find(g=>g.id===winsFor);
+  const toGoals = () => { location.hash = 'goals'; };
 
   const d = parseKey(sel);
   const rel = sel===tk ? 'сьогодні' : sel===addDays(tk,1) ? 'завтра' : sel===addDays(tk,-1) ? 'вчора' : WD_FULL[d.getDay()];
@@ -1088,29 +1173,26 @@ function Home({s}){
     <section class="card progress">
       <div class="big num">${pct}%</div>
       <div class="grow" style=${{display:'flex',flexDirection:'column',gap:'8px'}}>
-        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length} ${plural(dayHabits.length,'звичка','звички','звичок')} · ${tasks.length} ${plural(tasks.length,'справа','справи','справ')}</span></div>
+        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length} щодня · ${tasks.length} ${plural(tasks.length,'разова','разові','разових')}</span></div>
         <div class="bar"><i style=${{width:pct+'%'}}></i></div>
       </div>
     </section>
     <div class="home-grid">
-      <div class="home-col">
-      <${Fold} id="habits" title=${blockName('habits')} defTitle=${BLOCK_DEF.habits} onRename=${v=>setBlockName('habits',v)} folded=${!!folded.habits} onToggle=${()=>toggle('habits')} extra=${html`<span class="tag mint">${dayHabits.filter(h=>checks[h.id]).length} з ${dayHabits.length} · щодня</span>`}>
+      <${Fold} id="plans" title=${blockName('plans')} defTitle=${BLOCK_DEF.plans} onRename=${v=>setBlockName('plans',v)} folded=${!!folded.plans} onToggle=${()=>toggle('plans')} extra=${html`<span class="tag mint">${done} з ${total} · ${humanShort(sel)}</span>`}>
+        ${total===0 && html`<div class="empty">На цей день планів ще немає. Запишіть, що треба зробити. Позначка «Щодня» робить пункт постійним: він зʼявлятиметься кожного дня.</div>`}
         <div class=${'list'+soH.wrapCls} ref=${soH.wrap} onClickCapture=${soH.onClickCapture}>
-          ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «${navName('habits', s)}».</div>`}
           ${soH.shown.map(id=>{ const h=habitBy[id]; return !h ? null : editingH===h.id
-            ? html`<${TextEdit} key=${h.id} id=${'edit-h-'+h.id} value=${h.name} onSave=${v=>renameHabit(h.id,v)} onCancel=${()=>setEditingH(null)}/>`
+            ? html`<${TaskEdit} key=${h.id} t=${{id:'h-'+h.id,text:h.name,time:h.time||''}} onSave=${v=>saveHabit(h.id,v)} onCancel=${()=>setEditingH(null)}/>`
             : html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')+soH.cls(h.id)} ...${soH.bind(h.id)}>
-            <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
+            <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Виконано: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
+            ${h.time && html`<span class="time">${h.time}</span>`}
             <span class="txt" onDblClick=${()=>setEditingH(h.id)}>${h.name}</span>
-            <button class="icon-btn quiet" aria-label=${'Змінити текст: '+h.name} title="Змінити текст" onClick=${()=>setEditingH(h.id)}>${I.edit()}</button>
+            <span class="rep" title="Повторюється щодня">${I.repeat()}</span>
+            <button class="icon-btn quiet" aria-label=${'Редагувати: '+h.name} onClick=${()=>setEditingH(h.id)}>${I.edit()}</button>
+            <button class="icon-btn quiet" aria-label=${'Більше не повторювати: '+h.name} title="Більше не повторювати" onClick=${()=>stopHabit(h)}>${I.trash()}</button>
           </div>`; })}
         </div>
-        <form class="addrow" onSubmit=${addHabit}><input id="new-habit-home" type="text" placeholder="Нова щоденна звичка" value=${hTxt} onInput=${e=>setHTxt(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати</${Btn}></form>
-      </${Fold}>
-      </div>
-      <${Fold} id="tasks" title=${blockName('tasks')} defTitle=${BLOCK_DEF.tasks} onRename=${v=>setBlockName('tasks',v)} folded=${!!folded.tasks} onToggle=${()=>toggle('tasks')} extra=${html`<span class="muted small">${tasks.filter(t=>t.done).length} з ${tasks.length} · ${humanShort(sel)}</span>`}>
-        <div class=${'list'+soT.wrapCls} ref=${soT.wrap} onClickCapture=${soT.onClickCapture}>
-          ${tasks.length===0 && html`<div class="empty">На цей день справ ще немає. Запишіть, що треба зробити, і за бажанням вкажіть час.</div>`}
+        <div class=${'list'+soT.wrapCls+(dayHabits.length&&tasks.length?' list-join':'')} ref=${soT.wrap} onClickCapture=${soT.onClickCapture}>
           ${soT.shown.map(id=>{ const t=taskBy[id]; return !t ? null : editing===t.id
             ? html`<${TaskEdit} key=${t.id} t=${t} onSave=${v=>{ setTasks(l=>l.map(x=>x.id===t.id?{...x,...v}:x)); setEditing(null); }} onCancel=${()=>setEditing(null)}/>`
             : html`<div key=${t.id} class=${'item'+(t.done?' done':'')+soT.cls(t.id)} ...${soT.bind(t.id)}>
@@ -1118,16 +1200,32 @@ function Home({s}){
               ${t.time && html`<span class="time">${t.time}</span>`}
               <span class="txt" onDblClick=${()=>setEditing(t.id)}>${t.text}</span>
               <button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setEditing(t.id)}>${I.edit()}</button>
-              <button class="icon-btn quiet" aria-label="Видалити" onClick=${()=>undoable('Справу видалено','plans', p=>{ const n={...p}; const l=(p[sel]||[]).filter(x=>x.id!==t.id); if(l.length) n[sel]=l; else delete n[sel]; return n; })}>${I.trash()}</button>
+              <button class="icon-btn quiet" aria-label="Видалити" onClick=${()=>undoable('Пункт видалено','plans', p=>{ const n={...p}; const l=(p[sel]||[]).filter(x=>x.id!==t.id); if(l.length) n[sel]=l; else delete n[sel]; return n; })}>${I.trash()}</button>
             </div>`; })}
         </div>
-        <form class="addrow" onSubmit=${addTask}>
-          <input id="new-task" type="text" placeholder="Що потрібно зробити?" value=${txt} onInput=${e=>setTxt(e.target.value)}/>
+        <form class="addrow" onSubmit=${add}>
+          <input id="new-task" type="text" placeholder=${daily?'Що робити щодня?':'Що потрібно зробити?'} value=${txt} onInput=${e=>setTxt(e.target.value)}/>
           <input id="new-task-time" type="time" value=${tm} onInput=${e=>setTm(e.target.value)} aria-label="Час"/>
+          <button type="button" class=${'chip-tog'+(daily?' on':'')} aria-pressed=${daily} title="Повторювати щодня" onClick=${()=>setDaily(!daily)}>${I.repeat()}Щодня</button>
           <${Btn} type="submit" arrow>Додати</${Btn}>
         </form>
       </${Fold}>
+      <${Fold} id="goals" title=${blockName('goals')} defTitle=${BLOCK_DEF.goals} onRename=${v=>setBlockName('goals',v)} folded=${!!folded.goals} onToggle=${()=>toggle('goals')} extra=${html`<span class="muted small">${goals.length} в роботі</span>`}>
+        ${goals.length===0 && html`<div class="empty">Цілей поки немає. Постав першу, і сюди складатимуться перемоги, які до неї наближають.</div>`}
+        <div class="list">
+          ${goals.map(g=>{ const p=goalPct(g); const n=goalWins(g).length; return html`<div key=${g.id} class="item hgoal">
+            <button class="hg-main" onClick=${toGoals}>
+              <span class="hg-top"><b>${g.title}</b><span class="num">${p}%</span></span>
+              <span class="bar"><i style=${{width:p+'%'}}></i></span>
+              <span class="muted small">${n} ${winWord(n)}${g.deadline ? ' · до '+dlHuman(g.deadline) : ''}</span>
+            </button>
+            <button class="icon-btn quiet hg-win" aria-label=${'Додати перемогу до цілі «'+g.title+'»'} title="Додати перемогу" onClick=${()=>setWinsFor(g.id)}>${I.plus()}</button>
+          </div>`; })}
+        </div>
+        <div class="row" style=${{marginTop:'14px'}}><${Btn} kind="ghost" onClick=${toGoals}>${goals.length ? 'Усі цілі' : 'Поставити ціль'}</${Btn}></div>
+      </${Fold}>
     </div>
+    ${winsGoal && html`<${WinsModal} g=${winsGoal} onClose=${()=>setWinsFor(null)}/>`}
   </${React.Fragment}>`;
 }
 function TextEdit({id, value, onSave, onCancel}){
@@ -1756,7 +1854,7 @@ const folderGuess = t => t.replace(/\s*\d.*$/,'').trim() || t.trim();
 const byDoneOrder = (a,b) => (a.done?0:1)-(b.done?0:1) || (a.doneAt||'9999').localeCompare(b.doneAt||'9999') || (a.deadline||'9999').localeCompare(b.deadline||'9999');
 function Goals({s}){
   const [filter,setFilterRaw] = useState('active'); const [form,setForm] = useState(null);
-  const [folder,setFolder] = useState(null); const [mover,setMover] = useState(null); const [ren,setRen] = useState(null);
+  const [folder,setFolder] = useState(null); const [mover,setMover] = useState(null); const [ren,setRen] = useState(null); const [winsFor,setWinsFor] = useState(null);
   const tk = todayKey();
   const isPinned = g => !!g.pinned && !g.done;
   const folders = useMemo(()=>{ const m=new Map(); s.goals.forEach(g=>{ const f=goalFolder(g); if(f){ if(!m.has(f)) m.set(f,[]); m.get(f).push(g); } }); return m; },[s.goals]);
@@ -1793,11 +1891,12 @@ function Goals({s}){
       <div class="row">${g.done
         ? html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:false}))}>Повернути в роботу</${Btn}>`
         : html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:true,doneAt:tk}))}>Ціль досягнута</${Btn}>`}
-        <button class="icon-btn quiet" aria-label=${goalFolder(g)?'Папка: '+goalFolder(g):'Перенести в папку'} title=${goalFolder(g)?'Папка: '+goalFolder(g):'Перенести в папку'} onClick=${()=>setMover(g)}>${I.folder()}</button></div>
+        <button class="gwins" aria-label=${'Папка перемог: '+goalWins(g).length+' '+winWord(goalWins(g).length)} title="Папка перемог: додати перемогу, що наближає до цілі" onClick=${()=>setWinsFor(g.id)}>${I.folder()}<b>${goalWins(g).length}</b> ${winWord(goalWins(g).length)}</button></div>
     </article>`; };
   const grid = html`<div class=${'grid-cards'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>${so.shown.map(id=>card(goalById[id]))}</div>`;
   const modals = html`
     ${form && html`<${GoalForm} g=${form} names=${names} isNew=${!s.goals.some(x=>x.id===form.id)} onSave=${save} onDelete=${()=>remove(form.id)} onClose=${()=>setForm(null)}/>`}
+    ${winsFor && s.goals.some(x=>x.id===winsFor) && html`<${WinsModal} g=${s.goals.find(x=>x.id===winsFor)} onClose=${()=>setWinsFor(null)}/>`}
     ${mover && html`<${FolderPicker} g=${mover} names=${names} onPick=${n=>moveTo(mover.id,n)} onClose=${()=>setMover(null)}/>`}
     ${ren!==null && html`<${FolderRename} name=${ren} onSave=${n=>renameFolder(ren,n)} onUngroup=${()=>ungroup(ren)} onClose=${()=>setRen(null)}/>`}`;
   if(open!==null){
@@ -1818,7 +1917,7 @@ function Goals({s}){
   }
   const fl = filter==='done' ? names.filter(n=>folders.get(n).some(g=>g.done)) : [];
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${active+' в роботі · '+achieved+' досягнуто'} title="Цілі" sub="і етапи до них"
+    <${Head} eyebrow=${active+' в роботі · '+achieved+' досягнуто'} title="Цілі" sub="і перемоги до них"
       right=${html`<${Btn} arrow onClick=${()=>newGoal()}>Нова ціль</${Btn}>`}/>
     <div class="seg" role="group" aria-label="Фільтр цілей" style=${{alignSelf:'flex-start'}}><button aria-pressed=${filter==='active'} onClick=${()=>setFilter('active')}>Активні</button><button aria-pressed=${filter==='done'} onClick=${()=>setFilter('done')}>Досягнуті</button></div>
     ${list.length===0 && fl.length===0 && html`<section class="card"><h2>${filter==='active'?'Активних цілей немає':'Досягнутих цілей поки немає'}</h2><p class="muted">${filter==='active'?'Сформулюйте ціль, поставте дедлайн (можна до секунди) і розбийте її на етапи. Прогрес рахується сам, коли ви відмічаєте етапи.':'Коли ви позначите ціль як досягнуту, вона переїде сюди. Схожі цілі можна складати в папки.'}</p></section>`}
@@ -1830,7 +1929,7 @@ function Goals({s}){
       </button>`; })}</div>`}
     ${fl.length>0 && list.length>0 && html`<div class="eyebrow" style=${{padding:'8px 8px 0'}}>Без папки</div>`}
     ${grid}
-    ${filter==='done' && list.length>0 && fl.length===0 && html`<p class="shelf-hint">Схожі цілі, наприклад «не пити каву 6 год», «8 год», «10 год», можна скласти в одну папку: кнопка з папкою на картці.</p>`}
+    ${filter==='done' && list.length>0 && fl.length===0 && html`<p class="shelf-hint">Схожі цілі, наприклад «не пити каву 6 год», «8 год», «10 год», можна скласти в одну папку: поле «Папка» в редагуванні цілі.</p>`}
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
     ${modals}
   </${React.Fragment}>`;
@@ -1966,20 +2065,6 @@ function DreamView({d,onSave,onDelete,onClose}){
 }
 
 /* ---------- Settings ---------- */
-const RESET_OPTS = [
-  {k:'checks', title:'Відмітки звичок по днях', desc:'Усі галочки «виконано» на кожен день. Самі звички лишаються.', def:true,
-    count:s=>Object.values(s.checks).reduce((a,d)=>a+Object.keys(d).length,0), unit:['відмітка','відмітки','відміток'],
-    apply:()=>setSection('checks',{}), sec:['checks']},
-  {k:'plans', title:'Справи по днях', desc:'Усі справи з головної за всі дні, виконані й ні.', def:true,
-    count:s=>Object.values(s.plans).reduce((a,l)=>a+l.length,0), unit:['справа','справи','справ'],
-    apply:()=>setSection('plans',{}), sec:['plans']},
-  {k:'counters', title:'Лічильники звичок', desc:'Дні в усіх звичках почнуться з сьогодні, рекорди й зриви поганих звичок обнуляться.', def:true,
-    count:s=>s.habits.length, unit:['звичка','звички','звичок'],
-    apply:()=>setSection('habits',l=>l.map(h=>({...h,since:todayKey(),best:0,relapses:0}))), sec:['habits']},
-  {k:'tx', title:'Фінансові операції', desc:'Усі доходи й витрати. Категорії лишаються.', def:false,
-    count:s=>s.finance.tx.length, unit:['операція','операції','операцій'],
-    apply:()=>setSection('finance',f=>({...f,tx:[]})), sec:['finance']}
-];
 let installEvt = null;
 const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; emit(); });
@@ -2066,38 +2151,14 @@ function NavNamesCard({s}){
 }
 function Settings({s}){
   const backupRef = useRef(null); const [bMsg,setBMsg] = useState('');
-  const [sel,setSel] = useState(()=>Object.fromEntries(RESET_OPTS.map(o=>[o.k,o.def])));
-  const [confirm,setConfirm] = useState(false);
-  const chosen = RESET_OPTS.filter(o=>sel[o.k]);
-  const doReset = () => {
-    finishToast();
-    const secs = [...new Set(chosen.flatMap(o=>o.sec))];
-    const prev = Object.fromEntries(secs.map(k=>[k,store.state[k]]));
-    chosen.forEach(o=>o.apply());
-    setConfirm(false);
-    store.toast = {text:'Статистику скинуто', undo:()=>{ store.toast=null; clearTimeout(store.toastT); secs.forEach(k=>setSection(k, prev[k])); }};
-    clearTimeout(store.toastT); store.toastT = setTimeout(()=>{ finishToast(); emit(); }, 10000);
-    emit();
-  };
   return html`<${React.Fragment}>
-    <${Head} eyebrow="Налаштування" title=${navName('options', s)} sub="і скидання статистики"/>
+    <${Head} eyebrow="Налаштування" title=${navName('options', s)} sub="синхронізація і назви"/>
     <${SyncCard}/>
     <${NavNamesCard} s=${s}/>
-    <section class="card">
-      <div class="card-head"><h2>Скинути статистику</h2><span class="muted small">Оберіть, що почати з нуля</span></div>
-      <div class="list">
-        ${RESET_OPTS.map(o=>{ const n=o.count(s); return html`<label key=${o.k} class="item reset-opt">
-          <input id=${'reset-'+o.k} type="checkbox" checked=${!!sel[o.k]} onChange=${e=>{ setSel(v=>({...v,[o.k]:e.target.checked})); setConfirm(false); }}/>
-          <span class="txt"><b>${o.title}</b><br/><span class="muted small">${o.desc}</span></span>
-          <span class="tag num">${n} ${plural(n,...o.unit)}</span>
-        </label>`; })}
-      </div>
-      ${!confirm
-        ? html`<div class="row" style=${{marginTop:'16px'}}><button class="btn danger" disabled=${!chosen.length} onClick=${()=>setConfirm(true)}>Скинути вибране</button></div>`
-        : html`<div class="confirm-box">
-            <div><b>Точно скинути?</b><div class="small">${chosen.map(o=>o.title).join(', ')}. Після скидання буде 10 секунд, щоб натиснути «Повернути».</div></div>
-            <div class="row"><${Btn} kind="ghost" onClick=${()=>setConfirm(false)}>Скасувати</${Btn}><button class="btn danger armed" onClick=${doReset}>Так, скинути</button></div>
-          </div>`}
+    <section class="card start-card">
+      <div class="card-head"><h2>Старт системи</h2><span class="tag">${I.lock()} закріплено</span></div>
+      <div class="start-big num">${START_HUMAN}</div>
+      <p class="muted small" style=${{margin:0}}>Система перемог стартувала ${START_HUMAN} і йде вже <b>${startRun()}</b>. Дату старту не можна перенести чи почати заново: кожен день із цієї миті рахується.</p>
     </section>
     <section class="card">
       <div class="card-head"><h2>Резервна копія</h2></div>
@@ -2173,7 +2234,7 @@ function App(){
   const sc = store.sync==='synced' ? 'ok' : (store.sync==='error'||store.sync==='full'||store.sync==='offline') ? 'bad' : '';
   return html`<div class="app">
     <aside class="side">
-      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since">старт 13.12.2026</small></div>
+      <div class="brand">I always<br/><span>win</span><small>щоденна система перемог</small><small class="since" title=${"Старт закріплено: "+START_HUMAN}>старт ${START_HUMAN}<br/>день ${startDay()}</small></div>
       <nav class=${'nav'+soN.wrapCls} ref=${navRef} aria-label="Розділи" onClickCapture=${soN.onClickCapture}><span class="nav-ind" ref=${indRef} aria-hidden="true"></span>${soN.shown.map(id=>PAGES.find(p=>p.id===id)).map((p,i)=> navEd && navEd.id===p.id
         ? html`<form key=${p.id} class=${'nav-ed'+(p.bottom&&i===PAGES.length-1?' bottom':'')} onSubmit=${e=>{ e.preventDefault(); e.target.querySelector('input').blur(); }}>${p.icon()}<input id=${'nav-ed-'+p.id} type="text" maxLength="40" value=${navEd.v} placeholder=${p.label} aria-label=${'Назва розділу «'+p.label+'»'} onInput=${e=>{ const v=e.target.value; setNavEd(x=>x&&{...x,v}); }} onBlur=${commitNav} onKeyDown=${e=>{ if(e.key==='Escape'){ navSkip.current=true; setNavEd(null); } }} autoFocus onFocus=${e=>e.target.select()}/></form>`
         : html`<button key=${p.id} ...${soN.bind(p.id)} class=${(p.bottom&&i===PAGES.length-1?'bottom':'')+soN.cls(p.id)} aria-current=${page===p.id?'page':undefined} onClick=${()=>go(p.id)} onDblClick=${()=>startNav(p.id)}>${p.icon()}<span class="lg">${customName(p.id,ui)||p.label}</span><span class="sm">${customName(p.id,ui)||p.short||p.label}</span><span class="nav-ren" data-nodrag role="button" aria-label=${'Перейменувати «'+(customName(p.id,ui)||p.label)+'»'} title="Перейменувати" onPointerDown=${e=>e.stopPropagation()} onClick=${e=>{ e.stopPropagation(); startNav(p.id); }}>${I.edit()}</span></button>`)}</nav>
