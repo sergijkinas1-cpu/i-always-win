@@ -1063,7 +1063,7 @@ function habitsForDay(habits, k){ return habits.filter(h => h.kind!=='bad' && h.
 
 const lsUi = () => lsGet('ui:folded') || {};
 // Home block titles can be renamed in place; stored in ui.blockNames and synced.
-const BLOCK_DEF = {plans:'Плани на день', goals:'Цілі'};
+const BLOCK_DEF = {habits:'Щоденні звички', tasks:'Плани на день'};
 const setBlockName = (id,v) => setSection('ui', u=>{ const b={...((u&&u.blockNames)||{})}; if(v && v!==BLOCK_DEF[id]) b[id]=v; else delete b[id]; return {...(u||{}), blockNames:b}; });
 function Fold({id, title, defTitle, onRename, extra, children, folded, onToggle}){
   const [ed,setEd] = useState(false); const [v,setV] = useState(title); const skip = useRef(false);
@@ -1115,10 +1115,10 @@ function Home({s}){
   const tk = todayKey();
   const [sel,setSel] = useState(tk);
   const [ym,setYm] = useState(()=>{ const d=new Date(); return {y:d.getFullYear(), m:d.getMonth()}; });
-  const [txt,setTxt] = useState(''); const [tm,setTm] = useState(''); const [daily,setDaily] = useState(false);
+  const [txt,setTxt] = useState(''); const [tm,setTm] = useState('');
+  const [hTxt,setHTxt] = useState('');
   const [editing,setEditing] = useState(null);
   const [editingH,setEditingH] = useState(null);
-  const [winsFor,setWinsFor] = useState(null);
   const stripRef = useRef(null);
 
   const daysInMonth = new Date(ym.y, ym.m+1, 0).getDate();
@@ -1128,7 +1128,7 @@ function Home({s}){
   const moveMonth = n => { const d=new Date(ym.y, ym.m+n, 1); setYm({y:d.getFullYear(),m:d.getMonth()}); const keep=Math.min(parseKey(sel).getDate(), new Date(d.getFullYear(),d.getMonth()+1,0).getDate()); setSel(keyOf(new Date(d.getFullYear(),d.getMonth(),keep))); };
   const goToday = () => { const d=new Date(); setYm({y:d.getFullYear(),m:d.getMonth()}); setSel(tk); };
 
-  const habitOrder = posSort((a,b)=>(a.time||'99').localeCompare(b.time||'99') || (a.since||'').localeCompare(b.since||''));
+  const habitOrder = posSort((a,b)=>(a.since||'').localeCompare(b.since||''));
   const dayHabits = habitsForDay(s.habits, sel).sort(habitOrder);
   const checks = s.checks[sel] || {};
   const tasks = (s.plans[sel] || []).slice().sort(posSort((a,b)=> (a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:0));
@@ -1143,18 +1143,10 @@ function Home({s}){
   const soH = useSortable(dayHabits.map(h=>h.id), reorderHabits);
   const soT = useSortable(tasks.map(t=>t.id), reorderTasks);
   const habitBy = Object.fromEntries(dayHabits.map(h=>[h.id,h])), taskBy = Object.fromEntries(tasks.map(t=>[t.id,t]));
-  const add = e => { e.preventDefault(); const t=txt.trim(); if(!t) return;
-    if(daily) setSection('habits', h=>{ const x={id:newId(),name:t,emoji:'',since:sel<tk?sel:tk,daily:true,note:''}; if(tm) x.time=tm; return [...h,x]; });
-    else setTasks(l=>{ const ps=l.filter(x=>typeof x.pos==='number').map(x=>x.pos); const x={id:newId(),text:t,time:tm,done:false}; if(ps.length) x.pos=Math.max(...ps)+1; return [...l,x]; });
-    setTxt(''); setTm(''); };
-  const saveHabit = (id,v) => { setSection('habits', l=>l.map(x=>{ if(x.id!==id) return x; const y={...x,name:v.text}; if(v.time) y.time=v.time; else delete y.time; return y; })); setEditingH(null); };
-  // Stop repeating from the chosen day on; earlier days keep their ticks.
-  const stopHabit = h => { const until = addDays(sel,-1);
-    undoable('«'+h.name+'» більше не повторюється','habits', l=> h.since && until<h.since ? l.filter(x=>x.id!==h.id) : l.map(x=>x.id===h.id?{...x,until}:x)); };
+  const addTask = e => { e.preventDefault(); const t=txt.trim(); if(!t) return; setTasks(l=>{ const ps=l.filter(x=>typeof x.pos==='number').map(x=>x.pos); const x={id:newId(),text:t,time:tm,done:false}; if(ps.length) x.pos=Math.max(...ps)+1; return [...l,x]; }); setTxt(''); setTm(''); };
+  const addHabit = e => { e.preventDefault(); const t=hTxt.trim(); if(!t) return; setSection('habits', h=>[...h,{id:newId(),name:t,emoji:'🔥',since:sel<tk?sel:tk,daily:true,note:''}]); setHTxt(''); };
+  const renameHabit = (id,v) => { setSection('habits', l=>l.map(x=>x.id===id?{...x,name:v}:x)); setEditingH(null); };
   const blockName = id => { const b=s.ui && s.ui.blockNames && s.ui.blockNames[id]; return typeof b==='string' && b.trim() ? b.trim() : BLOCK_DEF[id]; };
-  const goals = s.goals.filter(g=>!g.done).sort(goalSort);
-  const winsGoal = winsFor && s.goals.find(g=>g.id===winsFor);
-  const toGoals = () => { location.hash = 'goals'; };
 
   const d = parseKey(sel);
   const rel = sel===tk ? 'сьогодні' : sel===addDays(tk,1) ? 'завтра' : sel===addDays(tk,-1) ? 'вчора' : WD_FULL[d.getDay()];
@@ -1173,26 +1165,29 @@ function Home({s}){
     <section class="card progress">
       <div class="big num">${pct}%</div>
       <div class="grow" style=${{display:'flex',flexDirection:'column',gap:'8px'}}>
-        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length} щодня · ${tasks.length} ${plural(tasks.length,'разова','разові','разових')}</span></div>
+        <div class="row" style=${{justifyContent:'space-between'}}><b>Виконано ${done} з ${total}</b><span class="muted small">${dayHabits.length} ${plural(dayHabits.length,'звичка','звички','звичок')} · ${tasks.length} ${plural(tasks.length,'справа','справи','справ')}</span></div>
         <div class="bar"><i style=${{width:pct+'%'}}></i></div>
       </div>
     </section>
     <div class="home-grid">
-      <${Fold} id="plans" title=${blockName('plans')} defTitle=${BLOCK_DEF.plans} onRename=${v=>setBlockName('plans',v)} folded=${!!folded.plans} onToggle=${()=>toggle('plans')} extra=${html`<span class="tag mint">${done} з ${total} · ${humanShort(sel)}</span>`}>
-        ${total===0 && html`<div class="empty">На цей день планів ще немає. Запишіть, що треба зробити. Позначка «Щодня» робить пункт постійним: він зʼявлятиметься кожного дня.</div>`}
+      <div class="home-col">
+      <${Fold} id="habits" title=${blockName('habits')} defTitle=${BLOCK_DEF.habits} onRename=${v=>setBlockName('habits',v)} folded=${!!folded.habits} onToggle=${()=>toggle('habits')} extra=${html`<span class="tag mint">${dayHabits.filter(h=>checks[h.id]).length} з ${dayHabits.length} · щодня</span>`}>
         <div class=${'list'+soH.wrapCls} ref=${soH.wrap} onClickCapture=${soH.onClickCapture}>
+          ${dayHabits.length===0 && html`<div class="empty">Тут зʼявляться звички, які мають бути щодня. Додайте першу нижче або на сторінці «${navName('habits', s)}».</div>`}
           ${soH.shown.map(id=>{ const h=habitBy[id]; return !h ? null : editingH===h.id
-            ? html`<${TaskEdit} key=${h.id} t=${{id:'h-'+h.id,text:h.name,time:h.time||''}} onSave=${v=>saveHabit(h.id,v)} onCancel=${()=>setEditingH(null)}/>`
+            ? html`<${TextEdit} key=${h.id} id=${'edit-h-'+h.id} value=${h.name} onSave=${v=>renameHabit(h.id,v)} onCancel=${()=>setEditingH(null)}/>`
             : html`<div key=${h.id} class=${'item'+(checks[h.id]?' done':'')+soH.cls(h.id)} ...${soH.bind(h.id)}>
-            <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Виконано: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
-            ${h.time && html`<span class="time">${h.time}</span>`}
+            <button class=${'check'+(checks[h.id]?' on':'')} aria-label=${'Позначити: '+h.name} aria-pressed=${!!checks[h.id]} onClick=${()=>toggleHabit(h.id)}>${I.check()}</button>
             <span class="txt" onDblClick=${()=>setEditingH(h.id)}>${h.name}</span>
-            <span class="rep" title="Повторюється щодня">${I.repeat()}</span>
-            <button class="icon-btn quiet" aria-label=${'Редагувати: '+h.name} onClick=${()=>setEditingH(h.id)}>${I.edit()}</button>
-            <button class="icon-btn quiet" aria-label=${'Більше не повторювати: '+h.name} title="Більше не повторювати" onClick=${()=>stopHabit(h)}>${I.trash()}</button>
+            <button class="icon-btn quiet" aria-label=${'Змінити текст: '+h.name} title="Змінити текст" onClick=${()=>setEditingH(h.id)}>${I.edit()}</button>
           </div>`; })}
         </div>
-        <div class=${'list'+soT.wrapCls+(dayHabits.length&&tasks.length?' list-join':'')} ref=${soT.wrap} onClickCapture=${soT.onClickCapture}>
+        <form class="addrow" onSubmit=${addHabit}><input id="new-habit-home" type="text" placeholder="Нова щоденна звичка" value=${hTxt} onInput=${e=>setHTxt(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати</${Btn}></form>
+      </${Fold}>
+      </div>
+      <${Fold} id="tasks" title=${blockName('tasks')} defTitle=${BLOCK_DEF.tasks} onRename=${v=>setBlockName('tasks',v)} folded=${!!folded.tasks} onToggle=${()=>toggle('tasks')} extra=${html`<span class="muted small">${tasks.filter(t=>t.done).length} з ${tasks.length} · ${humanShort(sel)}</span>`}>
+        <div class=${'list'+soT.wrapCls} ref=${soT.wrap} onClickCapture=${soT.onClickCapture}>
+          ${tasks.length===0 && html`<div class="empty">На цей день справ ще немає. Запишіть, що треба зробити, і за бажанням вкажіть час.</div>`}
           ${soT.shown.map(id=>{ const t=taskBy[id]; return !t ? null : editing===t.id
             ? html`<${TaskEdit} key=${t.id} t=${t} onSave=${v=>{ setTasks(l=>l.map(x=>x.id===t.id?{...x,...v}:x)); setEditing(null); }} onCancel=${()=>setEditing(null)}/>`
             : html`<div key=${t.id} class=${'item'+(t.done?' done':'')+soT.cls(t.id)} ...${soT.bind(t.id)}>
@@ -1200,32 +1195,16 @@ function Home({s}){
               ${t.time && html`<span class="time">${t.time}</span>`}
               <span class="txt" onDblClick=${()=>setEditing(t.id)}>${t.text}</span>
               <button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setEditing(t.id)}>${I.edit()}</button>
-              <button class="icon-btn quiet" aria-label="Видалити" onClick=${()=>undoable('Пункт видалено','plans', p=>{ const n={...p}; const l=(p[sel]||[]).filter(x=>x.id!==t.id); if(l.length) n[sel]=l; else delete n[sel]; return n; })}>${I.trash()}</button>
+              <button class="icon-btn quiet" aria-label="Видалити" onClick=${()=>undoable('Справу видалено','plans', p=>{ const n={...p}; const l=(p[sel]||[]).filter(x=>x.id!==t.id); if(l.length) n[sel]=l; else delete n[sel]; return n; })}>${I.trash()}</button>
             </div>`; })}
         </div>
-        <form class="addrow" onSubmit=${add}>
-          <input id="new-task" type="text" placeholder=${daily?'Що робити щодня?':'Що потрібно зробити?'} value=${txt} onInput=${e=>setTxt(e.target.value)}/>
+        <form class="addrow" onSubmit=${addTask}>
+          <input id="new-task" type="text" placeholder="Що потрібно зробити?" value=${txt} onInput=${e=>setTxt(e.target.value)}/>
           <input id="new-task-time" type="time" value=${tm} onInput=${e=>setTm(e.target.value)} aria-label="Час"/>
-          <button type="button" class=${'chip-tog'+(daily?' on':'')} aria-pressed=${daily} title="Повторювати щодня" onClick=${()=>setDaily(!daily)}>${I.repeat()}Щодня</button>
           <${Btn} type="submit" arrow>Додати</${Btn}>
         </form>
       </${Fold}>
-      <${Fold} id="goals" title=${blockName('goals')} defTitle=${BLOCK_DEF.goals} onRename=${v=>setBlockName('goals',v)} folded=${!!folded.goals} onToggle=${()=>toggle('goals')} extra=${html`<span class="muted small">${goals.length} в роботі</span>`}>
-        ${goals.length===0 && html`<div class="empty">Цілей поки немає. Постав першу, і сюди складатимуться перемоги, які до неї наближають.</div>`}
-        <div class="list">
-          ${goals.map(g=>{ const p=goalPct(g); const n=goalWins(g).length; return html`<div key=${g.id} class="item hgoal">
-            <button class="hg-main" onClick=${toGoals}>
-              <span class="hg-top"><b>${g.title}</b><span class="num">${p}%</span></span>
-              <span class="bar"><i style=${{width:p+'%'}}></i></span>
-              <span class="muted small">${n} ${winWord(n)}${g.deadline ? ' · до '+dlHuman(g.deadline) : ''}</span>
-            </button>
-            <button class="icon-btn quiet hg-win" aria-label=${'Додати перемогу до цілі «'+g.title+'»'} title="Додати перемогу" onClick=${()=>setWinsFor(g.id)}>${I.plus()}</button>
-          </div>`; })}
-        </div>
-        <div class="row" style=${{marginTop:'14px'}}><${Btn} kind="ghost" onClick=${toGoals}>${goals.length ? 'Усі цілі' : 'Поставити ціль'}</${Btn}></div>
-      </${Fold}>
     </div>
-    ${winsGoal && html`<${WinsModal} g=${winsGoal} onClose=${()=>setWinsFor(null)}/>`}
   </${React.Fragment}>`;
 }
 function TextEdit({id, value, onSave, onCancel}){
