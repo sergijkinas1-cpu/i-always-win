@@ -101,7 +101,7 @@ h3{font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:-.
 .seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;color:var(--muted);font-weight:500}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
 
-input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],textarea,select{
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=search],textarea,select{
   width:100%;background:var(--surface-2);border:1px solid transparent;border-radius:14px;padding:11px 14px;outline:none;min-width:0}
 input:focus,textarea:focus,select:focus{border-color:var(--ink)}
 textarea{resize:vertical;min-height:180px;line-height:1.55}
@@ -334,6 +334,7 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none!imp
 .fund.dragging{box-shadow:0 30px 50px -20px rgba(0,0,0,.4)}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
 .presets button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;display:inline-flex;gap:7px;align-items:center;font-size:14px}
+.presets button svg{width:16px;height:16px;flex:none}
 .presets button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .fund-set{border-top:1px solid var(--line);padding-top:14px}
 .fund-set summary{cursor:pointer;font-weight:500;list-style:none;display:flex;align-items:center;gap:8px}
@@ -597,6 +598,29 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .gwins{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--line);background:transparent;border-radius:999px;padding:8px 14px;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .gwins svg{width:16px;height:16px}
 .gwins b{font-variant-numeric:tabular-nums}
+/* wins */
+.wins-stats{display:flex;gap:10px;flex-wrap:wrap}
+.wins-stats .ws{flex:1 1 120px;background:var(--surface);border-radius:var(--r-card);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.wins-stats .ws b{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.wins-stats .ws.mint{background:var(--mint);color:var(--mint-ink)}
+.wins-stats .ws.mint .muted{color:var(--mint-ink);opacity:.75}
+.wday{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:16px 0 4px}
+.wday:first-child{padding-top:4px}
+.wday+.item{border-top:0}
+.ach-card{background:var(--mint);color:var(--mint-ink)}
+.ach-card .muted{color:var(--mint-ink);opacity:.75}
+.ach-card .item{border-color:rgba(10,49,51,.14)}
+.ach-card .tag{background:rgba(255,255,255,.45);color:var(--mint-ink)}
+.ach-card .win-ico{background:var(--mint-ink);color:var(--mint)}
+.ach-card .btn.ghost{border-color:rgba(10,49,51,.25);color:var(--mint-ink)}
+.lock-screen{max-width:420px;width:100%;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
+.lock-screen .lk{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--surface-2);margin:0 auto}
+.lock-screen .lk svg{width:24px;height:24px}
+.lock-screen h2{margin:0}
+.lock-screen input{text-align:center;font-size:18px;letter-spacing:.12em}
+.lock-err{color:var(--danger);font-size:14px;margin:0}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.lock-screen.bad{animation:shake .35s}
 
 </style>
 </head>
@@ -668,7 +692,7 @@ const START_HUMAN = '18.12.2026';
 const newId = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 
 /* ---------- store: localStorage cache + private per-person cloud copy ---------- */
-const SECTIONS = ['habits','checks','plans','notes','noteGroups','finance','goals','dreams','capital','ui'];
+const SECTIONS = ['habits','checks','plans','notes','noteGroups','finance','goals','dreams','capital','ui','wins'];
 const DEFAULT_CATS = [
   {id:'c-food',name:'Їжа',emoji:'🍔',type:'expense'},
   {id:'c-shop',name:'Продукти',emoji:'🛒',type:'expense'},
@@ -684,7 +708,7 @@ const DEFAULT_CAPITAL = {v:2, rate:20, cells:[
   {id:'f-inv',name:'Інвестиції',emoji:'📈',share:50,color:CAP_COLORS[0]},
   {id:'f-safe',name:'Недоторканний запас',emoji:'🛡️',share:30,locked:true,color:CAP_COLORS[1]},
   {id:'f-trip',name:'Подорожі',emoji:'✈️',share:20,color:CAP_COLORS[2]}], log:[]};
-const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[],capital:DEFAULT_CAPITAL,ui:{}};
+const DEFAULTS = {habits:[],checks:{},plans:{},notes:[],finance:{cats:DEFAULT_CATS,tx:[]},goals:[],dreams:[],noteGroups:[],capital:DEFAULT_CAPITAL,ui:{},wins:[]};
 const LS = 'iaw:';
 function lsGet(k){ try{ const s=localStorage.getItem(LS+k); return s?JSON.parse(s):undefined; }catch(e){ return undefined; } }
 function lsSet(k,v){ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} }
@@ -1841,9 +1865,10 @@ const goalFolder = g => (g.folder||'').trim();
 // "Не пити каву 6 год", "Не пити каву 8 год" -> "6 год", "8 год": the shared start is the folder's name anyway.
 function chainLabels(titles){ if(titles.length<2) return titles; const w=titles.map(t=>t.trim().split(/\s+/)); let k=0; while(w.every(x=>x.length>k+1 && x[k].toLowerCase()===w[0][k].toLowerCase())) k++; return w.map(x=>x.slice(k).join(' ')); }
 const folderGuess = t => t.replace(/\s*\d.*$/,'').trim() || t.trim();
+let goalsOpenDone = false;   // set by «Перемоги» to open the achieved tab
 const byDoneOrder = (a,b) => (a.done?0:1)-(b.done?0:1) || (a.doneAt||'9999').localeCompare(b.doneAt||'9999') || (a.deadline||'9999').localeCompare(b.deadline||'9999');
 function Goals({s}){
-  const [filter,setFilterRaw] = useState('active'); const [form,setForm] = useState(null);
+  const [filter,setFilterRaw] = useState(()=>{ if(goalsOpenDone){ goalsOpenDone=false; return 'done'; } return 'active'; }); const [form,setForm] = useState(null);
   const [folder,setFolder] = useState(null); const [mover,setMover] = useState(null); const [ren,setRen] = useState(null); const [winsFor,setWinsFor] = useState(null);
   const tk = todayKey();
   const isPinned = g => !!g.pinned && !g.done;
@@ -1852,8 +1877,8 @@ function Goals({s}){
   const open = filter==='done' && folder!==null && folders.has(folder) ? folder : null;
   useEffect(()=>{ if(folder!==null && !folders.has(folder)) setFolder(null); },[folder, folders]);
   const setFilter = f => { setFilterRaw(f); setFolder(null); };
-  const list = s.goals.filter(g => open!==null ? goalFolder(g)===open : filter==='active' ? !g.done : g.done && !goalFolder(g))
-    .sort((ps=>(a,b)=>(isPinned(b)?1:0)-(isPinned(a)?1:0) || ps(a,b))(posSort(open!==null ? byDoneOrder : (a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999'))));
+  const list = s.goals.filter(g => open!==null ? goalFolder(g)===open : filter==='active' ? !g.done : g.done)
+    .sort((ps=>(a,b)=>(isPinned(b)?1:0)-(isPinned(a)?1:0) || ps(a,b))(posSort(open!==null ? byDoneOrder : filter==='done' ? (a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'') : (a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999'))));
   const so = useSortable(list.map(g=>g.id), ids=>setSection('goals', l=>withPos(l, ids)));
   const goalById = Object.fromEntries(list.map(g=>[g.id,g]));
   const togglePin = id => patch(id, x=>{ const y={...x}; if(x.pinned) delete y.pinned; else y.pinned=true; return y; });
@@ -1917,7 +1942,7 @@ function Goals({s}){
         <h3>${n}</h3>
         <div class="gf-chain">${labels.slice(-6).join('  →  ')}</div>
       </button>`; })}</div>`}
-    ${fl.length>0 && list.length>0 && html`<div class="eyebrow" style=${{padding:'8px 8px 0'}}>Без папки</div>`}
+    ${fl.length>0 && list.length>0 && html`<div class="eyebrow" style=${{padding:'8px 8px 0'}}>Усі досягнуті цілі · ${list.length}</div>`}
     ${grid}
     ${filter==='done' && list.length>0 && fl.length===0 && html`<p class="shelf-hint">Схожі цілі, наприклад «не пити каву 6 год», «8 год», «10 год», можна скласти в одну папку: поле «Папка» в редагуванні цілі.</p>`}
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
@@ -1977,6 +2002,136 @@ function GoalForm({g,names,isNew,onSave,onDelete,onClose}){
     </div>
     ${steps.length===0 && html`<label class="field">Прогрес вручну: ${v.progress||0}%<input id="goal-progress" type="range" min="0" max="100" step="5" value=${v.progress||0} onInput=${e=>up('progress',Number(e.target.value))} style=${{accentColor:'var(--ink)'}}/></label>`}
   </${Modal}>`;
+}
+
+/* ---------- Wins: small everyday wins, and every achieved goal in one place ---------- */
+const winDay = k => { const d = daysBetween(k, todayKey()); return d===0 ? 'Сьогодні' : d===1 ? 'Вчора' : human(k); };
+function winStreak(days){ const set = new Set(days); let k = todayKey(); if(!set.has(k)){ const d=parseKey(k); d.setDate(d.getDate()-1); k=keyOf(d); } let n=0; while(set.has(k)){ n++; const d=parseKey(k); d.setDate(d.getDate()-1); k=keyOf(d); } return n; }
+function Wins({s}){
+  const tk = todayKey();
+  const [text,setText] = useState(''); const [date,setDate] = useState(tk); const [goal,setGoal] = useState('');
+  const [allAch,setAllAch] = useState(false);
+  const activeGoals = s.goals.filter(g=>!g.done).sort(goalSort);
+  useEffect(()=>{ if(goal && !activeGoals.some(g=>g.id===goal)) setGoal(''); },[goal, s.goals]);
+  const free = Array.isArray(s.wins) ? s.wins : [];
+  const all = [
+    ...free.map(w=>({...w, src:'free'})),
+    ...s.goals.flatMap(g=>goalWins(g).map(w=>({...w, src:'goal', gid:g.id, gtitle:g.title})))
+  ].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.at||0)-(a.at||0));
+  const achieved = s.goals.filter(g=>g.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  const today = all.filter(w=>w.date===tk).length;
+  const streak = winStreak(all.map(w=>w.date));
+  const add = e => { e.preventDefault(); const t=text.trim(); if(!t) return;
+    const w = {id:newId(), text:t, date:date||tk, at:Date.now()};
+    if(goal && s.goals.some(g=>g.id===goal)) setSection('goals', l=>l.map(x=>x.id===goal ? {...x, wins:[...goalWins(x), w]} : x));
+    else setSection('wins', l=>[...(Array.isArray(l)?l:[]), w]);
+    setText(''); setDate(tk); };
+  const del = w => w.src==='goal'
+    ? undoable('Перемогу прибрано','goals', l=>l.map(x=>x.id===w.gid ? {...x, wins:goalWins(x).filter(y=>y.id!==w.id)} : x))
+    : undoable('Перемогу прибрано','wins', l=>(Array.isArray(l)?l:[]).filter(y=>y.id!==w.id));
+  const groups = []; all.forEach(w=>{ const k=w.date||tk; const g=groups[groups.length-1]; if(g && g.k===k) g.items.push(w); else groups.push({k, items:[w]}); });
+  const toGoals = () => { goalsOpenDone = true; location.hash = 'goals'; };
+  const achShown = allAch ? achieved : achieved.slice(0,5);
+  return html`<${React.Fragment}>
+    <${Head} eyebrow=${today+' сьогодні · '+all.length+' всього'} title=${navName('wins', s)} sub="маленькі кроки до цілей"/>
+    <div class="wins-stats">
+      <div class="ws mint"><b class="num">${today}</b><span class="muted small">${plural(today,'перемога','перемоги','перемог')} сьогодні</span></div>
+      <div class="ws"><b class="num">${streak}</b><span class="muted small">${dayWord(streak)} поспіль з перемогою</span></div>
+      <div class="ws"><b class="num">${achieved.length}</b><span class="muted small">${plural(achieved.length,'ціль досягнута','цілі досягнуті','цілей досягнуто')}</span></div>
+    </div>
+    <section class="card">
+      <form class="win-add" onSubmit=${add}>
+        <label class="field">Нова перемога<input id="wins-text" type="text" value=${text} placeholder="Наприклад: не їв солодкого цілий день" onInput=${e=>setText(e.target.value)}/></label>
+        ${activeGoals.length>0 && html`<div class="field"><span class="muted small">До якої цілі наближає (за бажанням)</span><div class="presets" role="group" aria-label="Ціль">${activeGoals.map(g=>html`<button type="button" key=${g.id} aria-pressed=${goal===g.id} onClick=${()=>setGoal(goal===g.id?'':g.id)}>${I.goal()}${g.title}</button>`)}</div></div>`}
+        <div class="row" style=${{alignItems:'flex-end'}}>
+          <label class="field" style=${{flex:'0 0 auto'}}>Коли<input id="wins-date" type="date" value=${date} max=${tk} onInput=${e=>setDate(e.target.value)}/></label>
+          <${Btn} type="submit" arrow disabled=${!text.trim()}>Записати перемогу</${Btn}>
+        </div>
+      </form>
+    </section>
+    <section class="card ach-card">
+      <div class="card-head"><h2>Досягнуті цілі</h2>${achieved.length>0 && html`<${Btn} kind="ghost" onClick=${toGoals}>Відкрити в цілях</${Btn}>`}</div>
+      ${achieved.length===0 && html`<p class="muted" style=${{margin:0}}>Коли позначиш ціль як досягнуту, вона зʼявиться тут, поруч з усіма перемогами, що до неї привели.</p>`}
+      ${achieved.length>0 && html`<div class="list">${achShown.map(g=>{ const n=goalWins(g).length; return html`<div key=${g.id} class="item">
+        <span class="win-ico">${I.star()}</span>
+        <span class="txt"><b>${g.title}</b><br/><span class="muted small">${g.doneAt ? 'досягнуто '+human(g.doneAt) : 'досягнуто'}${n ? ' · '+n+' '+winWord(n)+' до неї' : ''}</span></span>
+        ${goalFolder(g) && html`<span class="tag">${I.folder()}${goalFolder(g)}</span>`}
+      </div>`; })}</div>`}
+      ${achieved.length>5 && html`<div class="row" style=${{marginTop:'10px'}}><${Btn} kind="ghost" onClick=${()=>setAllAch(v=>!v)}>${allAch ? 'Згорнути' : 'Показати всі '+achieved.length}</${Btn}></div>`}
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Усі перемоги</h2><span class="muted small">${all.length} ${winWord(all.length)}</span></div>
+      ${all.length===0 && html`<div class="empty">Тут поки порожньо. Запиши першу перемогу, навіть найменшу: не їв солодкого, встав о 6, пройшов 10 тисяч кроків.</div>`}
+      <div class="list wins">${groups.map(g=>html`<${React.Fragment} key=${g.k}>
+        <div class="wday">${winDay(g.k)} · ${g.items.length}</div>
+        ${g.items.map(w=>html`<div key=${w.id} class="item">
+          <span class="win-ico">${I.star()}</span>
+          <span class="txt"><b>${w.text}</b>${w.gtitle && html`<br/><span class="muted small">до цілі «${w.gtitle}»</span>`}</span>
+          <button class="icon-btn quiet" aria-label=${'Прибрати перемогу: '+w.text} onClick=${()=>del(w)}>${I.trash()}</button>
+        </div>`)}
+      </${React.Fragment}>`)}</div>
+    </section>
+  </${React.Fragment}>`;
+}
+
+/* ---------- Password on goals, wins and the dream gallery ----------
+   Stored as a salted PBKDF2 hash in ui.lock (synced, so one password for every device).
+   Unlocking lasts until the app is reloaded or stays in the background for 3 minutes. */
+const LOCKED_PAGES = ['goals','wins','dreams'];
+const lockOf = s => { const l = s && s.ui && s.ui.lock; return l && l.hash && l.salt ? l : null; };
+const LOCK = {open:false, hiddenAt:0};
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState==='hidden') LOCK.hiddenAt = Date.now();
+  else if(LOCK.open && LOCK.hiddenAt && Date.now()-LOCK.hiddenAt > 3*60*1000){ LOCK.open = false; emit(); }
+});
+async function pwHash(salt, pw){
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode(salt), iterations:150000, hash:'SHA-256'}, key, 256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function pwCheck(l, pw){ try{ return (await pwHash(l.salt, pw))===l.hash; }catch(e){ return false; } }
+async function pwSet(pw){ const salt = newId()+newId(); const hash = await pwHash(salt, pw); setSection('ui', u=>({...(u||{}), lock:{salt, hash}})); LOCK.open = true; emit(); }
+function LockScreen({l, name}){
+  const [pw,setPw] = useState(''); const [err,setErr] = useState(''); const [busy,setBusy] = useState(false); const [bad,setBad] = useState(false);
+  const sub = async e => { e.preventDefault(); if(!pw || busy) return; setBusy(true);
+    const ok = await pwCheck(l, pw); setBusy(false);
+    if(ok){ LOCK.open = true; emit(); }
+    else { setErr('Неправильний пароль'); setPw(''); setBad(true); setTimeout(()=>setBad(false), 400); } };
+  return html`<form class=${'card lock-screen'+(bad?' bad':'')} onSubmit=${sub}>
+    <span class="lk">${I.lock()}</span>
+    <h2>${name} під паролем</h2>
+    <p class="muted small" style=${{margin:0}}>Один пароль відкриває цілі, перемоги й галерею мрії.</p>
+    <input id="lock-pw" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" value=${pw} onInput=${e=>{ setPw(e.target.value); setErr(''); }} autoFocus/>
+    ${err && html`<p class="lock-err" role="alert">${err}</p>`}
+    <${Btn} type="submit" disabled=${!pw || busy}>${busy ? 'Перевіряю…' : 'Відкрити'}</${Btn}>
+  </form>`;
+}
+function LockCard({s}){
+  const l = lockOf(s);
+  const [mode,setMode] = useState(''); const [cur,setCur] = useState(''); const [p1,setP1] = useState(''); const [p2,setP2] = useState('');
+  const [msg,setMsg] = useState(''); const [busy,setBusy] = useState(false);
+  const reset = m => { setMode(''); setCur(''); setP1(''); setP2(''); setBusy(false); setMsg(m||''); };
+  const submit = async e => { e.preventDefault(); if(busy) return; setMsg('');
+    if(l && !(await pwCheck(l, cur))){ setMsg('Поточний пароль неправильний.'); return; }
+    if(mode==='off'){ setSection('ui', u=>{ const n={...(u||{})}; delete n.lock; return n; }); reset('Пароль прибрано. Цілі, перемоги й мрії відкриваються без нього.'); return; }
+    if(p1.length<4){ setMsg('Пароль має бути не коротший за 4 символи.'); return; }
+    if(p1!==p2){ setMsg('Паролі не збігаються.'); return; }
+    setBusy(true); await pwSet(p1); reset(l ? 'Пароль змінено.' : 'Пароль поставлено. Він діє і на інших пристроях із синхронізацією.'); };
+  const form = html`<form style=${{display:'flex',flexDirection:'column',gap:'10px',marginTop:'16px'}} onSubmit=${submit}>
+    ${l && html`<label class="field">Поточний пароль<input id="lock-cur" type="password" autocomplete="current-password" value=${cur} onInput=${e=>setCur(e.target.value)} autoFocus/></label>`}
+    ${mode!=='off' && html`<label class="field">Новий пароль<input id="lock-new" type="password" autocomplete="new-password" value=${p1} onInput=${e=>setP1(e.target.value)} autoFocus=${!l}/></label>
+      <label class="field">Ще раз<input id="lock-new2" type="password" autocomplete="new-password" value=${p2} onInput=${e=>setP2(e.target.value)}/></label>`}
+    <div class="row"><${Btn} type="submit" disabled=${busy}>${mode==='off' ? 'Прибрати пароль' : l ? 'Змінити пароль' : 'Поставити пароль'}</${Btn}><${Btn} kind="ghost" onClick=${()=>reset()}>Скасувати</${Btn}></div>
+  </form>`;
+  return html`<section class="card">
+    <div class="card-head"><h2>Пароль на цілі й мрії</h2>${l && html`<span class="tag">${I.lock()} увімкнено</span>`}</div>
+    <p class="muted" style=${{margin:0}}>${l ? 'Цілі, Перемоги й Галерея мрії відкриваються лише після пароля. Після відкриття вони знову закриваються, коли застосунок перезапуститься або побуде у фоні 3 хвилини.' : 'Закрий паролем Цілі, Перемоги й Галерею мрії. Пароль діє на всіх пристроях із синхронізацією. Запиши його: якщо забудеш, відновити не вийде.'}</p>
+    ${mode ? form : html`<div class="row" style=${{marginTop:'16px'}}>${l
+      ? html`${LOCK.open && html`<${Btn} kind="ghost" onClick=${()=>{ LOCK.open=false; emit(); setMsg('Закрито. Наступного разу знадобиться пароль.'); }}>Закрити зараз</${Btn}>`}<${Btn} kind="ghost" onClick=${()=>{ setMode('change'); setMsg(''); }}>Змінити пароль</${Btn}><${Btn} kind="ghost" onClick=${()=>{ setMode('off'); setMsg(''); }}>Прибрати пароль</${Btn}>`
+      : html`<${Btn} arrow onClick=${()=>{ setMode('set'); setMsg(''); }}>Поставити пароль</${Btn}>`}</div>`}
+    ${msg && html`<p class="small" style=${{margin:'12px 0 0'}}>${msg}</p>`}
+  </section>`;
 }
 
 /* ---------- Dream gallery ---------- */
@@ -2142,8 +2297,9 @@ function NavNamesCard({s}){
 function Settings({s}){
   const backupRef = useRef(null); const [bMsg,setBMsg] = useState('');
   return html`<${React.Fragment}>
-    <${Head} eyebrow="Налаштування" title=${navName('options', s)} sub="синхронізація і назви"/>
+    <${Head} eyebrow="Налаштування" title=${navName('options', s)} sub="синхронізація, пароль і назви"/>
     <${SyncCard}/>
+    <${LockCard} s=${s}/>
     <${NavNamesCard} s=${s}/>
     <section class="card start-card">
       <div class="card-head"><h2>Старт системи</h2><span class="tag">${I.lock()} закріплено</span></div>
@@ -2177,6 +2333,7 @@ const NI = {
   money: () => sv(html`<path class="f" d="M3.5 8.5A2.5 2.5 0 0 1 6 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M3.8 7.6 14 3.6a1.5 1.5 0 0 1 2 1.4V6M20 10.5h-3.5a2 2 0 0 0 0 4H20"/><circle cx="16.6" cy="12.5" r=".7" fill="currentColor" stroke="none"/>`),
   goal: () => sv(html`<circle class="f" cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13 18.2 5.8M15.6 4.4v3.9h3.9"/>`),
   dream: () => sv(html`<rect class="f" x="2.8" y="7" width="15.4" height="13.2" rx="2.6"/><path d="M3.4 17.6 8 13l3 3 2-2 4.6 4.4"/><circle cx="13.6" cy="11" r="1.3"/><path d="M19.2 2.4l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75z" fill="currentColor"/>`),
+  win: () => sv(html`<path class="f" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.6a2.8 2.8 0 0 0 3 4.2M17 6h2.4a2.8 2.8 0 0 1-3 4.2M12 14v3.4M8.5 20.5h7M9.6 17.4h4.8"/>`),
   more: () => sv(html`<path d="M4 7h8.5M17.8 7H20M4 17h2.2M11.5 17H20"/><circle class="f" cx="15.2" cy="7" r="2.5"/><circle class="f" cx="8.8" cy="17" r="2.5"/>`)
 };
 /* ---------- App shell ---------- */
@@ -2186,6 +2343,7 @@ const PAGES = [
   {id:'notes', label:'Записник', icon:NI.note, C:Notes},
   {id:'finance', label:'Фінанси', icon:NI.money, C:Finance},
   {id:'goals', label:'Цілі', icon:NI.goal, C:Goals},
+  {id:'wins', label:'Перемоги', icon:NI.win, C:Wins},
   {id:'dreams', label:'Галерея мрії', short:'Мрії', icon:NI.dream, C:Dreams},
   {id:'options', label:'Налаштування', short:'Ще', icon:NI.more, C:Settings, bottom:true}
 ];
@@ -2200,7 +2358,7 @@ function App(){
   const [page,setPage] = useState(read);
   useEffect(()=>{ const f=()=>setPage(read()); window.addEventListener('hashchange',f); return ()=>window.removeEventListener('hashchange',f); },[]);
   const ui = s.ui || {};
-  const navIds = (()=>{ const all=PAGES.map(p=>p.id); const o=Array.isArray(ui.nav)?ui.nav.filter(id=>all.includes(id)):[]; return [...o, ...all.filter(id=>!o.includes(id))]; })();
+  const navIds = (()=>{ const all=PAGES.map(p=>p.id); const out=Array.isArray(ui.nav)?ui.nav.filter(id=>all.includes(id)):[]; all.forEach((id,i)=>{ if(out.includes(id)) return; const prev=i>0?out.indexOf(all[i-1]):-1; out.splice(prev+1,0,id); }); return out; })();
   const soN = useSortable(navIds, ids=>setSection('ui', u=>({...(u||{}), nav:ids})));
   const navRef = soN.wrap; const indRef = useRef(null);
   const placeInd = anim => { const n=navRef.current, d=indRef.current; if(!n||!d) return; const b=n.querySelector('button[aria-current="page"]'); if(!b||!b.offsetWidth){ d.classList.remove('on'); return; }
@@ -2233,7 +2391,7 @@ function App(){
         <div class=${'sync '+sc}><i></i>${SYNC_LABEL[store.sync]||''}</div>
       </div>
     </aside>
-    <main class="page" key=${page}><${P.C} s=${s}/></main>
+    <main class="page" key=${page}>${LOCKED_PAGES.includes(page) && lockOf(s) && !LOCK.open ? html`<${LockScreen} l=${lockOf(s)} name=${navName(page, s)}/>` : html`<${P.C} s=${s}/>`}</main>
     <${Toast}/>
   </div>`;
 }
