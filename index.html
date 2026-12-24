@@ -571,13 +571,11 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .hg-top b{overflow-wrap:anywhere}
 .hg-main .bar{display:block;flex:none;min-width:0;width:100%;height:8px}
 /* wins */
-.win-new{display:flex;gap:8px;margin:0}
-.win-new input[type=text]{flex:1;min-width:0;border-radius:999px;padding:14px 20px}
+.win-new{display:flex;gap:8px;margin:0;flex-wrap:wrap}
+.win-new input[type=date]{width:auto;flex:none;border-radius:999px;padding:14px 18px}
+.win-new input[type=text]{flex:1 1 180px;min-width:0;border-radius:999px;padding:14px 20px}
 .win-box{display:flex;flex-direction:column;gap:14px}
 .win-box h3{margin:0}
-.win-days{align-items:center}
-.win-days input[type=date]{width:auto;border-radius:999px;padding:7px 14px;font-size:14px}
-.win-days input[type=date].on{background:var(--ink);color:var(--surface);color-scheme:dark}
 .wday{padding-top:0;padding-bottom:0}
 .wday-t{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:inherit;padding:18px 0;text-align:left;cursor:pointer}
 .wday-t h3{margin:0;flex:1;min-width:0}
@@ -1930,13 +1928,11 @@ function Wins({s}){
   const [folds,setFolds] = useState(()=>lsGet('wins:folds')||{});                 // day -> open, only for days toggled by hand
   const setFold = (k,open) => setFolds(f=>{ const n={...f,[k]:open}; lsSet('wins:folds',Object.fromEntries(Object.entries(n).filter(x=>!x[1]))); return n; });   // only folded days are remembered, so old days fold back by themselves
   const day = picked && picked<tk ? picked : tk;
-  const back = n => { const d=parseKey(tk); d.setDate(d.getDate()-n); return keyOf(d); };
-  const quick = [tk, back(1), back(2)];
   const free = Array.isArray(s.wins) ? s.wins : [];
   const all = [
     ...free.map(w=>({...w, src:'free'})),
     ...s.goals.flatMap(g=>goalWins(g).map(w=>({...w, src:'goal', gid:g.id})))
-  ].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.at||0)-(a.at||0));
+  ].sort((a,b)=>(a.date||tk).localeCompare(b.date||tk) || (a.at||0)-(b.at||0));   // oldest day on top, newest at the bottom
   const add = e => { e.preventDefault(); const t=text.trim(); if(!t) return;
     const w = {id:newId(), text:t, date:day, at:Date.now()};
     setSection('wins', l=>[...(Array.isArray(l)?l:[]), w]);
@@ -1947,12 +1943,10 @@ function Wins({s}){
   const groups = []; all.forEach(w=>{ const k=w.date||tk; const g=groups[groups.length-1]; if(g && g.k===k) g.items.push(w); else groups.push({k, items:[w]}); });
   return html`<${React.Fragment}>
     <section class="card win-box">
-      <h3>${day===tk ? 'Які перемоги ти знову здобув сьогодні?' : 'Які перемоги ти здобув '+(day===quick[1] ? 'вчора' : humanShort(day))+'?'}</h3>
-      <div class="presets win-days" role="group" aria-label="День">${quick.map(k=>html`<button type="button" key=${k} aria-pressed=${day===k} onClick=${()=>setPicked(k===tk?'':k)}>${k===quick[2] ? humanShort(k) : winDay(k)}</button>`)}
-        <input id="wins-date" type="date" class=${quick.includes(day)?'':'on'} aria-label="Інший день" title="Інший день" value=${day} max=${tk} onInput=${e=>setPicked(e.target.value)}/></div>
-      <form class="win-new" onSubmit=${add}><input id="wins-text" type="text" aria-label="Нова перемога" value=${text} placeholder="Не пив каву…" onInput=${e=>setText(e.target.value)}/><${Btn} type="submit" disabled=${!text.trim()}>Записати</${Btn}></form>
+      <h3>Які перемоги ти здобув?</h3>
+      <form class="win-new" onSubmit=${add}><input id="wins-date" type="date" aria-label="Дата" value=${day} max=${tk} onInput=${e=>setPicked(e.target.value)}/><input id="wins-text" type="text" aria-label="Нова перемога" value=${text} placeholder="Не пив каву…" onInput=${e=>setText(e.target.value)}/><${Btn} type="submit" disabled=${!text.trim()}>Записати</${Btn}></form>
     </section>
-    ${groups.map((g,i)=>{ const open = g.k in folds ? folds[g.k] : i===0; return html`<section key=${g.k} class="card wday">
+    ${groups.map((g,i)=>{ const open = g.k in folds ? folds[g.k] : i===groups.length-1; return html`<section key=${g.k} class="card wday">
       <button type="button" class="wday-t" aria-expanded=${open} onClick=${()=>setFold(g.k,!open)}><h3>${winDay(g.k)}</h3><span class="tag">${g.items.length}</span><span class="chev">${I.down()}</span></button>
       ${open && html`<div class="list">${g.items.map(w=>html`<div key=${w.id} class="item">
         <span class="txt">${w.text}</span>
