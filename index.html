@@ -572,9 +572,19 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .hg-main .bar{display:block;flex:none;min-width:0;width:100%;height:8px}
 /* wins */
 .win-new{display:flex;gap:8px;margin:0}
-.win-new input[type=text]{flex:1;min-width:0;background:var(--surface);border-radius:999px;padding:14px 20px}
-.wday{padding-top:18px;padding-bottom:10px}
-.wday h3{margin:0 0 6px}
+.win-new input[type=text]{flex:1;min-width:0;border-radius:999px;padding:14px 20px}
+.win-box{display:flex;flex-direction:column;gap:14px}
+.win-box h3{margin:0}
+.win-days{align-items:center}
+.win-days input[type=date]{width:auto;border-radius:999px;padding:7px 14px;font-size:14px}
+.win-days input[type=date].on{background:var(--ink);color:var(--surface);color-scheme:dark}
+.wday{padding-top:0;padding-bottom:0}
+.wday-t{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:inherit;padding:18px 0;text-align:left;cursor:pointer}
+.wday-t h3{margin:0;flex:1;min-width:0}
+.wday-t .chev{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:transform .2s}
+.wday-t .chev svg{width:14px;height:14px}
+.wday-t[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.wday .list{padding-bottom:10px}
 
 .lock-screen{max-width:420px;width:100%;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
 .lock-screen .lk{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--surface-2);margin:0 auto}
@@ -1916,29 +1926,39 @@ function GoalForm({g,names,isNew,onSave,onDelete,onClose}){
 const winDay = k => { const d = daysBetween(k, todayKey()); return d===0 ? 'Сьогодні' : d===1 ? 'Вчора' : human(k); };
 function Wins({s}){
   const tk = todayKey();
-  const [text,setText] = useState('');
+  const [text,setText] = useState(''); const [picked,setPicked] = useState('');   // '' = today, so the form follows midnight
+  const [folds,setFolds] = useState(()=>lsGet('wins:folds')||{});                 // day -> open, only for days toggled by hand
+  const setFold = (k,open) => setFolds(f=>{ const n={...f,[k]:open}; lsSet('wins:folds',Object.fromEntries(Object.entries(n).filter(x=>!x[1]))); return n; });   // only folded days are remembered, so old days fold back by themselves
+  const day = picked && picked<tk ? picked : tk;
+  const back = n => { const d=parseKey(tk); d.setDate(d.getDate()-n); return keyOf(d); };
+  const quick = [tk, back(1), back(2)];
   const free = Array.isArray(s.wins) ? s.wins : [];
   const all = [
     ...free.map(w=>({...w, src:'free'})),
     ...s.goals.flatMap(g=>goalWins(g).map(w=>({...w, src:'goal', gid:g.id})))
   ].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.at||0)-(a.at||0));
   const add = e => { e.preventDefault(); const t=text.trim(); if(!t) return;
-    const w = {id:newId(), text:t, date:tk, at:Date.now()};
+    const w = {id:newId(), text:t, date:day, at:Date.now()};
     setSection('wins', l=>[...(Array.isArray(l)?l:[]), w]);
-    setText(''); };
+    setText(''); setFold(day,true); };
   const del = w => w.src==='goal'
     ? undoable('Перемогу прибрано','goals', l=>l.map(x=>x.id===w.gid ? {...x, wins:goalWins(x).filter(y=>y.id!==w.id)} : x))
     : undoable('Перемогу прибрано','wins', l=>(Array.isArray(l)?l:[]).filter(y=>y.id!==w.id));
   const groups = []; all.forEach(w=>{ const k=w.date||tk; const g=groups[groups.length-1]; if(g && g.k===k) g.items.push(w); else groups.push({k, items:[w]}); });
   return html`<${React.Fragment}>
-    <form class="win-new" onSubmit=${add}><input id="wins-text" type="text" aria-label="Нова перемога" value=${text} placeholder="Що ти сьогодні переміг?" onInput=${e=>setText(e.target.value)}/><${Btn} type="submit" disabled=${!text.trim()}>Записати</${Btn}></form>
-    ${groups.map(g=>html`<section key=${g.k} class="card wday">
-      <h3>${winDay(g.k)}</h3>
-      <div class="list">${g.items.map(w=>html`<div key=${w.id} class="item">
+    <section class="card win-box">
+      <h3>${day===tk ? 'Які перемоги ти знову здобув сьогодні?' : 'Які перемоги ти здобув '+(day===quick[1] ? 'вчора' : humanShort(day))+'?'}</h3>
+      <div class="presets win-days" role="group" aria-label="День">${quick.map(k=>html`<button type="button" key=${k} aria-pressed=${day===k} onClick=${()=>setPicked(k===tk?'':k)}>${k===quick[2] ? humanShort(k) : winDay(k)}</button>`)}
+        <input id="wins-date" type="date" class=${quick.includes(day)?'':'on'} aria-label="Інший день" title="Інший день" value=${day} max=${tk} onInput=${e=>setPicked(e.target.value)}/></div>
+      <form class="win-new" onSubmit=${add}><input id="wins-text" type="text" aria-label="Нова перемога" value=${text} placeholder="Не пив каву…" onInput=${e=>setText(e.target.value)}/><${Btn} type="submit" disabled=${!text.trim()}>Записати</${Btn}></form>
+    </section>
+    ${groups.map((g,i)=>{ const open = g.k in folds ? folds[g.k] : i===0; return html`<section key=${g.k} class="card wday">
+      <button type="button" class="wday-t" aria-expanded=${open} onClick=${()=>setFold(g.k,!open)}><h3>${winDay(g.k)}</h3><span class="tag">${g.items.length}</span><span class="chev">${I.down()}</span></button>
+      ${open && html`<div class="list">${g.items.map(w=>html`<div key=${w.id} class="item">
         <span class="txt">${w.text}</span>
         <button class="icon-btn quiet" aria-label=${'Прибрати перемогу: '+w.text} onClick=${()=>del(w)}>${I.trash()}</button>
-      </div>`)}</div>
-    </section>`)}
+      </div>`)}</div>`}
+    </section>`; })}
   </${React.Fragment}>`;
 }
 
