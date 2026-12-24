@@ -1364,9 +1364,19 @@ const BOOK_COLORS = [
   {k:'olive',name:'Олива',bg:'#5D6A43',fg:'#F1F3E8'},
   {k:'ocean',name:'Океан',bg:'#2C4A63',fg:'#EDF3F8'},
   {k:'plum',name:'Слива',bg:'#6A3D56',fg:'#F8EEF3'},
-  {k:'stone',name:'Камінь',bg:'#BCC1BB',fg:'#161817'}
+  {k:'stone',name:'Камінь',bg:'#BCC1BB',fg:'#161817'},
+  {k:'cherry',name:'Вишня',bg:'#8E2F3B',fg:'#FBEFF0'},
+  {k:'rose',name:'Троянда',bg:'#E4B2AE',fg:'#2A1817'},
+  {k:'mustard',name:'Гірчиця',bg:'#DBA63F',fg:'#251B08'},
+  {k:'pine',name:'Хвоя',bg:'#1F4D3F',fg:'#EBF4F0'},
+  {k:'sky',name:'Небо',bg:'#A3C5DE',fg:'#14202A'},
+  {k:'lavender',name:'Лаванда',bg:'#B8AEDB',fg:'#1D1929'},
+  {k:'cocoa',name:'Какао',bg:'#5C4033',fg:'#F7F0EB'},
+  {k:'milk',name:'Молоко',bg:'#F3EEE3',fg:'#211F1A'}
 ];
-const bookColor = g => BOOK_COLORS.find(c=>c.k===g.color) || BOOK_COLORS[[...(g.id||'')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%BOOK_COLORS.length];
+// Books without a saved colour get one of the first 8, so extending the palette never recolours them.
+const BOOK_AUTO = 8;
+const bookColor = g => BOOK_COLORS.find(c=>c.k===g.color) || BOOK_COLORS[[...(g.id||'')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%BOOK_AUTO];
 const bookStyle = g => { const c=bookColor(g); return {'--bc':c.bg,'--bf':c.fg}; };
 function BookFace({g,no,n}){
   const lw = Math.max(0,...String(g.name||'').split(/\s+/).map(w=>w.length));
