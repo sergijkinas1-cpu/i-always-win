@@ -570,18 +570,11 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .hg-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .hg-top b{overflow-wrap:anywhere}
 .hg-main .bar{display:block;flex:none;min-width:0;width:100%;height:8px}
-.win-add{display:flex;flex-direction:column;gap:10px}
-.win-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--mint-ink);flex:none}
-.win-ico svg{width:15px;height:15px}
 /* wins */
-.wins-stats{display:flex;gap:10px;flex-wrap:wrap}
-.wins-stats .ws{flex:1 1 120px;background:var(--surface);border-radius:var(--r-card);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.wins-stats .ws b{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1}
-.wins-stats .ws.mint{background:var(--mint);color:var(--mint-ink)}
-.wins-stats .ws.mint .muted{color:var(--mint-ink);opacity:.75}
-.wday{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:16px 0 4px}
-.wday:first-child{padding-top:4px}
-.wday+.item{border-top:0}
+.win-new{display:flex;gap:8px;margin:0}
+.win-new input[type=text]{flex:1;min-width:0;background:var(--surface);border-radius:999px;padding:14px 20px}
+.wday{padding-top:18px;padding-bottom:10px}
+.wday h3{margin:0 0 6px}
 
 .lock-screen{max-width:420px;width:100%;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
 .lock-screen .lk{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--surface-2);margin:0 auto}
@@ -1072,7 +1065,6 @@ function Fold({id, title, defTitle, onRename, extra, children, folded, onToggle}
     <div id=${'fold-'+id} hidden=${folded}>${children}</div>
   </section>`;
 }
-const winWord = n => plural(n,'перемога','перемоги','перемог');
 const goalWins = g => Array.isArray(g.wins) ? g.wins : [];
 function Home({s}){
   const [folded,setFolded] = useState(lsUi);
@@ -1848,7 +1840,7 @@ function Goals({s}){
   }
   const fl = filter==='done' ? names.filter(n=>folders.get(n).some(g=>g.done)) : [];
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${active+' в роботі · '+achieved+' досягнуто'} title=${navName('goals', s)} sub=${filter==='wins' ? 'і маленькі перемоги' : filter==='done' ? 'яких я досяг' : 'на '+GOALS_YEAR+' рік'}
+    <${Head} eyebrow=${filter==='wins' ? 'Щодня' : active+' в роботі · '+achieved+' досягнуто'} title=${navName('goals', s)} sub=${filter==='wins' ? 'і маленькі перемоги' : filter==='done' ? 'яких я досяг' : 'на '+GOALS_YEAR+' рік'}
       right=${filter!=='wins' && html`<${Btn} arrow onClick=${()=>newGoal()}>Нова ціль</${Btn}>`}/>
     <div class="seg" role="group" aria-label="Розділ цілей" style=${{alignSelf:'flex-start'}}>${[['active',GOALS_YEAR],['wins','Перемоги'],['done','Досягнуті']].map(([id,label])=>html`<button key=${id} aria-pressed=${filter===id} onClick=${()=>setFilter(id)}>${label}</button>`)}</div>
     ${filter==='wins' ? html`<${Wins} s=${s}/>` : html`<${React.Fragment}>
@@ -1922,53 +1914,31 @@ function GoalForm({g,names,isNew,onSave,onDelete,onClose}){
 
 /* ---------- Wins: small everyday wins, a tab inside Goals ---------- */
 const winDay = k => { const d = daysBetween(k, todayKey()); return d===0 ? 'Сьогодні' : d===1 ? 'Вчора' : human(k); };
-function winStreak(days){ const set = new Set(days); let k = todayKey(); if(!set.has(k)){ const d=parseKey(k); d.setDate(d.getDate()-1); k=keyOf(d); } let n=0; while(set.has(k)){ n++; const d=parseKey(k); d.setDate(d.getDate()-1); k=keyOf(d); } return n; }
 function Wins({s}){
   const tk = todayKey();
-  const [text,setText] = useState(''); const [date,setDate] = useState(tk);
+  const [text,setText] = useState('');
   const free = Array.isArray(s.wins) ? s.wins : [];
   const all = [
     ...free.map(w=>({...w, src:'free'})),
-    ...s.goals.flatMap(g=>goalWins(g).map(w=>({...w, src:'goal', gid:g.id, gtitle:g.title})))
+    ...s.goals.flatMap(g=>goalWins(g).map(w=>({...w, src:'goal', gid:g.id})))
   ].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.at||0)-(a.at||0));
-  const achieved = s.goals.filter(g=>g.done).length;
-  const today = all.filter(w=>w.date===tk).length;
-  const streak = winStreak(all.map(w=>w.date));
   const add = e => { e.preventDefault(); const t=text.trim(); if(!t) return;
-    const w = {id:newId(), text:t, date:date||tk, at:Date.now()};
+    const w = {id:newId(), text:t, date:tk, at:Date.now()};
     setSection('wins', l=>[...(Array.isArray(l)?l:[]), w]);
-    setText(''); setDate(tk); };
+    setText(''); };
   const del = w => w.src==='goal'
     ? undoable('Перемогу прибрано','goals', l=>l.map(x=>x.id===w.gid ? {...x, wins:goalWins(x).filter(y=>y.id!==w.id)} : x))
     : undoable('Перемогу прибрано','wins', l=>(Array.isArray(l)?l:[]).filter(y=>y.id!==w.id));
   const groups = []; all.forEach(w=>{ const k=w.date||tk; const g=groups[groups.length-1]; if(g && g.k===k) g.items.push(w); else groups.push({k, items:[w]}); });
   return html`<${React.Fragment}>
-    <div class="wins-stats">
-      <div class="ws mint"><b class="num">${today}</b><span class="muted small">${plural(today,'перемога','перемоги','перемог')} сьогодні</span></div>
-      <div class="ws"><b class="num">${streak}</b><span class="muted small">${dayWord(streak)} поспіль з перемогою</span></div>
-      <div class="ws"><b class="num">${achieved}</b><span class="muted small">${plural(achieved,'ціль досягнута','цілі досягнуті','цілей досягнуто')}</span></div>
-    </div>
-    <section class="card">
-      <form class="win-add" onSubmit=${add}>
-        <label class="field">Нова перемога<input id="wins-text" type="text" value=${text} placeholder="Наприклад: не їв солодкого цілий день" onInput=${e=>setText(e.target.value)}/></label>
-        <div class="row" style=${{alignItems:'flex-end'}}>
-          <label class="field" style=${{flex:'0 0 auto'}}>Коли<input id="wins-date" type="date" value=${date} max=${tk} onInput=${e=>setDate(e.target.value)}/></label>
-          <${Btn} type="submit" arrow disabled=${!text.trim()}>Записати перемогу</${Btn}>
-        </div>
-      </form>
-    </section>
-    <section class="card">
-      <div class="card-head"><h2>Усі перемоги</h2><span class="muted small">${all.length} ${winWord(all.length)}</span></div>
-      ${all.length===0 && html`<div class="empty">Тут поки порожньо. Запиши першу перемогу, навіть найменшу: не їв солодкого, встав о 6, пройшов 10 тисяч кроків.</div>`}
-      <div class="list wins">${groups.map(g=>html`<${React.Fragment} key=${g.k}>
-        <div class="wday">${winDay(g.k)} · ${g.items.length}</div>
-        ${g.items.map(w=>html`<div key=${w.id} class="item">
-          <span class="win-ico">${I.star()}</span>
-          <span class="txt"><b>${w.text}</b>${w.gtitle && html`<br/><span class="muted small">до цілі «${w.gtitle}»</span>`}</span>
-          <button class="icon-btn quiet" aria-label=${'Прибрати перемогу: '+w.text} onClick=${()=>del(w)}>${I.trash()}</button>
-        </div>`)}
-      </${React.Fragment}>`)}</div>
-    </section>
+    <form class="win-new" onSubmit=${add}><input id="wins-text" type="text" aria-label="Нова перемога" value=${text} placeholder="Що ти сьогодні переміг?" onInput=${e=>setText(e.target.value)}/><${Btn} type="submit" disabled=${!text.trim()}>Записати</${Btn}></form>
+    ${groups.map(g=>html`<section key=${g.k} class="card wday">
+      <h3>${winDay(g.k)}</h3>
+      <div class="list">${g.items.map(w=>html`<div key=${w.id} class="item">
+        <span class="txt">${w.text}</span>
+        <button class="icon-btn quiet" aria-label=${'Прибрати перемогу: '+w.text} onClick=${()=>del(w)}>${I.trash()}</button>
+      </div>`)}</div>
+    </section>`)}
   </${React.Fragment}>`;
 }
 
