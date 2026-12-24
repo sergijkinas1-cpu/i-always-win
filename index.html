@@ -427,13 +427,6 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .tag.mini{font-size:11px;padding:1px 8px;vertical-align:1px;margin-left:4px}
 .stn{color:var(--muted);font-family:var(--f-mono);font-size:12px}
 .goal .stages{margin-top:-4px}
-.stage-add{display:flex;align-items:center;gap:12px;padding:4px 0;border-top:1px solid var(--line)}
-.list .stage-add:first-child{border-top:0}
-.stage-add .plus{width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;flex:none;color:var(--muted)}
-.stage-add .plus svg{width:12px;height:12px}
-.stage-add input[type=text]{flex:1;background:transparent;border:0;border-radius:0;padding:8px 0}
-.stage-add input[type=text]:focus{border:0}
-.stage-add .icon-btn{width:30px;height:30px}
 .dl-in{display:flex;gap:8px;align-items:center}
 .dl-in input[type=date]{flex:1 1 150px;min-width:0}
 .dl-in input[type=time]{flex:1 1 120px;min-width:0}
@@ -595,9 +588,6 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .win-add{display:flex;flex-direction:column;gap:10px}
 .win-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--mint-ink);flex:none}
 .win-ico svg{width:15px;height:15px}
-.gwins{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--line);background:transparent;border-radius:999px;padding:8px 14px;color:inherit;font:inherit;font-size:14px;cursor:pointer}
-.gwins svg{width:16px;height:16px}
-.gwins b{font-variant-numeric:tabular-nums}
 /* wins */
 .wins-stats{display:flex;gap:10px;flex-wrap:wrap}
 .wins-stats .ws{flex:1 1 120px;background:var(--surface);border-radius:var(--r-card);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -607,12 +597,7 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .wday{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:16px 0 4px}
 .wday:first-child{padding-top:4px}
 .wday+.item{border-top:0}
-.ach-card{background:var(--mint);color:var(--mint-ink)}
-.ach-card .muted{color:var(--mint-ink);opacity:.75}
-.ach-card .item{border-color:rgba(10,49,51,.14)}
-.ach-card .tag{background:rgba(255,255,255,.45);color:var(--mint-ink)}
-.ach-card .win-ico{background:var(--mint-ink);color:var(--mint)}
-.ach-card .btn.ghost{border-color:rgba(10,49,51,.25);color:var(--mint-ink)}
+
 .lock-screen{max-width:420px;width:100%;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
 .lock-screen .lk{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--surface-2);margin:0 auto}
 .lock-screen .lk svg{width:24px;height:24px}
@@ -1112,38 +1097,6 @@ function Fold({id, title, defTitle, onRename, extra, children, folded, onToggle}
 }
 const winWord = n => plural(n,'перемога','перемоги','перемог');
 const goalWins = g => Array.isArray(g.wins) ? g.wins : [];
-const goalSort = (a,b) => (b.pinned?1:0)-(a.pinned?1:0) || (a.deadline||'9999').localeCompare(b.deadline||'9999');
-// A goal's folder of wins: each win is something done that brings the goal closer. It can also close one of the goal's stages.
-function WinsModal({g, onClose}){
-  const tk = todayKey();
-  const [text,setText] = useState(''); const [date,setDate] = useState(tk); const [step,setStep] = useState('');
-  const wins = goalWins(g).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const open = (g.steps||[]).filter(x=>!x.done);
-  const patch = fn => setSection('goals', l=>l.map(x=>x.id===g.id?fn(x):x));
-  const add = e => { e.preventDefault(); const t=text.trim(); if(!t) return;
-    patch(x=>{ const w={id:newId(),text:t,date:date||tk}; if(step) w.step=step; return {...x, wins:[...goalWins(x), w], steps: step ? (x.steps||[]).map(y=>y.id===step?{...y,done:true}:y) : x.steps}; });
-    setText(''); setStep(''); setDate(tk); };
-  const del = w => undoable('Перемогу прибрано','goals', l=>l.map(x=>x.id===g.id ? {...x, wins:goalWins(x).filter(y=>y.id!==w.id)} : x));
-  return html`<${Modal} title="Папка перемог" onClose=${onClose} foot=${html`<span class="muted small">${wins.length} ${winWord(wins.length)} наближають до цілі</span><${Btn} kind="ghost" onClick=${onClose}>Готово</${Btn}>`}>
-    <p class="muted small" style=${{margin:0}}>Ціль «${g.title}»</p>
-    <form class="win-add" onSubmit=${add}>
-      <label class="field">Нова перемога<input id="win-text" type="text" value=${text} placeholder="Що вдалося зробити?" onInput=${e=>setText(e.target.value)} autoFocus/></label>
-      <div class="row" style=${{alignItems:'flex-end'}}>
-        <label class="field" style=${{flex:'0 0 auto'}}>Коли<input id="win-date" type="date" value=${date} max=${tk} onInput=${e=>setDate(e.target.value)}/></label>
-        <${Btn} type="submit" arrow disabled=${!text.trim()}>Додати в папку</${Btn}>
-      </div>
-      ${open.length>0 && html`<div class="field"><span class="muted small">Закриває етап (за бажанням)</span><div class="presets" role="group" aria-label="Етап">${open.map(x=>html`<button type="button" key=${x.id} aria-pressed=${step===x.id} onClick=${()=>setStep(step===x.id?'':x.id)}>${x.text}</button>`)}</div></div>`}
-    </form>
-    <div class="list wins">
-      ${wins.length===0 && html`<div class="empty">Папка поки порожня. Кожна перемога, навіть маленька, ляже сюди і наблизить тебе до цілі.</div>`}
-      ${wins.map(w=>{ const st=(g.steps||[]).find(x=>x.id===w.step); return html`<div key=${w.id} class="item">
-        <span class="win-ico">${I.star()}</span>
-        <span class="txt"><b>${w.text}</b><br/><span class="muted small">${w.date ? human(w.date) : ''}${st ? ' · етап «'+st.text+'»' : ''}</span></span>
-        <button class="icon-btn quiet" aria-label=${'Прибрати перемогу: '+w.text} onClick=${()=>del(w)}>${I.trash()}</button>
-      </div>`; })}
-    </div>
-  </${Modal}>`;
-}
 function Home({s}){
   const [folded,setFolded] = useState(lsUi);
   const toggle = k => setFolded(f => { const n={...f,[k]:!f[k]}; lsSet('ui:folded',n); return n; });
@@ -1866,20 +1819,15 @@ function DeadlineInput({id, label, value, onChange}){
     ${value && html`<button type="button" class="icon-btn quiet" aria-label="Прибрати дедлайн" title="Прибрати дедлайн" onClick=${()=>onChange('')}>${I.close()}</button>`}
   </div>`;
 }
-function StageAdd({onAdd}){
-  const [t,setT] = useState('');
-  const sub = e => { e.preventDefault(); const v=t.trim(); if(!v) return; onAdd(v); setT(''); };
-  return html`<form class="stage-add" data-nodrag onSubmit=${sub}><span class="plus">${I.plus()}</span><input type="text" placeholder="Додати етап" aria-label="Новий етап" value=${t} onInput=${e=>setT(e.target.value)}/>${t.trim() && html`<button type="submit" class="icon-btn quiet" aria-label="Додати етап">${I.check()}</button>`}</form>`;
-}
 const goalFolder = g => (g.folder||'').trim();
 // "Не пити каву 6 год", "Не пити каву 8 год" -> "6 год", "8 год": the shared start is the folder's name anyway.
 function chainLabels(titles){ if(titles.length<2) return titles; const w=titles.map(t=>t.trim().split(/\s+/)); let k=0; while(w.every(x=>x.length>k+1 && x[k].toLowerCase()===w[0][k].toLowerCase())) k++; return w.map(x=>x.slice(k).join(' ')); }
 const folderGuess = t => t.replace(/\s*\d.*$/,'').trim() || t.trim();
-let goalsOpenDone = false;   // set by «Перемоги» to open the achieved tab
+const GOALS_YEAR = '2027';   // the tab with the main goals
 const byDoneOrder = (a,b) => (a.done?0:1)-(b.done?0:1) || (a.doneAt||'9999').localeCompare(b.doneAt||'9999') || (a.deadline||'9999').localeCompare(b.deadline||'9999');
 function Goals({s}){
-  const [filter,setFilterRaw] = useState(()=>{ if(goalsOpenDone){ goalsOpenDone=false; return 'done'; } return 'active'; }); const [form,setForm] = useState(null);
-  const [folder,setFolder] = useState(null); const [mover,setMover] = useState(null); const [ren,setRen] = useState(null); const [winsFor,setWinsFor] = useState(null);
+  const [filter,setFilterRaw] = useState('active'); const [form,setForm] = useState(null);
+  const [folder,setFolder] = useState(null); const [mover,setMover] = useState(null); const [ren,setRen] = useState(null);
   const tk = todayKey();
   const isPinned = g => !!g.pinned && !g.done;
   const folders = useMemo(()=>{ const m=new Map(); s.goals.forEach(g=>{ const f=goalFolder(g); if(f){ if(!m.has(f)) m.set(f,[]); m.get(f).push(g); } }); return m; },[s.goals]);
@@ -1901,7 +1849,6 @@ function Goals({s}){
   const newGoal = extra => setForm({id:newId(),title:'',desc:'',deadline:'',steps:[],progress:0,done:false,...extra});
   const active = s.goals.filter(g=>!g.done).length, achieved = s.goals.length-active;
   const toggleStep = (gid,sid) => patch(gid,x=>({...x,steps:x.steps.map(y=>y.id===sid?{...y,done:!y.done}:y)}));
-  const addStep = (gid,text) => patch(gid,x=>({...x,steps:[...(x.steps||[]),{id:newId(),text,done:false}]}));
   const card = g => { const p=goalPct(g); const st=g.steps||[]; const nd=st.filter(x=>x.done).length;
     return html`<article key=${g.id} class=${'card goal'+(g.done?' achieved':'')+(isPinned(g)?' pinned':'')+so.cls(g.id)} ...${so.bind(g.id)}>
       <${CardX} label=${'Видалити ціль «'+g.title+'»'} onDelete=${()=>remove(g.id)}/>
@@ -1910,18 +1857,15 @@ function Goals({s}){
       <div class="pct num">${p}%</div>
       <div class="row"><${DeadlineTag} d=${g.deadline} done=${g.done} doneAt=${g.doneAt} tk=${tk}/>${st.length>0 && html`<span class="tag">${nd} з ${st.length} ${plural(st.length,'етапу','етапів','етапів')}</span>`}${goalFolder(g) && open===null && html`<span class="tag">${I.folder()}${goalFolder(g)}</span>`}</div>
       <div class="bar"><i style=${{width:p+'%'}}></i></div>
-      ${(st.length>0 || !g.done) && html`<div class="list stages">${st.map((x,i)=>html`<div key=${x.id} class=${'item'+(x.done?' done':'')}>
-        <button class=${'check'+(x.done?' on':'')} aria-pressed=${x.done} aria-label=${'Етап: '+x.text} onClick=${()=>toggleStep(g.id,x.id)}>${I.check()}</button><span class="txt"><span class="stn">${i+1}.</span> ${x.text}${x.deadline && !x.done && !g.done && html` <${DeadlineTag} d=${x.deadline} tk=${tk} mini/>`}</span></div>`)}
-        ${!g.done && html`<${StageAdd} onAdd=${t=>addStep(g.id,t)}/>`}</div>`}
+      ${st.length>0 && html`<div class="list stages">${st.map((x,i)=>html`<div key=${x.id} class=${'item'+(x.done?' done':'')}>
+        <button class=${'check'+(x.done?' on':'')} aria-pressed=${x.done} aria-label=${'Етап: '+x.text} onClick=${()=>toggleStep(g.id,x.id)}>${I.check()}</button><span class="txt"><span class="stn">${i+1}.</span> ${x.text}${x.deadline && !x.done && !g.done && html` <${DeadlineTag} d=${x.deadline} tk=${tk} mini/>`}</span></div>`)}</div>`}
       <div class="row">${g.done
         ? html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:false}))}>Повернути в роботу</${Btn}>`
-        : html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:true,doneAt:tk}))}>Ціль досягнута</${Btn}>`}
-        <button class="gwins" aria-label=${'Папка перемог: '+goalWins(g).length+' '+winWord(goalWins(g).length)} title="Папка перемог: додати перемогу, що наближає до цілі" onClick=${()=>setWinsFor(g.id)}>${I.folder()}<b>${goalWins(g).length}</b> ${winWord(goalWins(g).length)}</button></div>
+        : html`<${Btn} kind="ghost" onClick=${()=>patch(g.id,x=>({...x,done:true,doneAt:tk}))}>Ціль досягнута</${Btn}>`}</div>
     </article>`; };
   const grid = html`<div class=${'grid-cards'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>${so.shown.map(id=>card(goalById[id]))}</div>`;
   const modals = html`
     ${form && html`<${GoalForm} g=${form} names=${names} isNew=${!s.goals.some(x=>x.id===form.id)} onSave=${save} onDelete=${()=>remove(form.id)} onClose=${()=>setForm(null)}/>`}
-    ${winsFor && s.goals.some(x=>x.id===winsFor) && html`<${WinsModal} g=${s.goals.find(x=>x.id===winsFor)} onClose=${()=>setWinsFor(null)}/>`}
     ${mover && html`<${FolderPicker} g=${mover} names=${names} onPick=${n=>moveTo(mover.id,n)} onClose=${()=>setMover(null)}/>`}
     ${ren!==null && html`<${FolderRename} name=${ren} onSave=${n=>renameFolder(ren,n)} onUngroup=${()=>ungroup(ren)} onClose=${()=>setRen(null)}/>`}`;
   if(open!==null){
@@ -1942,10 +1886,11 @@ function Goals({s}){
   }
   const fl = filter==='done' ? names.filter(n=>folders.get(n).some(g=>g.done)) : [];
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${active+' в роботі · '+achieved+' досягнуто'} title="Цілі" sub="і перемоги до них"
-      right=${html`<${Btn} arrow onClick=${()=>newGoal()}>Нова ціль</${Btn}>`}/>
-    <div class="seg" role="group" aria-label="Фільтр цілей" style=${{alignSelf:'flex-start'}}><button aria-pressed=${filter==='active'} onClick=${()=>setFilter('active')}>Активні</button><button aria-pressed=${filter==='done'} onClick=${()=>setFilter('done')}>Досягнуті</button></div>
-    ${list.length===0 && fl.length===0 && html`<section class="card"><h2>${filter==='active'?'Активних цілей немає':'Досягнутих цілей поки немає'}</h2><p class="muted">${filter==='active'?'Сформулюйте ціль, поставте дедлайн (можна до секунди) і розбийте її на етапи. Прогрес рахується сам, коли ви відмічаєте етапи.':'Коли ви позначите ціль як досягнуту, вона переїде сюди. Схожі цілі можна складати в папки.'}</p></section>`}
+    <${Head} eyebrow=${active+' в роботі · '+achieved+' досягнуто'} title=${navName('goals', s)} sub=${filter==='wins' ? 'і маленькі перемоги' : filter==='done' ? 'яких я досяг' : 'на '+GOALS_YEAR+' рік'}
+      right=${filter!=='wins' && html`<${Btn} arrow onClick=${()=>newGoal()}>Нова ціль</${Btn}>`}/>
+    <div class="seg" role="group" aria-label="Розділ цілей" style=${{alignSelf:'flex-start'}}>${[['active',GOALS_YEAR],['wins','Перемоги'],['done','Досягнуті']].map(([id,label])=>html`<button key=${id} aria-pressed=${filter===id} onClick=${()=>setFilter(id)}>${label}</button>`)}</div>
+    ${filter==='wins' ? html`<${Wins} s=${s}/>` : html`<${React.Fragment}>
+    ${list.length===0 && fl.length===0 && html`<section class="card"><h2>${filter==='active'?'Цілей на '+GOALS_YEAR+' ще немає':'Досягнутих цілей поки немає'}</h2><p class="muted">${filter==='active'?'Додайте головну ціль року й дедлайн до неї (можна до секунди).':'Коли ви позначите ціль як досягнуту, вона переїде сюди. Схожі цілі можна складати в папки.'}</p></section>`}
     ${fl.length>0 && html`<div class="grid-cards">${fl.map(n=>{ const gs=folders.get(n); const won=gs.filter(g=>g.done).sort(byDoneOrder); const act=gs.length-won.length; const labels=chainLabels(won.map(g=>g.title));
       return html`<button key=${n} class="card gfolder" onClick=${()=>{ setFolder(n); window.scrollTo(0,0); }}>
         <div class="gf-top"><span class="gf-ico">${I.folder()}</span><span class="tag">${won.length} ${plural(won.length,'перемога','перемоги','перемог')}${act ? ' · '+act+' в роботі' : ''}</span></div>
@@ -1956,6 +1901,7 @@ function Goals({s}){
     ${grid}
     ${filter==='done' && list.length>0 && fl.length===0 && html`<p class="shelf-hint">Схожі цілі, наприклад «не пити каву 6 год», «8 год», «10 год», можна скласти в одну папку: поле «Папка» в редагуванні цілі.</p>`}
     ${list.length>1 && html`<p class="shelf-hint">${sortHint('картку')}</p>`}
+    </${React.Fragment}>`}
     ${modals}
   </${React.Fragment}>`;
 }
@@ -1983,9 +1929,8 @@ function FolderRename({name, onSave, onUngroup, onClose}){
 }
 function GoalForm({g,names,isNew,onSave,onDelete,onClose}){
   const [v,setV] = useState(g); const up=(k,x)=>setV(o=>({...o,[k]:x}));
-  const [step,setStep] = useState(''); const [dlOpen,setDlOpen] = useState({});
+  const [dlOpen,setDlOpen] = useState({});
   const steps = v.steps||[];
-  const addStep = e => { e.preventDefault(); const t=step.trim(); if(!t) return; up('steps',[...steps,{id:newId(),text:t,done:false}]); setStep(''); };
   const upStep = (id,ch) => up('steps', steps.map(x=>x.id===id ? {...x,...ch} : x));
   const moveStep = (i,d) => { const o=[...steps]; const j=i+d; if(j<0||j>=o.length) return; [o[i],o[j]]=[o[j],o[i]]; up('steps',o); };
   const done = () => { const out={...v,title:v.title.trim(),steps:steps.filter(x=>x.text.trim()).map(x=>{ const y={...x,text:x.text.trim()}; if(!y.deadline) delete y.deadline; return y; })};
@@ -1996,7 +1941,7 @@ function GoalForm({g,names,isNew,onSave,onDelete,onClose}){
     <label class="field">Опис<input id="goal-desc" type="text" value=${v.desc} placeholder="Чому це важливо" onInput=${e=>up('desc',e.target.value)}/></label>
     <div class="field">Дедлайн <span class="muted small">дата, а за бажанням і час до секунди</span><${DeadlineInput} id="goal-deadline" label="Дедлайн" value=${v.deadline||''} onChange=${d=>up('deadline',d)}/></div>
     <label class="field">Папка<input id="goal-folder" type="text" list="goal-folders" value=${v.folder||''} placeholder="Без папки" onInput=${e=>up('folder',e.target.value)}/><datalist id="goal-folders">${names.map(n=>html`<option key=${n} value=${n}/>`)}</datalist></label>
-    <div class="field" style=${{display:'flex',flexDirection:'column',gap:'6px'}}><span class="muted small">Етапи (прогрес рахується за ними)</span>
+    ${steps.length>0 && html`<div class="field" style=${{display:'flex',flexDirection:'column',gap:'6px'}}><span class="muted small">Етапи (прогрес рахується за ними)</span>
       <div class="list">${steps.map((st,i)=>html`<div key=${st.id} class="item stage-edit">
         <span class="stn">${i+1}.</span>
         <div class="se-body">
@@ -2008,66 +1953,47 @@ function GoalForm({g,names,isNew,onSave,onDelete,onClose}){
           ${i>0 && html`<button type="button" class="icon-btn quiet" aria-label="Вище" title="Вище" onClick=${()=>moveStep(i,-1)}><span style=${{transform:'rotate(180deg)',display:'grid'}}>${I.down()}</span></button>`}
           <button type="button" class="icon-btn quiet" aria-label="Прибрати етап" title="Прибрати етап" onClick=${()=>up('steps',steps.filter(x=>x.id!==st.id))}>${I.close()}</button>
         </div></div>`)}</div>
-      <form class="addrow" style=${{marginTop:'4px'}} onSubmit=${addStep}><input id="goal-step" type="text" placeholder="Новий етап" value=${step} onInput=${e=>setStep(e.target.value)}/><${Btn} type="submit" kind="ghost">Додати етап</${Btn}></form>
-    </div>
+    </div>`}
     ${steps.length===0 && html`<label class="field">Прогрес вручну: ${v.progress||0}%<input id="goal-progress" type="range" min="0" max="100" step="5" value=${v.progress||0} onInput=${e=>up('progress',Number(e.target.value))} style=${{accentColor:'var(--ink)'}}/></label>`}
   </${Modal}>`;
 }
 
-/* ---------- Wins: small everyday wins, and every achieved goal in one place ---------- */
+/* ---------- Wins: small everyday wins, a tab inside Goals ---------- */
 const winDay = k => { const d = daysBetween(k, todayKey()); return d===0 ? 'Сьогодні' : d===1 ? 'Вчора' : human(k); };
 function winStreak(days){ const set = new Set(days); let k = todayKey(); if(!set.has(k)){ const d=parseKey(k); d.setDate(d.getDate()-1); k=keyOf(d); } let n=0; while(set.has(k)){ n++; const d=parseKey(k); d.setDate(d.getDate()-1); k=keyOf(d); } return n; }
 function Wins({s}){
   const tk = todayKey();
-  const [text,setText] = useState(''); const [date,setDate] = useState(tk); const [goal,setGoal] = useState('');
-  const [allAch,setAllAch] = useState(false);
-  const activeGoals = s.goals.filter(g=>!g.done).sort(goalSort);
-  useEffect(()=>{ if(goal && !activeGoals.some(g=>g.id===goal)) setGoal(''); },[goal, s.goals]);
+  const [text,setText] = useState(''); const [date,setDate] = useState(tk);
   const free = Array.isArray(s.wins) ? s.wins : [];
   const all = [
     ...free.map(w=>({...w, src:'free'})),
     ...s.goals.flatMap(g=>goalWins(g).map(w=>({...w, src:'goal', gid:g.id, gtitle:g.title})))
   ].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.at||0)-(a.at||0));
-  const achieved = s.goals.filter(g=>g.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  const achieved = s.goals.filter(g=>g.done).length;
   const today = all.filter(w=>w.date===tk).length;
   const streak = winStreak(all.map(w=>w.date));
   const add = e => { e.preventDefault(); const t=text.trim(); if(!t) return;
     const w = {id:newId(), text:t, date:date||tk, at:Date.now()};
-    if(goal && s.goals.some(g=>g.id===goal)) setSection('goals', l=>l.map(x=>x.id===goal ? {...x, wins:[...goalWins(x), w]} : x));
-    else setSection('wins', l=>[...(Array.isArray(l)?l:[]), w]);
+    setSection('wins', l=>[...(Array.isArray(l)?l:[]), w]);
     setText(''); setDate(tk); };
   const del = w => w.src==='goal'
     ? undoable('Перемогу прибрано','goals', l=>l.map(x=>x.id===w.gid ? {...x, wins:goalWins(x).filter(y=>y.id!==w.id)} : x))
     : undoable('Перемогу прибрано','wins', l=>(Array.isArray(l)?l:[]).filter(y=>y.id!==w.id));
   const groups = []; all.forEach(w=>{ const k=w.date||tk; const g=groups[groups.length-1]; if(g && g.k===k) g.items.push(w); else groups.push({k, items:[w]}); });
-  const toGoals = () => { goalsOpenDone = true; location.hash = 'goals'; };
-  const achShown = allAch ? achieved : achieved.slice(0,5);
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${today+' сьогодні · '+all.length+' всього'} title=${navName('wins', s)} sub="маленькі кроки до цілей"/>
     <div class="wins-stats">
       <div class="ws mint"><b class="num">${today}</b><span class="muted small">${plural(today,'перемога','перемоги','перемог')} сьогодні</span></div>
       <div class="ws"><b class="num">${streak}</b><span class="muted small">${dayWord(streak)} поспіль з перемогою</span></div>
-      <div class="ws"><b class="num">${achieved.length}</b><span class="muted small">${plural(achieved.length,'ціль досягнута','цілі досягнуті','цілей досягнуто')}</span></div>
+      <div class="ws"><b class="num">${achieved}</b><span class="muted small">${plural(achieved,'ціль досягнута','цілі досягнуті','цілей досягнуто')}</span></div>
     </div>
     <section class="card">
       <form class="win-add" onSubmit=${add}>
         <label class="field">Нова перемога<input id="wins-text" type="text" value=${text} placeholder="Наприклад: не їв солодкого цілий день" onInput=${e=>setText(e.target.value)}/></label>
-        ${activeGoals.length>0 && html`<div class="field"><span class="muted small">До якої цілі наближає (за бажанням)</span><div class="presets" role="group" aria-label="Ціль">${activeGoals.map(g=>html`<button type="button" key=${g.id} aria-pressed=${goal===g.id} onClick=${()=>setGoal(goal===g.id?'':g.id)}>${I.goal()}${g.title}</button>`)}</div></div>`}
         <div class="row" style=${{alignItems:'flex-end'}}>
           <label class="field" style=${{flex:'0 0 auto'}}>Коли<input id="wins-date" type="date" value=${date} max=${tk} onInput=${e=>setDate(e.target.value)}/></label>
           <${Btn} type="submit" arrow disabled=${!text.trim()}>Записати перемогу</${Btn}>
         </div>
       </form>
-    </section>
-    <section class="card ach-card">
-      <div class="card-head"><h2>Досягнуті цілі</h2>${achieved.length>0 && html`<${Btn} kind="ghost" onClick=${toGoals}>Відкрити в цілях</${Btn}>`}</div>
-      ${achieved.length===0 && html`<p class="muted" style=${{margin:0}}>Коли позначиш ціль як досягнуту, вона зʼявиться тут, поруч з усіма перемогами, що до неї привели.</p>`}
-      ${achieved.length>0 && html`<div class="list">${achShown.map(g=>{ const n=goalWins(g).length; return html`<div key=${g.id} class="item">
-        <span class="win-ico">${I.star()}</span>
-        <span class="txt"><b>${g.title}</b><br/><span class="muted small">${g.doneAt ? 'досягнуто '+human(g.doneAt) : 'досягнуто'}${n ? ' · '+n+' '+winWord(n)+' до неї' : ''}</span></span>
-        ${goalFolder(g) && html`<span class="tag">${I.folder()}${goalFolder(g)}</span>`}
-      </div>`; })}</div>`}
-      ${achieved.length>5 && html`<div class="row" style=${{marginTop:'10px'}}><${Btn} kind="ghost" onClick=${()=>setAllAch(v=>!v)}>${allAch ? 'Згорнути' : 'Показати всі '+achieved.length}</${Btn}></div>`}
     </section>
     <section class="card">
       <div class="card-head"><h2>Усі перемоги</h2><span class="muted small">${all.length} ${winWord(all.length)}</span></div>
@@ -2087,7 +2013,7 @@ function Wins({s}){
 /* ---------- Password on goals, wins and the dream gallery ----------
    Stored as a salted PBKDF2 hash in ui.lock (synced, so one password for every device).
    Unlocking lasts until the app is reloaded or stays in the background for 3 minutes. */
-const LOCKED_PAGES = ['goals','wins','dreams'];
+const LOCKED_PAGES = ['goals','dreams'];
 const lockOf = s => { const l = s && s.ui && s.ui.lock; return l && l.hash && l.salt ? l : null; };
 const LOCK = {open:false, hiddenAt:0};
 document.addEventListener('visibilitychange', () => {
@@ -2343,7 +2269,6 @@ const NI = {
   money: () => sv(html`<path class="f" d="M3.5 8.5A2.5 2.5 0 0 1 6 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M3.8 7.6 14 3.6a1.5 1.5 0 0 1 2 1.4V6M20 10.5h-3.5a2 2 0 0 0 0 4H20"/><circle cx="16.6" cy="12.5" r=".7" fill="currentColor" stroke="none"/>`),
   goal: () => sv(html`<circle class="f" cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13 18.2 5.8M15.6 4.4v3.9h3.9"/>`),
   dream: () => sv(html`<rect class="f" x="2.8" y="7" width="15.4" height="13.2" rx="2.6"/><path d="M3.4 17.6 8 13l3 3 2-2 4.6 4.4"/><circle cx="13.6" cy="11" r="1.3"/><path d="M19.2 2.4l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75z" fill="currentColor"/>`),
-  win: () => sv(html`<path class="f" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.6a2.8 2.8 0 0 0 3 4.2M17 6h2.4a2.8 2.8 0 0 1-3 4.2M12 14v3.4M8.5 20.5h7M9.6 17.4h4.8"/>`),
   more: () => sv(html`<path d="M4 7h8.5M17.8 7H20M4 17h2.2M11.5 17H20"/><circle class="f" cx="15.2" cy="7" r="2.5"/><circle class="f" cx="8.8" cy="17" r="2.5"/>`)
 };
 /* ---------- App shell ---------- */
@@ -2353,7 +2278,6 @@ const PAGES = [
   {id:'notes', label:'Записник', icon:NI.note, C:Notes},
   {id:'finance', label:'Фінанси', icon:NI.money, C:Finance},
   {id:'goals', label:'Цілі', icon:NI.goal, C:Goals},
-  {id:'wins', label:'Перемоги', icon:NI.win, C:Wins},
   {id:'dreams', label:'Галерея мрії', short:'Мрії', icon:NI.dream, C:Dreams},
   {id:'options', label:'Налаштування', short:'Ще', icon:NI.more, C:Settings, bottom:true}
 ];
@@ -2364,7 +2288,7 @@ const navName = (id, s) => customName(id, s && s.ui) || (PAGES.find(p=>p.id===id
 const SYNC_LABEL = {local:'Збережено на цьому пристрої', connecting:'Підключаюсь до сховища…', synced:'Синхронізовано', offline:'Сховище недоступне, зберігаю локально', error:'Не вдалося зберегти в акаунт', full:'Сховище заповнене'};
 function App(){
   const s = useStore();
-  const read = () => { const h=(location.hash||'').slice(1); return PAGES.some(p=>p.id===h) ? h : 'home'; };
+  const read = () => { let h=(location.hash||'').slice(1); if(h==='wins') h='goals'; return PAGES.some(p=>p.id===h) ? h : 'home'; };
   const [page,setPage] = useState(read);
   useEffect(()=>{ const f=()=>setPage(read()); window.addEventListener('hashchange',f); return ()=>window.removeEventListener('hashchange',f); },[]);
   const ui = s.ui || {};
