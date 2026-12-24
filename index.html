@@ -175,8 +175,6 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(
 .habit.good h3{overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .habit.good .top>.row{flex:none;gap:6px}
 .habit .bigemo{font-size:34px;line-height:1}
-.habit .count{font-family:var(--f-display);font-weight:600;font-size:76px;letter-spacing:-.06em;line-height:.85}
-.habit .count small{font-size:18px;letter-spacing:-.01em;color:var(--muted);margin-left:6px;font-weight:500}
 .dots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
 .dots i{height:16px;border-radius:5px;background:var(--surface-2)}
 .dots i.on{background:var(--mint)}
@@ -461,17 +459,6 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .goal .desc{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 
 .kindseg .cnt{font-size:12px;opacity:.6;margin-left:4px}
-.habit.bad{background:var(--ink);color:var(--on-ink)}
-.habit.bad .sub{opacity:.6}
-.habit.bad .count small{color:var(--on-ink);opacity:.55}
-.habit.bad .span-line{color:var(--on-ink);opacity:.75}
-.habit.bad .span-line b{color:var(--mint)}
-.habit.bad .count{color:var(--mint)}
-.habit.bad .icon-btn.quiet{color:var(--on-ink);opacity:.6}
-.habit.bad .icon-btn.quiet:hover{opacity:1;border-color:transparent}
-.eyebrow-s{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:2px}
-.btn.relapse{background:transparent;color:var(--on-ink);border:1px solid rgba(128,128,128,.45);padding:8px 16px}
-.btn.relapse:hover{border-color:var(--danger);color:var(--danger)}
 /* toast */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--on-ink);border-radius:999px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);max-width:calc(100% - 32px);animation:rise .3s both}
 .toast button{border:0;border-radius:999px;background:var(--mint);color:var(--mint-ink);padding:8px 16px;font-weight:600}
@@ -482,8 +469,6 @@ div.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .fold .chev svg{width:14px;height:14px}
 .fold[aria-expanded="false"] .chev{transform:rotate(-90deg)}
 .card.folded .card-head{margin-bottom:0}
-.span-line{font-size:14px;color:var(--muted)}
-.span-line b{color:var(--ink);font-weight:600}
 /* dreams */
 .drop{border:1.5px dashed var(--line);border-radius:var(--r-card);padding:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;transition:border-color .15s,background-color .15s}
 .drop.over{border-color:var(--ink);background:var(--surface)}
@@ -659,14 +644,6 @@ const daysBetween = (a,b) => Math.round((parseKey(b)-parseKey(a))/864e5);
 const addDays = (k,n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
 const human = k => { const d = parseKey(k); return d.getDate()+' '+MONTHS_GEN[d.getMonth()]+' '+d.getFullYear(); };
 const humanShort = k => { const d = parseKey(k); return d.getDate()+' '+MONTHS_GEN[d.getMonth()]; };
-function span(since, to){
-  const a=parseKey(since), b=parseKey(to); if(b<a) return '';
-  let y=b.getFullYear()-a.getFullYear(), m=b.getMonth()-a.getMonth(), d=b.getDate()-a.getDate();
-  if(d<0){ m--; d+=new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }
-  if(m<0){ y--; m+=12; }
-  const parts=[]; if(y) parts.push(y+' '+plural(y,'рік','роки','років')); if(m) parts.push(m+' '+plural(m,'місяць','місяці','місяців')); if(d||!parts.length) parts.push(d+' '+plural(d,'день','дні','днів'));
-  return parts.join(' ');
-}
 function plural(n, one, few, many){ const a=Math.abs(n)%100, b=a%10; if(a>10&&a<20) return many; if(b===1) return one; if(b>=2&&b<=4) return few; return many; }
 const dayWord = n => plural(n,'день','дні','днів');
 const nf = new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
@@ -1218,9 +1195,8 @@ function Habits({s}){
   const setKind = k => { setKindRaw(k); lsSet('ui:habitKind',k); };
   const tk = todayKey();
   const save = h => { setSection('habits', list => list.some(x=>x.id===h.id) ? list.map(x=>x.id===h.id?h:x) : [...list,h]); if(h.kind!==kind) setKind(h.kind); setForm(null); };
-  const remove = id => { undoable('Звичку видалено','habits', list=>list.filter(x=>x.id!==id)); setForm(null); };
+  const remove = id => { undoable('Видалено','habits', list=>list.filter(x=>x.id!==id)); setForm(null); };
   const toggleToday = id => setSection('checks', c => { const day={...(c[tk]||{})}; if(day[id]) delete day[id]; else day[id]=true; const n={...c}; if(Object.keys(day).length) n[tk]=day; else delete n[tk]; return n; });
-  const relapse = h => undoable('Лічильник «'+h.name+'» почато заново','habits', list=>list.map(x=>{ if(x.id!==h.id) return x; const run=Math.max(0,daysBetween(x.since||tk,tk)); return {...x, since:tk, best:Math.max(x.best||0,run), relapses:(x.relapses||0)+1}; }));
   const isBad = h => h.kind==='bad';
   const good = s.habits.filter(h=>!isBad(h)), bad = s.habits.filter(isBad);
   const list = (kind==='bad'?bad:good).slice().sort(posSort((a,b)=>(a.since||'').localeCompare(b.since||'')));
@@ -1228,37 +1204,23 @@ function Habits({s}){
   const habitById = Object.fromEntries(list.map(h=>[h.id,h]));
   const blank = () => ({id:newId(),name:'',emoji:'',since:tk,daily:kind!=='bad',note:'',kind});
   return html`<${React.Fragment}>
-    <${Head} eyebrow=${good.length+' '+plural(good.length,'хороша','хороші','хороших')+' · '+bad.length+' '+plural(bad.length,'погана','погані','поганих')} title=${navName('habits', s)} sub=${kind==='bad'?'від яких я відмовився':'відколи я тримаюсь'}
-      right=${html`<${Btn} arrow onClick=${()=>setForm(blank())}>${kind==='bad'?'Кинути звичку':'Нова звичка'}</${Btn}>`}/>
-    <div class="seg kindseg" role="group" aria-label="Тип звичок" style=${{alignSelf:'flex-start'}}>
-      <button aria-pressed=${kind==='good'} onClick=${()=>setKind('good')}>Хороші <span class="cnt num">${good.length}</span></button>
-      <button aria-pressed=${kind==='bad'} onClick=${()=>setKind('bad')}>Погані <span class="cnt num">${bad.length}</span></button>
+    <${Head} eyebrow=${'обираю '+good.length+' · відмовляюсь '+bad.length} title=${navName('habits', s)} sub=${kind==='bad'?'від цього я відмовляюсь':'це мій стиль життя'}
+      right=${html`<${Btn} arrow onClick=${()=>setForm(blank())}>${kind==='bad'?'Додати відмову':'Додати в стиль життя'}</${Btn}>`}/>
+    <div class="seg kindseg" role="group" aria-label="Стиль життя" style=${{alignSelf:'flex-start'}}>
+      <button aria-pressed=${kind==='good'} onClick=${()=>setKind('good')}>Обираю <span class="cnt num">${good.length}</span></button>
+      <button aria-pressed=${kind==='bad'} onClick=${()=>setKind('bad')}>Відмовляюсь <span class="cnt num">${bad.length}</span></button>
     </div>
     ${list.length===0 && (kind==='good'
-      ? html`<section class="card"><h2>Поки що жодної хорошої звички</h2><p class="muted">Додайте звичку і дату, з якої ви почали. Тут буде видно, скільки часу ви її тримаєте, а щоденні звички автоматично зʼявляться в плані кожного дня на головній.</p><${Btn} arrow onClick=${()=>setForm(blank())}>Додати першу звичку</${Btn}></section>`
-      : html`<section class="card"><h2>Від чого ви відмовляєтесь?</h2><p class="muted">Додайте погану звичку і дату, коли ви її кинули: цигарки, солодке, соцмережі вночі. Лічильник покаже, скільки днів ви без неї. Якщо зірвались, натисніть «Зірвався», і рахунок почнеться заново, а рекорд збережеться.</p><${Btn} arrow onClick=${()=>setForm(blank())}>Додати погану звичку</${Btn}></section>`)}
+      ? html`<section class="card"><h2>Який стиль життя ви обираєте?</h2><p class="muted">Додайте те, що хочете бачити у своєму житті: спорт, книжки, ранні підйоми. Те, що має бути щодня, автоматично зʼявиться в плані кожного дня на головній.</p><${Btn} arrow onClick=${()=>setForm(blank())}>Додати перший пункт</${Btn}></section>`
+      : html`<section class="card"><h2>Від чого ви відмовляєтесь?</h2><p class="muted">Запишіть те, чому немає місця у вашому стилі життя: цигарки, солодке, соцмережі вночі.</p><${Btn} arrow onClick=${()=>setForm(blank())}>Додати відмову</${Btn}></section>`)}
     <div class=${'grid-cards'+so.wrapCls} ref=${so.wrap} onClickCapture=${so.onClickCapture}>
       ${so.shown.map(id=>{ const h=habitById[id];
         const n = h.since ? daysBetween(h.since, tk) : 0;
         const started = n>=0;
-        if(isBad(h)){
-          const best = Math.max(h.best||0, started?n:0);
-          return html`<article key=${h.id} class=${'card habit bad'+so.cls(h.id)} ...${so.bind(h.id)}>
-            <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
-            <div class="top"><div style=${{minWidth:0}}><div class="eyebrow-s">Без</div><h3>${h.name}</h3><div class="small sub">${h.since ? 'з '+human(h.since) : 'без дати'}</div></div>
-              <button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div>
-            <div class="count num">${started ? n : 0}<small>${dayWord(started?n:0)} без</small></div>
-            ${started && h.since && html`<div class="span-line">Тримаюсь: <b>${span(h.since, tk)}</b></div>`}
-            <div class="row" style=${{justifyContent:'space-between'}}>
-              <span class="small sub">Рекорд: <b class="num">${best}</b> ${dayWord(best)}${h.relapses ? ' · зривів: '+h.relapses : ''}</span>
-              <button class="btn relapse" onClick=${()=>relapse(h)}>Зірвався</button>
-            </div>
-          </article>`;
-        }
         return html`<article key=${h.id} class=${'card habit good'+so.cls(h.id)} ...${so.bind(h.id)}>
-          <${CardX} label=${'Видалити звичку «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
+          <${CardX} label=${'Видалити «'+h.name+'»'} onDelete=${()=>remove(h.id)}/>
           <div class="top"><div class="ht"><h3>${h.name}</h3></div>
-            <div class="row" style=${{flexWrap:'nowrap'}}>${started && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
+            <div class="row" style=${{flexWrap:'nowrap'}}>${started && !isBad(h) && html`<button class=${'check'+(s.checks[tk]&&s.checks[tk][h.id]?' on':'')} title="Виконано сьогодні" aria-label=${'Виконано сьогодні: '+h.name} aria-pressed=${!!(s.checks[tk]&&s.checks[tk][h.id])} onClick=${()=>toggleToday(h.id)}>${I.check()}</button>`}<button class="icon-btn quiet" aria-label="Редагувати" onClick=${()=>setForm({...h})}>${I.edit()}</button></div></div>
           ${h.note ? html`<p class="muted small" style=${{margin:0,whiteSpace:'pre-wrap'}}>${h.note}</p>` : null}
         </article>`; })}
     </div>
@@ -1270,11 +1232,11 @@ function HabitForm({h, isNew, onSave, onDelete, onClose}){
   const [v,setV] = useState({kind:'good',...h});
   const up = (k,x) => setV(o=>({...o,[k]:x}));
   const bad = v.kind==='bad';
-  return html`<${Modal} title=${isNew?(bad?'Погана звичка':'Нова звичка'):'Редагувати звичку'} onClose=${onClose}
+  return html`<${Modal} title=${isNew?(bad?'Від чого я відмовляюсь':'Новий пункт стилю життя'):'Редагувати'} onClose=${onClose}
     foot=${html`${!isNew ? html`<${DeleteBtn} onConfirm=${onDelete}/>` : html`<span></span>`}<div class="row"><${Btn} kind="ghost" onClick=${onClose}>Скасувати</${Btn}><${Btn} arrow disabled=${!v.name.trim()} onClick=${()=>{ const {period,...rest}=v; onSave({...rest,name:v.name.trim(),daily:bad?false:v.daily}); }}>Зберегти</${Btn}></div>`}>
-    <div class="seg" role="group" aria-label="Тип"><button aria-pressed=${!bad} onClick=${()=>up('kind','good')}>Хороша</button><button aria-pressed=${bad} onClick=${()=>up('kind','bad')}>Погана</button></div>
-    <label class="field">${bad?'Від чого відмовляюсь':'Назва'}<input id="habit-name" type="text" value=${v.name} placeholder=${bad?'Наприклад: Цигарки':'Наприклад: Тренування 30 хв'} onInput=${e=>up('name',e.target.value)} autoFocus/></label>
-    <label class="field">${bad?'Коли кинув':'Відколи (дата початку)'}<input id="habit-since" type="date" value=${v.since} onInput=${e=>up('since',e.target.value)}/></label>
+    <div class="seg" role="group" aria-label="Тип"><button aria-pressed=${!bad} onClick=${()=>up('kind','good')}>Обираю</button><button aria-pressed=${bad} onClick=${()=>up('kind','bad')}>Відмовляюсь</button></div>
+    <label class="field">${bad?'Відмовляюсь від':'Назва'}<input id="habit-name" type="text" value=${v.name} placeholder=${bad?'Наприклад: Цигарки':'Наприклад: Тренування 30 хв'} onInput=${e=>up('name',e.target.value)} autoFocus/></label>
+    ${!bad && html`<label class="field">Відколи (дата початку)<input id="habit-since" type="date" value=${v.since} onInput=${e=>up('since',e.target.value)}/></label>`}
     <label class="field">Нотатка<input id="habit-note" type="text" value=${v.note||''} placeholder="Навіщо мені це" onInput=${e=>up('note',e.target.value)}/></label>
     ${!bad && html`<label class="switch"><input id="habit-daily" type="checkbox" checked=${v.daily!==false} onChange=${e=>up('daily',e.target.checked)}/>Додавати в план кожного дня</label>`}
   </${Modal}>`;
